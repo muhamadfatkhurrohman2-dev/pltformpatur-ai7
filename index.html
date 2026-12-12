@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
+<script type="importmap">{"imports":{"onnxruntime-web":"https://cdn.jsdelivr.net/npm/onnxruntime-web@1.18.0/dist/ort.min.mjs"}}</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Telur Gulung Studio — Platform Produksi Konten</title>
@@ -3411,7 +3412,6 @@ function boot(){
     setTimeout(()=>startTour(),500);
   }
 }
-boot();
 </script>
 <style>
 .office{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:14px;padding:18px;border-radius:18px;border:1px solid var(--border);margin-bottom:22px;background:repeating-linear-gradient(45deg,#16203a 0 18px,#131c33 18px 36px)}
@@ -3444,6 +3444,21 @@ JSON.parse(localStorage.getItem(IGK)||'{}'));
 const saveIG=()=>localStorage.setItem(IGK,JSON.stringify(IG));
 const VID=window.TGVID={};
 
+/* ───────── PIPER TTS (gratis, berjalan di browser, tanpa API key) ───────── */
+const PIPER_VOICE='id_ID-news_tts-medium';
+let _piperP=null;
+function piperSession(){
+ if(!_piperP){
+  // Arahkan unduhan model suara Indonesia ke repositori rhasspy (library hanya punya daftar diffusionstudio)
+  const _f=window.fetch.bind(window);
+  window.fetch=(u,o)=>{if(typeof u==='string'&&u.startsWith('https://huggingface.co/diffusionstudio/piper-voices/resolve/main/id/'))u=u.replace('https://huggingface.co/diffusionstudio/piper-voices/resolve/main/','https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/');return _f(u,o);};
+  _piperP=import('https://cdn.jsdelivr.net/npm/@mintplex-labs/piper-tts-web@1.0.4/dist/piper-tts-web.js').then(m=>{
+   m.PATH_MAP[PIPER_VOICE]='id/id_ID/news_tts-medium/id_ID-news_tts-medium.onnx';
+   return new m.TtsSession({voiceId:PIPER_VOICE});
+  }).catch(e=>{_piperP=null;throw e;});
+ }
+ return _piperP;
+}
 /* ───────── AUDIO (disintesis, tanpa file luar) ───────── */
 const Aud={c:null,muted:false,rec:false,timer:null,
 init(){if(this.c)return;const c=this.c=new(window.AudioContext||window.webkitAudioContext)();
@@ -3478,8 +3493,15 @@ sfx(n){if(!this.c)return;const t=this.c.currentTime+.02;
 say(txt,pitch=1){if(!this.c)return;let t=this.c.currentTime+.05;const s=txt.replace(/[^a-zA-Z ]/g,'').slice(0,70);
  for(const ch of s){if(ch===' '){t+=.07;continue;}const k=ch.toLowerCase().charCodeAt(0),v='aiueo'.includes(ch.toLowerCase()),f=(260+(k%13)*28+(v?90:0))*pitch;
   this.tone(f,t,.085,'square',.07,f*(1+(k%3-1)*.12));t+=.065;}},
-speak(txt,pitch){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang='id-ID';u.pitch=Math.min(2,pitch*1.5);u.rate=1.08;speechSynthesis.speak(u);}catch(e){this.say(txt,pitch);}},
-cue(sc){if(!sc)return;if(sc.sfx)this.sfx(sc.sfx);if(sc.say){const d=window.TGDUB&&TGDUB[sc.say];if(d){const s=this.c.createBufferSource();s.buffer=d.buf;s.playbackRate.value=d.rate;s.connect(this.master);s.start();return;}if(this.rec||!('speechSynthesis' in window)||this.muted)this.say(sc.say,sc.pitch||1.2);else this.speak(sc.say,sc.pitch||1.2);}}
+load(txt){this._vc=this._vc||new Map();if(this._vc.has(txt))return Promise.resolve(this._vc.get(txt));
+ const self=this;return piperSession().then(sess=>sess.predict(txt)).then(wav=>wav.arrayBuffer()).then(ab=>self.c.decodeAudioData(ab)).then(b=>{self._vc.set(txt,b);return b;});},
+preload(txt){if(!this.c||!txt)return;this.load(txt).catch(()=>{});},
+speak(txt,pitch){if(!this.c)return;const self=this;
+ if(this._vc&&this._vc.has(txt)){const s=this.c.createBufferSource();s.buffer=this._vc.get(txt);s.connect(this.master);s.start();return;}
+ if(this.rec){this.preload(txt);this.say(txt,pitch);return;}
+ this.load(txt).then(b=>{if(self.muted)return;const s=self.c.createBufferSource();s.buffer=b;s.connect(self.master);s.start();})
+ .catch(()=>self.say(txt,pitch));},
+cue(sc){if(!sc)return;if(sc.sfx)this.sfx(sc.sfx);if(sc.say){const d=window.TGDUB&&TGDUB[sc.say];if(d){const s=this.c.createBufferSource();s.buffer=d.buf;s.playbackRate.value=d.rate;s.connect(this.master);s.start();return;}if(this.muted)return;this.speak(sc.say,sc.pitch||1.2);}}
 };
 window.tgMute=function(){Aud.muted=!Aud.muted;Aud.setSpk();if(Aud.muted)try{speechSynthesis.cancel()}catch(e){}$('tg-snd').textContent=Aud.muted?'🔇 Suara nonaktif':'🔊 Suara aktif';};
 document.addEventListener('click',()=>{if(Aud.c&&Aud.c.state==='suspended')Aud.c.resume();});
@@ -3544,6 +3566,9 @@ FILM_TEMPLATES['telur-gulung-promo']={title:'Telur Gulung 3nakkok: Si Gurih Lagi
  {name:'Gigitan Pertama',at:20,dur:5,renderer:'tgYum',say:'Enakkk banget! Mau lagi!',sfx:'yum',pitch:1.5},
  {name:'Ajakan',at:25,dur:5,renderer:'tgCta',say:'Follow dan pesan sekarang ya!',sfx:'ding',pitch:1.3}]};
 PAGE_META.templates.s='3 template film — termasuk iklan telur gulung';
+/* Pengaman: template yang tidak ada (mis. data lama tersimpan) memakai template utama, bukan error */
+Object.setPrototypeOf(FILM_TEMPLATES,new Proxy(Object.prototype,{get:(t,k,r)=>(k in t)?Reflect.get(t,k,r):(typeof k==='string'?FILM_TEMPLATES['telur-gulung-promo']:undefined)}));
+boot(); // dijalankan setelah semua template terdefinisi
 
 /* ───────── PLAYER + FRAME (suara, teks, watermark) ───────── */
 function drawFrame(c,tpl,time){const W=VIDEO_W,H=VIDEO_H;let idx=0;tpl.scenes.forEach((s,i)=>{if(time>=s.at)idx=i;});
@@ -3557,7 +3582,7 @@ window.createFilmPlayer=function(canvas,tpl){const c=canvas.getContext('2d');can
  let t0=performance.now(),base=0,paused=false,speed=1,raf,tick=()=>{},last=-1;const el=()=>base+((performance.now()-t0)/1000)*speed;
  function frame(){const e=el(),lt=e%tpl.duration,i=drawFrame(c,tpl,lt);if(i!==last){last=i;Aud.cue(tpl.scenes[i]);}tick(e,lt);}
  function loop(){if(paused)return;frame();raf=requestAnimationFrame(loop);}
- Aud.start();raf=requestAnimationFrame(loop);
+ tpl.scenes.forEach(sc=>{if(sc.say)Aud.preload(sc.say);});Aud.start();raf=requestAnimationFrame(loop);
  return{play(){if(!paused)return;paused=false;t0=performance.now();Aud.start();raf=requestAnimationFrame(loop);},
  pause(){if(paused)return;base=el();paused=true;cancelAnimationFrame(raf);Aud.stop();},toggle(){paused?this.play():this.pause();},
  seek(s){base=s;t0=performance.now();last=-1;if(paused)frame();},setSpeed(s){base=el();t0=performance.now();speed=s;},
@@ -3565,8 +3590,10 @@ window.createFilmPlayer=function(canvas,tpl){const c=canvas.getContext('2d');can
 
 /* ───────── REKAM VIDEO + SUARA → FILE ───────── */
 function record(tpl,onp){return new Promise((res,rej)=>{
+ 
+ 
  if(!window.MediaRecorder)return rej(new Error('Browser tidak mendukung perekaman. Gunakan Chrome/Edge terbaru.'));
- Aud.init();Aud.rec=true;Aud.setSpk();try{speechSynthesis.cancel()}catch(e){}
+ Aud.init();tpl.scenes.forEach(sc=>{if(sc.say)Aud.preload(sc.say);});Aud.rec=true;Aud.setSpk();try{speechSynthesis.cancel()}catch(e){}
  const cv=document.createElement('canvas');cv.width=VIDEO_W;cv.height=VIDEO_H;const c=cv.getContext('2d'),st=cv.captureStream(30);
  Aud.dest.stream.getAudioTracks().forEach(k=>st.addTrack(k));
  const mt=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(m=>MediaRecorder.isTypeSupported(m))||'';
