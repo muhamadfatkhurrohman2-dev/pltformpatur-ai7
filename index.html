@@ -1,6 +1,13 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
+<script>window.APP_BUILD='20261213154645';</script>
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="theme-color" content="#06080f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Patur AI">
+<link rel="apple-touch-icon" href="/icon.svg">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#06080f">
@@ -5592,5 +5599,277 @@ window.addEventListener('unhandledrejection',e=>{try{console.warn('Promise gagal
   };
 })();
 </script>
+<script>
+if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{});});}
+</script>
+<script>
+(function(){
+  const cur=window.APP_BUILD;let shown=false;
+  function show(){
+    if(shown)return;shown=true;
+    const b=document.createElement('div');
+    b.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:99999;background:#4f8cff;color:#fff;padding:12px 14px;border-radius:14px;font:600 14px system-ui,Arial,sans-serif;display:flex;justify-content:space-between;align-items:center;gap:10px;box-shadow:0 8px 24px rgba(0,0,0,.4)';
+    b.innerHTML='<span>✨ Ada pembaruan aplikasi</span><button style="background:#fff;color:#06080f;border:0;border-radius:10px;padding:8px 12px;font-weight:700;cursor:pointer">Perbarui</button>';
+    b.querySelector('button').onclick=()=>location.reload(true);
+    document.body.appendChild(b);
+  }
+  function check(){
+    fetch('/version.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{if(j&&j.build&&j.build!==cur){if(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){show();}else{location.reload();}}}).catch(()=>{});
+  }
+  if(cur&&cur!=='dev'){setTimeout(check,4000);setInterval(check,10*60*1000);}
+})();
+</script>
+<style>
+.fb-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.fb-row .input{flex:1;min-width:140px}
+.fb-msgs{height:360px;overflow-y:auto;border:1px solid var(--line,#2a2f3a);border-radius:12px;padding:10px;margin-bottom:10px;background:rgba(255,255,255,.02)}
+.fb-msg{margin-bottom:10px;font-size:14px;line-height:1.45}
+.fb-msg b{font-size:13px}
+.fb-msg small{color:var(--dim,#8b93a7);font-size:11px;margin-left:6px}
+.fb-social{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.fb-ic{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:rgba(79,140,255,.12);color:var(--text,#e8ecf5);text-decoration:none;border:1px solid rgba(79,140,255,.3)}
+.fb-ic:hover{background:rgba(79,140,255,.28)}
+.fb-art{border-bottom:1px solid var(--line,#2a2f3a);padding:12px 0}
+.fb-art h3{margin:0 0 4px;font-size:16px}
+.fb-art p{margin:0;font-size:14px;line-height:1.55;white-space:pre-wrap}
+.fb-err{color:#ef4444;font-size:13px;margin-top:6px;min-height:18px}
+</style>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
+import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-analytics.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, GoogleAuthProvider, signInWithPopup, signOut, updateProfile, deleteUser } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
+import { getFirestore, doc, setDoc, getDoc, deleteDoc, collection, addDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+
+/* ── Konfigurasi Firebase ── */
+const firebaseConfig = {
+  apiKey: "AIzaSyAItukB46rWyCMFE34c-OEkO1dKGfytPg8",
+  authDomain: "faturops.firebaseapp.com",
+  projectId: "faturops",
+  storageBucket: "faturops.firebasestorage.app",
+  messagingSenderId: "580511537309",
+  appId: "1:580511537309:web:d382efa0eab630e5155c74",
+  measurementId: "G-KJB013CSG3"
+};
+/* Email admin yang boleh menulis berita & artikel. GANTI dengan email Anda. */
+const FB_ADMIN_EMAIL = "GANTI_EMAIL_ADMIN@gmail.com";
+
+const fbApp = initializeApp(firebaseConfig);
+try { getAnalytics(fbApp); } catch (e) {}
+const auth = getAuth(fbApp);
+const db = getFirestore(fbApp);
+
+let me = null, profile = {};
+let SUBS = [];
+const KV = { room: "umum", groups: [] };
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const tm = x => (x && x.toMillis ? x.toMillis() : Date.now());
+const isAdmin = () => !!(me && me.email && me.email.toLowerCase() === FB_ADMIN_EMAIL.toLowerCase());
+const myName = () => profile.name || (me && me.displayName) || (me && me.email ? me.email.split("@")[0] : "Tamu");
+const clearSubs = () => { SUBS.forEach(f => { try { f(); } catch (e) {} }); SUBS = []; };
+const errMsg = e => {
+  const m = String((e && e.code) || (e && e.message) || e);
+  if (m.includes("invalid-credential") || m.includes("wrong-password") || m.includes("user-not-found")) return "Email atau password salah.";
+  if (m.includes("email-already-in-use")) return "Email sudah terdaftar. Silakan masuk.";
+  if (m.includes("weak-password")) return "Password minimal 6 karakter.";
+  if (m.includes("invalid-email")) return "Format email tidak valid.";
+  if (m.includes("popup-closed")) return "Login Google dibatalkan.";
+  if (m.includes("requires-recent-login")) return "Demi keamanan, keluar lalu masuk lagi, kemudian ulangi.";
+  return "Terjadi kesalahan: " + m;
+};
+
+const SOCIAL = `<div class="fb-social">
+<a class="fb-ic" href="https://x.com/RohmnF81951" target="_blank" rel="noopener" title="X"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+<a class="fb-ic" href="https://www.instagram.com/platform.automasi?gwpx=MTh0Nm1mMmp1ZzFucA==" target="_blank" rel="noopener" title="Instagram"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg></a>
+<a class="fb-ic" href="https://www.facebook.com/nurul.667838" target="_blank" rel="noopener" title="Facebook"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M22 12a10 10 0 1 0-11.6 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.5h-1.3c-1.2 0-1.6.8-1.6 1.6V12h2.8l-.4 2.9h-2.3v7A10 10 0 0 0 22 12z"/></svg></a>
+</div>`;
+
+/* ── Komunitas: chat umum dan group ── */
+function mountKomunitas(c) {
+  c.innerHTML = `<div class="card"><div class="card-title">💬 Komunitas</div>
+    <div class="fb-row">
+      <select id="fb-room" class="input"></select>
+      <input id="fb-gname" class="input" maxlength="40" placeholder="Nama group baru">
+      <button class="btn btn-sm" id="fb-mk">+ Buat group</button>
+    </div>
+    <div id="fb-msgs" class="fb-msgs"><div class="card-desc">Memuat pesan…</div></div>
+    <form id="fb-form" class="fb-row" style="margin:0">
+      <input id="fb-text" class="input" maxlength="500" placeholder="${me ? "Tulis pesan…" : "Masuk dulu di menu Akun untuk mengirim pesan"}" ${me ? "" : "disabled"}>
+      <button class="btn btn-primary" ${me ? "" : "disabled"}>Kirim</button>
+    </form>
+    <div id="fb-kmsg" class="fb-err"></div>
+  </div>${SOCIAL}`;
+  subGroups();
+  subMessages();
+  $("fb-room").onchange = e => { KV.room = e.target.value; subMessages(); };
+  $("fb-mk").onclick = async () => {
+    const name = ($("fb-gname").value || "").trim();
+    if (!me) return $("fb-kmsg").textContent = "Masuk dulu untuk membuat group.";
+    if (name.length < 3) return $("fb-kmsg").textContent = "Nama group minimal 3 karakter.";
+    try {
+      const ref = await addDoc(collection(db, "groups"), { name, ownerUid: me.uid, createdAt: serverTimestamp() });
+      KV.room = "g:" + ref.id; $("fb-gname").value = ""; $("fb-kmsg").textContent = "";
+    } catch (e) { $("fb-kmsg").textContent = errMsg(e); }
+  };
+  $("fb-form").onsubmit = async ev => {
+    ev.preventDefault();
+    const t = ($("fb-text").value || "").trim();
+    if (!t) return;
+    if (!me) return $("fb-kmsg").textContent = "Masuk dulu untuk mengirim pesan.";
+    try {
+      await addDoc(collection(db, "messages"), { room: KV.room, text: t, uid: me.uid, name: myName(), createdAt: serverTimestamp() });
+      $("fb-text").value = "";
+      $("fb-kmsg").textContent = "";
+    } catch (e) { $("fb-kmsg").textContent = errMsg(e); }
+  };
+}
+
+function subGroups() {
+  const un = onSnapshot(collection(db, "groups"), snap => {
+    KV.groups = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => tm(a.createdAt) - tm(b.createdAt));
+    const sel = $("fb-room"); if (!sel) return;
+    sel.innerHTML = `<option value="umum">💬 Chat umum</option>` + KV.groups.map(g => `<option value="g:${esc(g.id)}">👥 ${esc(g.name)}</option>`).join("");
+    sel.value = KV.room;
+  }, () => {});
+  SUBS.push(un);
+}
+
+function subMessages() {
+  const old = SUBS.findIndex(f => f.__msg);
+  if (old >= 0) { SUBS[old](); SUBS.splice(old, 1); }
+  const un = onSnapshot(collection(db, "messages"), snap => {
+    const box = $("fb-msgs"); if (!box) return;
+    const list = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+      .filter(m => m.room === KV.room)
+      .sort((a, b) => tm(a.createdAt) - tm(b.createdAt)).slice(-200);
+    box.innerHTML = list.length ? list.map(m => `<div class="fb-msg"><b>${esc(m.name)}</b><small>${new Date(tm(m.createdAt)).toLocaleString("id-ID")}</small><div>${esc(m.text)}</div></div>`).join("")
+      : `<div class="card-desc">Belum ada pesan. Mulai percakapan!</div>`;
+    box.scrollTop = box.scrollHeight;
+  }, () => {});
+  un.__msg = true; SUBS.push(un);
+}
+
+/* ── Berita & artikel ── */
+function mountBerita(c) {
+  c.innerHTML = `${isAdmin() ? `<div class="card"><div class="card-title">✍️ Tulis berita / artikel</div>
+    <div class="field"><label class="label">Judul</label><input class="input" id="fb-at" maxlength="150"></div>
+    <div class="field"><label class="label">Isi</label><textarea class="input" id="fb-ab" rows="5"></textarea></div>
+    <button class="btn btn-primary" id="fb-apub">Terbitkan</button><div id="fb-amsg" class="fb-err"></div></div>` : ""}
+    <div class="card" style="margin-top:14px"><div class="card-title">📰 Berita & Artikel</div><div id="fb-arts"><div class="card-desc">Memuat…</div></div></div>${SOCIAL}`;
+  const un = onSnapshot(collection(db, "articles"), snap => {
+    const box = $("fb-arts"); if (!box) return;
+    const list = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => tm(b.createdAt) - tm(a.createdAt));
+    box.innerHTML = list.length ? list.map(a => `<div class="fb-art"><h3>${esc(a.title)}</h3><small class="card-desc">${new Date(tm(a.createdAt)).toLocaleDateString("id-ID")} · ${esc(a.author || "Admin")}</small><p>${esc(a.body)}</p>${isAdmin() ? `<button class="btn btn-sm" data-del="${esc(a.id)}" style="margin-top:6px">Hapus</button>` : ""}</div>`).join("")
+      : `<div class="card-desc">Belum ada berita.</div>`;
+    box.querySelectorAll("[data-del]").forEach(b => b.onclick = async () => {
+      if (confirm("Hapus artikel ini?")) await deleteDoc(doc(db, "articles", b.dataset.del));
+    });
+  }, () => {});
+  SUBS.push(un);
+  const pub = $("fb-apub");
+  if (pub) pub.onclick = async () => {
+    const t = $("fb-at").value.trim(), b = $("fb-ab").value.trim();
+    if (!t || !b) return $("fb-amsg").textContent = "Judul dan isi wajib diisi.";
+    try {
+      await addDoc(collection(db, "articles"), { title: t, body: b, author: myName(), createdAt: serverTimestamp() });
+      $("fb-at").value = ""; $("fb-ab").value = ""; $("fb-amsg").textContent = "✅ Terbit.";
+    } catch (e) { $("fb-amsg").textContent = errMsg(e); }
+  };
+}
+
+/* ── Akun ── */
+function mountAkun(c) {
+  if (!me) {
+    c.innerHTML = `<div class="card"><div class="card-title">👤 Masuk / Daftar</div>
+      <button class="btn btn-primary" id="fb-google" style="width:100%;margin-bottom:12px">🔵 Masuk dengan Google</button>
+      <div class="field"><label class="label">Nama (hanya saat daftar)</label><input class="input" id="fb-dname" maxlength="40"></div>
+      <div class="field"><label class="label">Email</label><input class="input" id="fb-email" type="email"></div>
+      <div class="field"><label class="label">Password</label><input class="input" id="fb-pass" type="password"></div>
+      <div class="fb-row"><button class="btn btn-primary" id="fb-login">Masuk</button><button class="btn" id="fb-reg">Daftar</button><button class="btn btn-sm btn-ghost" id="fb-forgot">Lupa password</button></div>
+      <div id="fb-amsg" class="fb-err"></div></div>${SOCIAL}`;
+    $("fb-google").onclick = async () => { try { await signInWithPopup(auth, new GoogleAuthProvider()); } catch (e) { $("fb-amsg").textContent = errMsg(e); } };
+    $("fb-login").onclick = async () => { try { await signInWithEmailAndPassword(auth, $("fb-email").value.trim(), $("fb-pass").value); } catch (e) { $("fb-amsg").textContent = errMsg(e); } };
+    $("fb-reg").onclick = async () => {
+      const name = $("fb-dname").value.trim();
+      if (name.length < 2) return $("fb-amsg").textContent = "Isi nama minimal 2 karakter.";
+      try {
+        const cred = await createUserWithEmailAndPassword(auth, $("fb-email").value.trim(), $("fb-pass").value);
+        await updateProfile(cred.user, { displayName: name });
+        await setDoc(doc(db, "users", cred.user.uid), { name, bio: "", email: cred.user.email }, { merge: true });
+      } catch (e) { $("fb-amsg").textContent = errMsg(e); }
+    };
+    $("fb-forgot").onclick = async () => {
+      const em = $("fb-email").value.trim();
+      if (!em) return $("fb-amsg").textContent = "Isi email dulu, lalu klik Lupa password.";
+      try { await sendPasswordResetEmail(auth, em); $("fb-amsg").textContent = "✅ Link reset password sudah dikirim ke email Anda."; }
+      catch (e) { $("fb-amsg").textContent = errMsg(e); }
+    };
+    return;
+  }
+  c.innerHTML = `<div class="card"><div class="card-title">👤 Pengaturan akun</div>
+    <p class="card-desc">${esc(me.email || "")}</p>
+    <div class="field"><label class="label">Nama</label><input class="input" id="fb-name" maxlength="40" value="${esc(profile.name || me.displayName || "")}"></div>
+    <div class="field"><label class="label">Bio</label><textarea class="input" id="fb-bio" rows="3" maxlength="200">${esc(profile.bio || "")}</textarea></div>
+    <div class="fb-row"><button class="btn btn-primary" id="fb-save">💾 Simpan</button><button class="btn" id="fb-out">Keluar</button></div>
+    <div id="fb-amsg" class="fb-err"></div>
+    <hr style="border:0;border-top:1px solid var(--line,#2a2f3a);margin:14px 0">
+    <div class="card-desc">Hapus akun akan menghapus profil Anda secara permanen.</div>
+    <button class="btn" id="fb-del" style="margin-top:8px;color:#ef4444">🗑 Hapus akun</button>
+  </div>${SOCIAL}`;
+  $("fb-save").onclick = async () => {
+    const name = $("fb-name").value.trim(), bio = $("fb-bio").value.trim();
+    if (name.length < 2) return $("fb-amsg").textContent = "Nama minimal 2 karakter.";
+    try {
+      await updateProfile(me, { displayName: name });
+      await setDoc(doc(db, "users", me.uid), { name, bio, email: me.email || "" }, { merge: true });
+      profile = { name, bio, email: me.email || "" };
+      $("fb-amsg").textContent = "✅ Tersimpan.";
+    } catch (e) { $("fb-amsg").textContent = errMsg(e); }
+  };
+  $("fb-out").onclick = () => signOut(auth);
+  $("fb-del").onclick = async () => {
+    if (!confirm("Yakin ingin menghapus akun ini? Tindakan ini tidak bisa dibatalkan.")) return;
+    try {
+      await deleteDoc(doc(db, "users", me.uid));
+      await deleteUser(me);
+    } catch (e) {
+      $("fb-amsg").textContent = errMsg(e);
+      if (String(e.code || e).includes("requires-recent-login")) await signOut(auth);
+    }
+  };
+}
+
+/* ── Pindah halaman & render ── */
+const OUR_VIEWS = ["komunitas", "berita", "akun"];
+NAV[0].items.push({ id: "komunitas", label: "Komunitas", icon: "💬" }, { id: "berita", label: "Berita & Artikel", icon: "📰" }, { id: "akun", label: "Akun", icon: "👤" });
+PAGE_META.komunitas = { t: "Komunitas", s: "Chat umum dan group" };
+PAGE_META.berita = { t: "Berita & Artikel", s: "Kabar dan artikel terbaru" };
+PAGE_META.akun = { t: "Akun", s: "Masuk, profil, dan pengaturan" };
+
+const prevRender = window.render;
+window.render = function () {
+  const v = state.activeView;
+  if (!OUR_VIEWS.includes(v)) { clearSubs(); return prevRender(); }
+  if (typeof renderNav === "function") renderNav();
+  $("pgTitle").textContent = PAGE_META[v].t;
+  $("pgSub").textContent = PAGE_META[v].s;
+  clearSubs();
+  const c = $("content");
+  if (v === "komunitas") mountKomunitas(c);
+  else if (v === "berita") mountBerita(c);
+  else mountAkun(c);
+};
+
+onAuthStateChanged(auth, async u => {
+  me = u;
+  profile = {};
+  if (u) {
+    try { const s = await getDoc(doc(db, "users", u.uid)); if (s.exists()) profile = s.data(); } catch (e) {}
+  }
+  if (OUR_VIEWS.includes(state.activeView)) window.render();
+});
+</script>
+
 </body>
 </html>
