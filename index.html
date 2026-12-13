@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<script>window.APP_BUILD='20261213154645';</script>
+<script>window.APP_BUILD='20261213162303';</script>
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#06080f">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3995,7 +3995,7 @@ const Aud={c:null,muted:false,rec:false,timer:null,
 init(){if(this.c)return;const c=this.c=new(window.AudioContext||window.webkitAudioContext)();
  this.master=c.createGain();this.master.gain.value=.8;this.spk=c.createGain();
  this.master.connect(this.spk);this.spk.connect(c.destination);
- this.dest=c.crpZELkorMwhkkpShF5PvT8YnqRCupnLTNG();this.master.connect(this.dest);
+ this.dest=c.crpZEAWYtiB6bJ16NuLbGCc6CZ6jJdKfb63();this.master.connect(this.dest);
  const b=this.noise=c.createBuffer(1,c.sampleRate,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;},
 setSpk(){if(this.spk)this.spk.gain.value=(this.muted||this.rec)?0:1;},
 tone(f,t,dur,type='sine',g=.15,f2){const c=this.c,o=c.createOscillator(),v=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);
@@ -4597,7 +4597,7 @@ async function lib(k){const L=LIBS[k];if(L.ok())return L.ok();let last;for(const
 
 /* ───────── 3. Konverter Markdown → file ───────── */
 const slug=s=>(String(s||'dokumen').normalize('NFKD').replace(/[^\w\s-]/g,'').trim().replace(/\s+/g,'-').slice(0,60)||'dokumen');
-function saveBlob(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),8000)}
+function saveBlob(blob,name){const MIME={pptx:'application/vnd.openxmlformats-officedocument.presentationml.presentation',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',txt:'text/plain;charset=utf-8'};const ext=(name.split('.').pop()||'').toLowerCase();const type=MIME[ext]||blob.type||'application/octet-stream';const file=new File([blob],name,{type});const dl=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([blob],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),8000)};if(/Android|iPhone|iPad/i.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:name}).catch(()=>dl());return}dl()}
 const titleOf=(B,fb)=>{const h=B.find(b=>b.t==='h');return h?plain(h.text):(fb||'Dokumen')};
 
 function toTxt(md){return parseMd(md).map(b=>{
@@ -5585,6 +5585,7 @@ window.addEventListener('unhandledrejection',e=>{try{console.warn('Promise gagal
     }catch(e){box.textContent='❌ '+e.message;}
   };
   NAV[0].items.push({id:'keys',label:'API Keys',icon:'🔑'});
+if(typeof renderNav==='function')renderNav();
   PAGE_META.keys={t:'API Keys',s:'Isi key mesin AI Patur'};
   const prev=window.render;
   window.render=function(){
@@ -5622,23 +5623,61 @@ if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEventLi
 <style>
 .fb-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
 .fb-row .input{flex:1;min-width:140px}
-.fb-msgs{height:360px;overflow-y:auto;border:1px solid var(--line,#2a2f3a);border-radius:12px;padding:10px;margin-bottom:10px;background:rgba(255,255,255,.02)}
-.fb-msg{margin-bottom:10px;font-size:14px;line-height:1.45}
-.fb-msg b{font-size:13px}
-.fb-msg small{color:var(--dim,#8b93a7);font-size:11px;margin-left:6px}
 .fb-social{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
 .fb-ic{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:rgba(79,140,255,.12);color:var(--text,#e8ecf5);text-decoration:none;border:1px solid rgba(79,140,255,.3)}
 .fb-ic:hover{background:rgba(79,140,255,.28)}
-.fb-art{border-bottom:1px solid var(--line,#2a2f3a);padding:12px 0}
-.fb-art h3{margin:0 0 4px;font-size:16px}
-.fb-art p{margin:0;font-size:14px;line-height:1.55;white-space:pre-wrap}
 .fb-err{color:#ef4444;font-size:13px;margin-top:6px;min-height:18px}
+.fb-chat{display:flex;flex-direction:column;height:calc(100vh - 230px);min-height:420px;border-radius:18px;overflow:hidden;border:1px solid rgba(127,140,170,.25);background:#0b1020}
+.fb-chat-head{display:flex;align-items:center;gap:10px;padding:10px 14px;background:linear-gradient(135deg,#1e3a8a,#4f46e5);color:#fff}
+.fb-chat-head select{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:10px;padding:8px 10px;font-weight:700;max-width:60%}
+.fb-chat-head .fb-gn{flex:1;text-align:right;font-size:12px;opacity:.85}
+.fb-msgs{flex:1;overflow-y:auto;padding:14px;background:radial-gradient(circle at 20% 10%,rgba(79,140,255,.08),transparent 40%),#0b1020}
+.fb-day{text-align:center;margin:10px 0;font-size:11px;color:#8b93a7}
+.fb-day span{background:rgba(255,255,255,.07);padding:4px 10px;border-radius:10px}
+.fb-r{display:flex;margin-bottom:8px;align-items:flex-end;gap:8px;animation:fbIn .18s ease-out}
+.fb-r.me{justify-content:flex-end}
+.fb-av{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#22d3ee,#a855f7);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex-shrink:0}
+.fb-bub{max-width:min(78%,520px);padding:8px 11px 6px;border-radius:14px;background:#1b2238;color:#e8ecf5;box-shadow:0 1px 2px rgba(0,0,0,.3);user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.fb-r.me .fb-bub{background:linear-gradient(135deg,#2563eb,#4f46e5);color:#fff;border-bottom-right-radius:4px}
+.fb-r.them .fb-bub{border-bottom-left-radius:4px}
+.fb-nm{font-size:12px;font-weight:800;color:#7dd3fc;margin-bottom:2px}
+.fb-txt{font-size:14.5px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
+.fb-tm{font-size:10.5px;opacity:.7;text-align:right;margin-top:3px}
+.fb-quote{background:rgba(0,0,0,.2);border-left:3px solid #22d3ee;border-radius:8px;padding:5px 8px;margin-bottom:6px;font-size:12px}
+.fb-quote b{display:block;color:#7dd3fc}
+.fb-quote span{opacity:.85;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.fb-img{max-width:100%;border-radius:10px;display:block;margin-bottom:4px}
+.fb-aud{width:230px;max-width:100%;height:36px}
+.fb-reply{display:none;align-items:center;gap:8px;padding:8px 12px;background:#141b30;border-top:1px solid rgba(127,140,170,.2);font-size:13px;color:#cbd5e1}
+.fb-reply.on{display:flex}
+.fb-reply span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.fb-input{display:flex;gap:8px;align-items:center;padding:10px;background:#141b30}
+.fb-input input[type=text]{flex:1;background:#0b1020;color:#e8ecf5;border:1px solid rgba(127,140,170,.25);border-radius:22px;padding:11px 16px;font-size:14.5px;outline:none}
+.fb-ibtn{width:42px;height:42px;border-radius:50%;border:0;background:#1f2a48;color:#e8ecf5;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.fb-ibtn.rec{background:#dc2626;animation:fbPulse 1s infinite}
+.fb-send{background:linear-gradient(135deg,#22d3ee,#4f46e5)}
+.fb-menu-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:99998;display:flex;align-items:flex-end;justify-content:center}
+.fb-menu{width:min(420px,96vw);background:#141b30;color:#e8ecf5;border-radius:18px 18px 0 0;padding:10px 10px 18px;box-shadow:0 -10px 40px rgba(0,0,0,.5)}
+.fb-menu button{display:block;width:100%;text-align:left;background:transparent;border:0;color:inherit;padding:14px 14px;font-size:15px;border-radius:12px;cursor:pointer}
+.fb-menu button:hover{background:rgba(255,255,255,.06)}
+.fb-menu .danger{color:#f87171}
+.fb-tabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.fb-tab{padding:8px 14px;border-radius:999px;border:1px solid rgba(127,140,170,.3);background:transparent;color:inherit;cursor:pointer;font-weight:700}
+.fb-tab.on{background:linear-gradient(135deg,#22d3ee,#4f46e5);color:#fff;border-color:transparent}
+.fb-art{border-bottom:1px solid rgba(127,140,170,.2);padding:14px 0}
+.fb-art h3{margin:0 0 4px;font-size:17px}
+.fb-art .fb-meta{font-size:12px;opacity:.7;margin-bottom:6px}
+.fb-art p{margin:0;font-size:14.5px;line-height:1.6;white-space:pre-wrap}
+.fb-badge{display:inline-block;font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;background:rgba(79,140,255,.18);color:#7dd3fc;margin-left:6px}
+@keyframes fbIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@keyframes fbPulse{0%,100%{opacity:1}50%{opacity:.6}}
 </style>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
 import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-analytics.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, GoogleAuthProvider, signInWithPopup, signOut, updateProfile, deleteUser } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
-import { getFirestore, doc, setDoc, getDoc, deleteDoc, collection, addDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+import { getFirestore, doc, setDoc, getDoc, deleteDoc, collection, addDoc, onSnapshot, query, where, limit, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+import { getStorage, ref as sref, uploadBytes, getDownloadURL, deleteObject } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-storage.js";
 
 /* ── Konfigurasi Firebase ── */
 const firebaseConfig = {
@@ -5650,23 +5689,24 @@ const firebaseConfig = {
   appId: "1:580511537309:web:d382efa0eab630e5155c74",
   measurementId: "G-KJB013CSG3"
 };
-/* Email admin yang boleh menulis berita & artikel. GANTI dengan email Anda. */
+/* Email admin: boleh menulis berita/pembaruan dan menghapus pesan siapa pun. GANTI dengan email Anda. */
 const FB_ADMIN_EMAIL = "GANTI_EMAIL_ADMIN@gmail.com";
 
 const fbApp = initializeApp(firebaseConfig);
 try { getAnalytics(fbApp); } catch (e) {}
 const auth = getAuth(fbApp);
 const db = getFirestore(fbApp);
+const storage = getStorage(fbApp);
 
-let me = null, profile = {};
-let SUBS = [];
-const KV = { room: "umum", groups: [] };
+let me = null, profile = {}, SUBS = [];
+const KV = { room: "umum", groups: [], reply: null, tab: "berita" };
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const tm = x => (x && x.toMillis ? x.toMillis() : Date.now());
 const isAdmin = () => !!(me && me.email && me.email.toLowerCase() === FB_ADMIN_EMAIL.toLowerCase());
 const myName = () => profile.name || (me && me.displayName) || (me && me.email ? me.email.split("@")[0] : "Tamu");
+const initials = n => String(n || "?").trim().charAt(0).toUpperCase();
 const clearSubs = () => { SUBS.forEach(f => { try { f(); } catch (e) {} }); SUBS = []; };
 const errMsg = e => {
   const m = String((e && e.code) || (e && e.message) || e);
@@ -5676,6 +5716,8 @@ const errMsg = e => {
   if (m.includes("invalid-email")) return "Format email tidak valid.";
   if (m.includes("popup-closed")) return "Login Google dibatalkan.";
   if (m.includes("requires-recent-login")) return "Demi keamanan, keluar lalu masuk lagi, kemudian ulangi.";
+  if (m.includes("unauthorized-domain")) return "Domain belum diizinkan di Firebase (Authentication > Settings > Authorized domains).";
+  if (m.includes("permission-denied")) return "Tidak punya izin. Periksa aturan Firestore.";
   return "Terjadi kesalahan: " + m;
 };
 
@@ -5685,94 +5727,224 @@ const SOCIAL = `<div class="fb-social">
 <a class="fb-ic" href="https://www.facebook.com/nurul.667838" target="_blank" rel="noopener" title="Facebook"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M22 12a10 10 0 1 0-11.6 9.9v-7H7.9V12h2.5V9.8c0-2.5 1.5-3.9 3.8-3.9 1.1 0 2.2.2 2.2.2v2.5h-1.3c-1.2 0-1.6.8-1.6 1.6V12h2.8l-.4 2.9h-2.3v7A10 10 0 0 0 22 12z"/></svg></a>
 </div>`;
 
-/* ── Komunitas: chat umum dan group ── */
+/* ── Komunitas: tampilan chat ── */
+function dayLabel(ms) {
+  const d = new Date(ms), t = new Date();
+  if (d.toDateString() === t.toDateString()) return "Hari ini";
+  const y = new Date(t); y.setDate(t.getDate() - 1);
+  if (d.toDateString() === y.toDateString()) return "Kemarin";
+  return d.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
+}
+function bubbleHTML(m) {
+  const mine = !!(me && m.uid === me.uid);
+  const time = new Date(tm(m.createdAt)).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+  let body = "";
+  if (m.replyTo) body += `<div class="fb-quote"><b>${esc(m.replyTo.name)}</b><span>${esc(m.replyTo.text)}</span></div>`;
+  if (m.type === "image" && m.url) body += `<img class="fb-img" src="${esc(m.url)}" alt="foto" loading="lazy">`;
+  if (m.type === "audio" && m.url) body += `<audio class="fb-aud" controls preload="none" src="${esc(m.url)}"></audio>`;
+  if (m.text) body += `<div class="fb-txt">${esc(m.text)}</div>`;
+  return `<div class="fb-r ${mine ? "me" : "them"}" data-id="${esc(m.id)}">
+    ${mine ? "" : `<div class="fb-av">${esc(initials(m.name))}</div>`}
+    <div class="fb-bub" data-msg="${esc(m.id)}">${mine ? "" : `<div class="fb-nm">${esc(m.name)}</div>`}${body}<div class="fb-tm">${time}</div></div>
+  </div>`;
+}
+function renderMessages(list) {
+  const box = $("fb-msgs"); if (!box) return;
+  if (!list.length) { box.innerHTML = `<div class="fb-day"><span>Belum ada pesan. Mulai percakapan!</span></div>`; return; }
+  let out = "", last = "";
+  list.forEach(m => {
+    const lbl = dayLabel(tm(m.createdAt));
+    if (lbl !== last) { out += `<div class="fb-day"><span>${lbl}</span></div>`; last = lbl; }
+    out += bubbleHTML(m);
+  });
+  box.innerHTML = out;
+  box.scrollTop = box.scrollHeight;
+  box.querySelectorAll(".fb-bub").forEach(b => attachPress(b));
+}
+function attachPress(el) {
+  let t = null, moved = false;
+  const start = e => { moved = false; t = setTimeout(() => { if (!moved) openMenu(el.dataset.msg); }, 480); };
+  const stop = () => { clearTimeout(t); t = null; };
+  el.addEventListener("pointerdown", start);
+  el.addEventListener("pointerup", stop);
+  el.addEventListener("pointerleave", stop);
+  el.addEventListener("pointercancel", stop);
+  el.addEventListener("pointermove", () => { moved = true; });
+  el.addEventListener("contextmenu", e => { e.preventDefault(); openMenu(el.dataset.msg); });
+}
+function findMsg(id) { return (window.__fbMsgs || []).find(m => m.id === id); }
+
+function openMenu(id) {
+  const m = findMsg(id); if (!m) return;
+  const canDel = !!(me && (m.uid === me.uid || isAdmin()));
+  const bg = document.createElement("div");
+  bg.className = "fb-menu-bg";
+  bg.innerHTML = `<div class="fb-menu">
+    <button data-a="reply">↩️  Balas</button>
+    <button data-a="copy">📋  Salin teks</button>
+    ${canDel ? `<button class="danger" data-a="del">🗑  Hapus pesan${isAdmin() && m.uid !== (me && me.uid) ? " (admin)" : ""}</button>` : ""}
+    <button data-a="x">Batal</button></div>`;
+  bg.onclick = async e => {
+    if (e.target === bg) return bg.remove();
+    const a = e.target.dataset && e.target.dataset.a; if (!a) return;
+    bg.remove();
+    if (a === "reply") setReply(m);
+    if (a === "copy") { try { await navigator.clipboard.writeText(m.text || ""); } catch (er) {} }
+    if (a === "del") deleteMessage(m);
+  };
+  document.body.appendChild(bg);
+}
+function setReply(m) {
+  KV.reply = { id: m.id, name: m.name, text: (m.text || (m.type === "image" ? "📷 Foto" : "🎤 Voice")).slice(0, 120) };
+  const bar = $("fb-reply"); if (!bar) return;
+  bar.classList.add("on");
+  bar.innerHTML = `<span>↩️ Membalas <b>${esc(KV.reply.name)}</b>: ${esc(KV.reply.text)}</span><button class="fb-ibtn" id="fb-rx" style="width:30px;height:30px">✕</button>`;
+  $("fb-rx").onclick = clearReply;
+  $("fb-text").focus();
+}
+function clearReply() { KV.reply = null; const bar = $("fb-reply"); if (bar) { bar.classList.remove("on"); bar.innerHTML = ""; } }
+
+async function deleteMessage(m) {
+  if (!confirm("Hapus pesan ini?")) return;
+  try {
+    if (m.path) { try { await deleteObject(sref(storage, m.path)); } catch (e) {} }
+    await deleteDoc(doc(db, "messages", m.id));
+  } catch (e) { $("fb-kmsg").textContent = errMsg(e); }
+}
+
+async function sendPayload(extra) {
+  if (!me) { $("fb-kmsg").textContent = "Masuk dulu di menu Akun untuk mengirim pesan."; return false; }
+  const data = { room: KV.room, uid: me.uid, name: myName(), createdAt: serverTimestamp(), ...extra };
+  if (KV.reply) data.replyTo = { id: KV.reply.id, name: KV.reply.name, text: KV.reply.text };
+  try { await addDoc(collection(db, "messages"), data); clearReply(); return true; }
+  catch (e) { $("fb-kmsg").textContent = errMsg(e); return false; }
+}
+
+async function uploadFile(blob, name, type) {
+  const path = `chat/${KV.room}/${Date.now()}_${Math.random().toString(36).slice(2, 7)}_${name}`;
+  await uploadBytes(sref(storage, path), blob, { contentType: type });
+  return { path, url: await getDownloadURL(sref(storage, path)) };
+}
+
+let recorder = null, chunks = [];
+async function toggleVoice() {
+  const btn = $("fb-mic");
+  if (!me) { $("fb-kmsg").textContent = "Masuk dulu untuk mengirim voice."; return; }
+  if (recorder && recorder.state === "recording") { recorder.stop(); return; }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const mime = MediaRecorder.isTypeSupported("audio/webm") ? "audio/webm" : (MediaRecorder.isTypeSupported("audio/mp4") ? "audio/mp4" : "");
+    recorder = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
+    chunks = [];
+    recorder.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+    recorder.onstop = async () => {
+      stream.getTracks().forEach(t => t.stop());
+      btn.classList.remove("rec"); btn.textContent = "🎤";
+      const blob = new Blob(chunks, { type: recorder.mimeType || "audio/webm" });
+      if (blob.size < 500) return;
+      try {
+        const ext = blob.type.includes("mp4") ? "m4a" : "webm";
+        const up = await uploadFile(blob, "voice." + ext, blob.type);
+        await sendPayload({ type: "audio", url: up.url, path: up.path, text: "" });
+      } catch (e) { $("fb-kmsg").textContent = errMsg(e); }
+    };
+    recorder.start();
+    btn.classList.add("rec"); btn.textContent = "■";
+    $("fb-kmsg").textContent = "● Merekam… tekan lagi untuk kirim.";
+  } catch (e) { $("fb-kmsg").textContent = "Mikrofon tidak bisa diakses: " + e.message; }
+}
+
 function mountKomunitas(c) {
-  c.innerHTML = `<div class="card"><div class="card-title">💬 Komunitas</div>
-    <div class="fb-row">
-      <select id="fb-room" class="input"></select>
-      <input id="fb-gname" class="input" maxlength="40" placeholder="Nama group baru">
-      <button class="btn btn-sm" id="fb-mk">+ Buat group</button>
+  c.innerHTML = `<div class="fb-chat">
+    <div class="fb-chat-head">
+      <select id="fb-room"></select>
+      <input id="fb-gname" placeholder="Buat group baru" maxlength="40" style="background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:10px;padding:8px 10px;width:150px">
+      <button class="fb-ibtn" id="fb-mk" title="Buat group" style="width:34px;height:34px;background:rgba(255,255,255,.2)">＋</button>
     </div>
-    <div id="fb-msgs" class="fb-msgs"><div class="card-desc">Memuat pesan…</div></div>
-    <form id="fb-form" class="fb-row" style="margin:0">
-      <input id="fb-text" class="input" maxlength="500" placeholder="${me ? "Tulis pesan…" : "Masuk dulu di menu Akun untuk mengirim pesan"}" ${me ? "" : "disabled"}>
-      <button class="btn btn-primary" ${me ? "" : "disabled"}>Kirim</button>
+    <div id="fb-msgs" class="fb-msgs"><div class="fb-day"><span>Memuat pesan…</span></div></div>
+    <div id="fb-reply" class="fb-reply"></div>
+    <form id="fb-form" class="fb-input">
+      <input type="file" id="fb-file" accept="image/*" hidden>
+      <button type="button" class="fb-ibtn" id="fb-att" title="Kirim foto">📎</button>
+      <button type="button" class="fb-ibtn" id="fb-mic" title="Kirim voice">🎤</button>
+      <input type="text" id="fb-text" maxlength="500" placeholder="${me ? "Tulis pesan…" : "Masuk dulu di menu Akun"}" ${me ? "" : "disabled"}>
+      <button class="fb-ibtn fb-send" id="fb-sendbtn" title="Kirim">➤</button>
     </form>
-    <div id="fb-kmsg" class="fb-err"></div>
-  </div>${SOCIAL}`;
-  subGroups();
-  subMessages();
-  $("fb-room").onchange = e => { KV.room = e.target.value; subMessages(); };
+    <div id="fb-kmsg" class="fb-err" style="padding:0 14px 6px;background:#141b30"></div>
+  </div>
+  <div style="margin-top:10px;font-size:12px;opacity:.7">Tips: tahan pesan untuk membalas${me ? " atau menghapus" : ""}.</div>
+  ${SOCIAL}`;
+  subGroups(); subMessages(); if (KV.reply) setReply(KV.reply);
+  $("fb-room").onchange = e => { KV.room = e.target.value; clearReply(); subMessages(); };
   $("fb-mk").onclick = async () => {
     const name = ($("fb-gname").value || "").trim();
     if (!me) return $("fb-kmsg").textContent = "Masuk dulu untuk membuat group.";
     if (name.length < 3) return $("fb-kmsg").textContent = "Nama group minimal 3 karakter.";
-    try {
-      const ref = await addDoc(collection(db, "groups"), { name, ownerUid: me.uid, createdAt: serverTimestamp() });
-      KV.room = "g:" + ref.id; $("fb-gname").value = ""; $("fb-kmsg").textContent = "";
-    } catch (e) { $("fb-kmsg").textContent = errMsg(e); }
+    try { const ref = await addDoc(collection(db, "groups"), { name, ownerUid: me.uid, createdAt: serverTimestamp() }); KV.room = "g:" + ref.id; $("fb-gname").value = ""; $("fb-kmsg").textContent = ""; }
+    catch (e) { $("fb-kmsg").textContent = errMsg(e); }
   };
   $("fb-form").onsubmit = async ev => {
     ev.preventDefault();
-    const t = ($("fb-text").value || "").trim();
-    if (!t) return;
-    if (!me) return $("fb-kmsg").textContent = "Masuk dulu untuk mengirim pesan.";
-    try {
-      await addDoc(collection(db, "messages"), { room: KV.room, text: t, uid: me.uid, name: myName(), createdAt: serverTimestamp() });
-      $("fb-text").value = "";
-      $("fb-kmsg").textContent = "";
-    } catch (e) { $("fb-kmsg").textContent = errMsg(e); }
+    const t = ($("fb-text").value || "").trim(); if (!t) return;
+    if (await sendPayload({ type: "text", text: t })) $("fb-text").value = "";
   };
+  $("fb-att").onclick = () => { if (!me) return $("fb-kmsg").textContent = "Masuk dulu untuk mengirim foto."; $("fb-file").click(); };
+  $("fb-file").onchange = async e => {
+    const f = e.target.files && e.target.files[0]; e.target.value = ""; if (!f) return;
+    $("fb-kmsg").textContent = "⏳ Mengunggah foto…";
+    try { const up = await uploadFile(f, f.name.replace(/[^\w.\-]/g, "_"), f.type); await sendPayload({ type: "image", url: up.url, path: up.path, text: "" }); $("fb-kmsg").textContent = ""; }
+    catch (er) { $("fb-kmsg").textContent = errMsg(er); }
+  };
+  $("fb-mic").onclick = toggleVoice;
 }
 
 function subGroups() {
-  const un = onSnapshot(collection(db, "groups"), snap => {
+  SUBS.push(onSnapshot(collection(db, "groups"), snap => {
     KV.groups = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => tm(a.createdAt) - tm(b.createdAt));
     const sel = $("fb-room"); if (!sel) return;
     sel.innerHTML = `<option value="umum">💬 Chat umum</option>` + KV.groups.map(g => `<option value="g:${esc(g.id)}">👥 ${esc(g.name)}</option>`).join("");
     sel.value = KV.room;
-  }, () => {});
-  SUBS.push(un);
+  }, () => {}));
 }
-
 function subMessages() {
   const old = SUBS.findIndex(f => f.__msg);
-  if (old >= 0) { SUBS[old](); SUBS.splice(old, 1); }
-  const un = onSnapshot(collection(db, "messages"), snap => {
-    const box = $("fb-msgs"); if (!box) return;
-    const list = snap.docs.map(d => ({ id: d.id, ...d.data() }))
-      .filter(m => m.room === KV.room)
-      .sort((a, b) => tm(a.createdAt) - tm(b.createdAt)).slice(-200);
-    box.innerHTML = list.length ? list.map(m => `<div class="fb-msg"><b>${esc(m.name)}</b><small>${new Date(tm(m.createdAt)).toLocaleString("id-ID")}</small><div>${esc(m.text)}</div></div>`).join("")
-      : `<div class="card-desc">Belum ada pesan. Mulai percakapan!</div>`;
-    box.scrollTop = box.scrollHeight;
-  }, () => {});
+  if (old >= 0) { try { SUBS[old](); } catch (e) {} SUBS.splice(old, 1); }
+  const q = query(collection(db, "messages"), where("room", "==", KV.room), limit(300));
+  const un = onSnapshot(q, snap => {
+    const list = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => tm(a.createdAt) - tm(b.createdAt));
+    window.__fbMsgs = list;
+    renderMessages(list);
+  }, e => { const k = $("fb-kmsg"); if (k) k.textContent = errMsg(e); });
   un.__msg = true; SUBS.push(un);
 }
 
-/* ── Berita & artikel ── */
+/* ── Berita, artikel, dan pembaruan (satu menu, tiga tab) ── */
+const TABS = [["berita", "📰 Berita"], ["artikel", "📝 Artikel"], ["pembaruan", "🚀 Pembaruan"]];
 function mountBerita(c) {
-  c.innerHTML = `${isAdmin() ? `<div class="card"><div class="card-title">✍️ Tulis berita / artikel</div>
-    <div class="field"><label class="label">Judul</label><input class="input" id="fb-at" maxlength="150"></div>
-    <div class="field"><label class="label">Isi</label><textarea class="input" id="fb-ab" rows="5"></textarea></div>
-    <button class="btn btn-primary" id="fb-apub">Terbitkan</button><div id="fb-amsg" class="fb-err"></div></div>` : ""}
-    <div class="card" style="margin-top:14px"><div class="card-title">📰 Berita & Artikel</div><div id="fb-arts"><div class="card-desc">Memuat…</div></div></div>${SOCIAL}`;
-  const un = onSnapshot(collection(db, "articles"), snap => {
+  c.innerHTML = `<div class="fb-tabs">${TABS.map(([k, l]) => `<button class="fb-tab ${KV.tab === k ? "on" : ""}" data-tab="${k}">${l}</button>`).join("")}</div>
+    ${isAdmin() ? `<div class="card" style="margin-bottom:14px"><div class="card-title">✍️ Tulis ${esc(KV.tab)} baru</div>
+      <div class="field"><label class="label">Judul</label><input class="input" id="fb-at" maxlength="150"></div>
+      <div class="field"><label class="label">Isi</label><textarea class="input" id="fb-ab" rows="5"></textarea></div>
+      <button class="btn btn-primary" id="fb-apub">Terbitkan</button><div id="fb-amsg" class="fb-err"></div></div>` : ""}
+    <div class="card"><div id="fb-arts"><div class="card-desc">Memuat…</div></div></div>${SOCIAL}`;
+  c.querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { KV.tab = b.dataset.tab; window.render(); });
+  SUBS.push(onSnapshot(collection(db, "articles"), snap => {
     const box = $("fb-arts"); if (!box) return;
-    const list = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => tm(b.createdAt) - tm(a.createdAt));
-    box.innerHTML = list.length ? list.map(a => `<div class="fb-art"><h3>${esc(a.title)}</h3><small class="card-desc">${new Date(tm(a.createdAt)).toLocaleDateString("id-ID")} · ${esc(a.author || "Admin")}</small><p>${esc(a.body)}</p>${isAdmin() ? `<button class="btn btn-sm" data-del="${esc(a.id)}" style="margin-top:6px">Hapus</button>` : ""}</div>`).join("")
-      : `<div class="card-desc">Belum ada berita.</div>`;
-    box.querySelectorAll("[data-del]").forEach(b => b.onclick = async () => {
-      if (confirm("Hapus artikel ini?")) await deleteDoc(doc(db, "articles", b.dataset.del));
-    });
-  }, () => {});
-  SUBS.push(un);
+    const list = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+      .filter(a => (a.kind || "berita") === KV.tab)
+      .sort((a, b) => tm(b.createdAt) - tm(a.createdAt));
+    box.innerHTML = list.length ? list.map(a => `<div class="fb-art"><h3>${esc(a.title)}${a.version ? `<span class="fb-badge">v${esc(a.version)}</span>` : ""}</h3>
+      <div class="fb-meta">${new Date(tm(a.createdAt)).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" })} · ${esc(a.author || "Admin")}</div>
+      <p>${esc(a.body)}</p>${isAdmin() ? `<button class="btn btn-sm" data-del="${esc(a.id)}" style="margin-top:8px">Hapus</button>` : ""}</div>`).join("")
+      : `<div class="card-desc">Belum ada ${esc(KV.tab)}.</div>`;
+    box.querySelectorAll("[data-del]").forEach(b => b.onclick = async () => { if (confirm("Hapus item ini?")) await deleteDoc(doc(db, "articles", b.dataset.del)); });
+  }, () => {}));
   const pub = $("fb-apub");
   if (pub) pub.onclick = async () => {
     const t = $("fb-at").value.trim(), b = $("fb-ab").value.trim();
     if (!t || !b) return $("fb-amsg").textContent = "Judul dan isi wajib diisi.";
     try {
-      await addDoc(collection(db, "articles"), { title: t, body: b, author: myName(), createdAt: serverTimestamp() });
+      await addDoc(collection(db, "articles"), { title: t, body: b, kind: KV.tab, author: myName(), createdAt: serverTimestamp() });
       $("fb-at").value = ""; $("fb-ab").value = ""; $("fb-amsg").textContent = "✅ Terbit.";
     } catch (e) { $("fb-amsg").textContent = errMsg(e); }
   };
@@ -5782,8 +5954,8 @@ function mountBerita(c) {
 function mountAkun(c) {
   if (!me) {
     c.innerHTML = `<div class="card"><div class="card-title">👤 Masuk / Daftar</div>
-      <button class="btn btn-primary" id="fb-google" style="width:100%;margin-bottom:12px">🔵 Masuk dengan Google</button>
-      <div class="field"><label class="label">Nama (hanya saat daftar)</label><input class="input" id="fb-dname" maxlength="40"></div>
+      <button class="btn btn-primary" id="fb-google" style="width:100%;margin-bottom:12px">Masuk dengan Google</button>
+      <div class="field"><label class="label">Nama (saat daftar)</label><input class="input" id="fb-dname" maxlength="40"></div>
       <div class="field"><label class="label">Email</label><input class="input" id="fb-email" type="email"></div>
       <div class="field"><label class="label">Password</label><input class="input" id="fb-pass" type="password"></div>
       <div class="fb-row"><button class="btn btn-primary" id="fb-login">Masuk</button><button class="btn" id="fb-reg">Daftar</button><button class="btn btn-sm btn-ghost" id="fb-forgot">Lupa password</button></div>
@@ -5808,44 +5980,64 @@ function mountAkun(c) {
     return;
   }
   c.innerHTML = `<div class="card"><div class="card-title">👤 Pengaturan akun</div>
-    <p class="card-desc">${esc(me.email || "")}</p>
+    <p class="card-desc">${esc(me.email || "")}${isAdmin() ? ' <span class="fb-badge">ADMIN</span>' : ""}</p>
     <div class="field"><label class="label">Nama</label><input class="input" id="fb-name" maxlength="40" value="${esc(profile.name || me.displayName || "")}"></div>
     <div class="field"><label class="label">Bio</label><textarea class="input" id="fb-bio" rows="3" maxlength="200">${esc(profile.bio || "")}</textarea></div>
-    <div class="fb-row"><button class="btn btn-primary" id="fb-save">💾 Simpan</button><button class="btn" id="fb-out">Keluar</button></div>
+    <div class="fb-row"><button class="btn btn-primary" id="fb-save">Simpan</button><button class="btn" id="fb-out">Keluar</button></div>
     <div id="fb-amsg" class="fb-err"></div>
-    <hr style="border:0;border-top:1px solid var(--line,#2a2f3a);margin:14px 0">
+    <hr style="border:0;border-top:1px solid rgba(127,140,170,.25);margin:14px 0">
     <div class="card-desc">Hapus akun akan menghapus profil Anda secara permanen.</div>
-    <button class="btn" id="fb-del" style="margin-top:8px;color:#ef4444">🗑 Hapus akun</button>
-  </div>${SOCIAL}`;
+    <button class="btn" id="fb-del" style="margin-top:8px;color:#ef4444">Hapus akun</button></div>${SOCIAL}`;
   $("fb-save").onclick = async () => {
     const name = $("fb-name").value.trim(), bio = $("fb-bio").value.trim();
     if (name.length < 2) return $("fb-amsg").textContent = "Nama minimal 2 karakter.";
     try {
       await updateProfile(me, { displayName: name });
       await setDoc(doc(db, "users", me.uid), { name, bio, email: me.email || "" }, { merge: true });
-      profile = { name, bio, email: me.email || "" };
-      $("fb-amsg").textContent = "✅ Tersimpan.";
+      profile = { name, bio, email: me.email || "" }; $("fb-amsg").textContent = "✅ Tersimpan.";
     } catch (e) { $("fb-amsg").textContent = errMsg(e); }
   };
   $("fb-out").onclick = () => signOut(auth);
   $("fb-del").onclick = async () => {
     if (!confirm("Yakin ingin menghapus akun ini? Tindakan ini tidak bisa dibatalkan.")) return;
-    try {
-      await deleteDoc(doc(db, "users", me.uid));
-      await deleteUser(me);
-    } catch (e) {
-      $("fb-amsg").textContent = errMsg(e);
-      if (String(e.code || e).includes("requires-recent-login")) await signOut(auth);
-    }
+    try { await deleteDoc(doc(db, "users", me.uid)); await deleteUser(me); }
+    catch (e) { $("fb-amsg").textContent = errMsg(e); if (String(e.code || e).includes("requires-recent-login")) await signOut(auth); }
   };
 }
 
+/* ── Ikon menu (garis, rapi, konsisten) ── */
+const SV = p => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const ICONS = {
+  dashboard: SV('<rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/>'),
+  team: SV('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.5a5 5 0 0 1 5.5 5"/>'),
+  studio: SV('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4"/>'),
+  reviews: SV('<path d="M12 3.5l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17.5 6.6 20.4l1-6.1-4.4-4.3 6.1-.9z"/>'),
+  ig: SV('<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/>'),
+  office: SV('<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 7h1M14 7h1M9 11h1M14 11h1M9 15h1M14 15h1M10 21v-3h4v3"/>'),
+  dub: SV('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'),
+  req: SV('<path d="M4 4h16v12H8l-4 4z"/><path d="M8 9h8M8 12h5"/>'),
+  jobs: SV('<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/>'),
+  patur: SV('<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4M8.5 14h.01M15.5 14h.01M9 18h6"/>'),
+  templates: SV('<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/>'),
+  library: SV('<path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v15H6.5A2.5 2.5 0 0 0 4 19.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>'),
+  analytics: SV('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),
+  logs: SV('<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>'),
+  settings: SV('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'),
+  keys: SV('<circle cx="8" cy="15" r="4"/><path d="M10.8 12.2L21 2M16 7l3 3M18 5l2 2"/>'),
+  komunitas: SV('<path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.2A8 8 0 1 1 21 12z"/>'),
+  berita: SV('<path d="M4 5h13v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v8a2 2 0 0 1-2 2M8 9h5M8 13h5M8 17h5"/>'),
+  akun: SV('<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>'),
+};
+const DEFAULT_ICON = SV('<circle cx="12" cy="12" r="8"/>');
+NAV.forEach(g => g.items.forEach(it => { it.icon = ICONS[it.id] || DEFAULT_ICON; }));
+
 /* ── Pindah halaman & render ── */
 const OUR_VIEWS = ["komunitas", "berita", "akun"];
-NAV[0].items.push({ id: "komunitas", label: "Komunitas", icon: "💬" }, { id: "berita", label: "Berita & Artikel", icon: "📰" }, { id: "akun", label: "Akun", icon: "👤" });
+NAV[0].items.push({ id: "komunitas", label: "Komunitas", icon: ICONS.komunitas }, { id: "berita", label: "Berita & Artikel", icon: ICONS.berita }, { id: "akun", label: "Akun", icon: ICONS.akun });
 PAGE_META.komunitas = { t: "Komunitas", s: "Chat umum dan group" };
-PAGE_META.berita = { t: "Berita & Artikel", s: "Kabar dan artikel terbaru" };
+PAGE_META.berita = { t: "Berita & Artikel", s: "Berita, artikel, dan pembaruan" };
 PAGE_META.akun = { t: "Akun", s: "Masuk, profil, dan pengaturan" };
+if (typeof renderNav === "function") renderNav();
 
 const prevRender = window.render;
 window.render = function () {
@@ -5862,11 +6054,8 @@ window.render = function () {
 };
 
 onAuthStateChanged(auth, async u => {
-  me = u;
-  profile = {};
-  if (u) {
-    try { const s = await getDoc(doc(db, "users", u.uid)); if (s.exists()) profile = s.data(); } catch (e) {}
-  }
+  me = u; profile = {};
+  if (u) { try { const s = await getDoc(doc(db, "users", u.uid)); if (s.exists()) profile = s.data(); } catch (e) {} }
   if (OUR_VIEWS.includes(state.activeView)) window.render();
 });
 </script>
