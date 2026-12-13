@@ -5019,7 +5019,8 @@ const nb=b=>{b=String(b||'').trim().replace(/\/+$/,'').replace(/\/(chat\/complet
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function net(url,opt,base){
   if(pxOn()){const u=String(url);const isG=/generativelanguage\.googleapis\.com/.test(u)&&!cfg.gmKey;const isO=(/integrate\.api\.nvidia\.com|api\.moonshot\.(ai|cn)/.test(u)||(cfg.aiPreset==='omniroute'&&!!cfg.aiBase&&u.indexOf(nb(cfg.aiBase))===0))&&!cfg.aiKey;
-    if(isG||isO){url=pxUrl(u);const o=Object.assign({},opt||{});if(o.headers){const h=Object.assign({},o.headers);delete h.Authorization;delete h['x-api-key'];o.headers=h;}opt=o;}}if(/assemblyai\.com|deepgram\.com|speechmatics\.com|assemblyai/i.test(String(base)))throw new Error('Alamat ini adalah layanan transkripsi suara (speech-to-text), bukan layanan chat AI. Di Dashboard admin, Base URL dan API key Mesin AI harus dari penyedia chat (misalnya Anthropic, OpenAI, Gemini, OpenRouter, atau Groq). Kosongkan Base URL jika memakai penyedia otomatis.');try{return await fetch(url,opt)}catch(e){if(e&&e.name==='AbortError')throw e;let reach=false;try{await fetch(base,{mode:'no-cors',cache:'no-store'});reach=true}catch(x){}
+    const isA=/api\.openai\.com|api\.anthropic\.com|openrouter\.ai|api\.groq\.com|api\.deepseek\.com|api\.mistral\.ai|api\.x\.ai|api\.together\.xyz|api\.cerebras\.ai/.test(u);
+    if(isA){url=pxUrl(u);}else if(isG||isO){url=pxUrl(u);const o=Object.assign({},opt||{});if(o.headers){const h=Object.assign({},o.headers);delete h.Authorization;delete h['x-api-key'];o.headers=h;}opt=o;}}if(/assemblyai\.com|deepgram\.com|speechmatics\.com|assemblyai/i.test(String(base)))throw new Error('Alamat ini adalah layanan transkripsi suara (speech-to-text), bukan layanan chat AI. Di Dashboard admin, Base URL dan API key Mesin AI harus dari penyedia chat (misalnya Anthropic, OpenAI, Gemini, OpenRouter, atau Groq). Kosongkan Base URL jika memakai penyedia otomatis.');try{return await fetch(url,opt)}catch(e){if(e&&e.name==='AbortError')throw e;let reach=false;try{await fetch(base,{mode:'no-cors',cache:'no-store'});reach=true}catch(x){}
  throw new Error(reach?'Server '+base+' menyala, tetapi browser memblokir permintaan (CORS). Pastikan URL berakhiran /v1 (bukan alamat halaman dashboard) dan CORS aktif di server.':'Tidak bisa menghubungi '+base+'. Cek koneksi internet, URL (umumnya berakhiran /v1), serta firewall atau ekstensi. Catatan: localhost di HP berarti HP itu sendiri.')}}
 function errOf(status,d,text){const m=String((d&&d.error&&(d.error.message||d.error))||text||'').replace(/\s+/g,' ').slice(0,220);
  if(status===401||status===403)return new Error('API key ditolak server (salah, kedaluwarsa, atau tanpa akses). Periksa di Dashboard (?fatur). '+m);
@@ -5523,7 +5524,7 @@ window.addEventListener('unhandledrejection',e=>{try{console.warn('Promise gagal
   window.kxPreset=k=>{const p=PRE2[k]||['',''];const b=document.getElementById('kx-ab'),m=document.getElementById('kx-am');if(b)b.value=p[0];if(m)m.value=p[1];};
   window.kxSave=()=>{
     const v=id=>{const e=document.getElementById(id);return e?e.value.trim():'';};
-    CFG.aiPreset=v('kx-ap')||CFG.aiPreset;CFG.aiBase=v('kx-ab');CFG.aiKey=v('kx-ak');CFG.aiModel=v('kx-am');
+    CFG.aiPreset=v('kx-ap')||CFG.aiPreset;CFG.aiType=CFG.aiPreset==='anthropic'?'anthropic':'openai';CFG.aiModelChat=v('kx-amc');CFG.aiBase=v('kx-ab');CFG.aiKey=v('kx-ak');CFG.aiModel=v('kx-am');
     CFG.gmKey=v('kx-gk');CFG.azKey=v('kx-azk');CFG.azRegion=v('kx-azr')||CFG.azRegion;CFG.oaKey=v('kx-ok');CFG.gcKey=v('kx-gck');
     SAVE();
     const st=document.getElementById('kx-st');if(st)st.textContent='✅ Tersimpan. Key langsung dipakai untuk permintaan berikutnya.';
@@ -5537,6 +5538,7 @@ window.addEventListener('unhandledrejection',e=>{try{console.warn('Promise gagal
       ${fld('kx-ak','API key mesin AI',CFG.aiKey||'','password')}
       ${fld('kx-am','Model',CFG.aiModel||(PRE2[CFG.aiPreset||'anthropic']||['',''])[1])}
       <div style="margin:-4px 0 10px"><button class="btn btn-sm btn-ghost" onclick="kxModels()">📋 Ambil daftar model</button></div>
+      ${fld('kx-amc','Model cepat untuk chat (opsional)',CFG.aiModelChat||'')}
       <div id="kx-ml" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;font-size:13px"></div>
     </div>
     <div class="card" style="margin-top:14px"><div class="card-title">🎙 Suara & Gemini</div>
@@ -5562,7 +5564,7 @@ window.addEventListener('unhandledrejection',e=>{try{console.warn('Promise gagal
     if(an){h={'x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'};}
     else if(key){h={Authorization:'Bearer '+key};}
     let url=base+'/models';
-    const viaProxy=!key&&(/generativelanguage\.googleapis\.com|integrate\.api\.nvidia\.com|api\.moonshot\.(ai|cn)/.test(url)||(v('kx-ap')==='omniroute'));
+    const hosted=location.protocol==='https:'&&location.hostname!=='localhost';const aiHost=/api\.openai\.com|api\.anthropic\.com|openrouter\.ai|api\.groq\.com|api\.deepseek\.com|api\.mistral\.ai|api\.x\.ai|api\.together\.xyz|api\.cerebras\.ai/.test(url);const srvHost=/generativelanguage\.googleapis\.com|integrate\.api\.nvidia\.com|api\.moonshot\.(ai|cn)/.test(url);const viaProxy=hosted&&(aiHost||(srvHost&&!key)||(v('kx-ap')==='omniroute'&&!key));
     if(viaProxy)url='/api/proxy?u='+encodeURIComponent(url);
     box.textContent='⏳ Mengambil daftar model...';
     try{
