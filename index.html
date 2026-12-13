@@ -4929,7 +4929,8 @@ const g=id=>document.getElementById(id),esc=s=>String(s==null?'':s).replace(/[&<
 const tt=(a,b,c)=>{try{toast(a,b,c||'ok')}catch(e){console.log(a,b)}};
 const FATUR=new URLSearchParams(location.search).has('fatur');
 const D={ai:'Patur AI',studio:'Telur Gulung Studio',tts:'auto',oaKey:'',gmKey:'',oaVoice:'nova',gmVoice:'Kore',gmModel:'gemini-2.5-flash-preview-tts',vbps:8,kid:1,kp:1.28,vis3d:true,cam:'cine',aiPreset:'anthropic',aiType:'anthropic',aiBase:'',aiKey:'',aiModel:'',aiModelChat:'',cpBase:'',cpKey:'',cpModel:'tts-1',cpVoice:'alloy,echo,nova,onyx',gcKey:'',gcVoice:'id-ID-Wavenet-A,id-ID-Wavenet-B,id-ID-Wavenet-C,id-ID-Wavenet-D',azKey:'',azRegion:'southeastasia',azVoice:'id-ID-ArdiNeural,id-ID-GadisNeural',azRate:'+10%',azPitch:'+8%'};
-const pxOn=()=>location.protocol==='https:'&&location.hostname!=='localhost'&&location.hostname!=='127.0.0.1';
+let PX_OK=false;const pxOn=()=>PX_OK;
+fetch('/api/proxy').then(r=>{PX_OK=(r.status===400);}).catch(()=>{});
 const pxUrl=u=>'/api/proxy?u='+encodeURIComponent(u);
 let cfg;try{cfg=Object.assign({},D,JSON.parse(localStorage.getItem('tg_admin_v1')||'{}'))}catch(e){cfg=Object.assign({},D)}
 if(!cfg.tmNames)cfg.tmNames={};try{TEAM.forEach(m=>{if(cfg.tmNames[m.id])m.name=cfg.tmNames[m.id];});}catch(e){}if(!cfg.v8){cfg.kid=0;cfg.v8=1;}
@@ -5525,7 +5526,7 @@ window.addEventListener('unhandledrejection',e=>{try{console.warn('Promise gagal
   window.kxSave=()=>{
     const v=id=>{const e=document.getElementById(id);return e?e.value.trim():'';};
     CFG.aiPreset=v('kx-ap')||CFG.aiPreset;CFG.aiType=CFG.aiPreset==='anthropic'?'anthropic':'openai';CFG.aiModelChat=v('kx-amc');CFG.aiBase=v('kx-ab');CFG.aiKey=v('kx-ak');CFG.aiModel=v('kx-am');
-    CFG.gmKey=v('kx-gk');CFG.azKey=v('kx-azk');CFG.azRegion=v('kx-azr')||CFG.azRegion;CFG.oaKey=v('kx-ok');CFG.gcKey=v('kx-gck');
+    CFG.gmKey=v('kx-gk');if(!v('kx-ak')&&CFG.aiPreset==='gemini')CFG.aiKey=CFG.gmKey;CFG.azKey=v('kx-azk');CFG.azRegion=v('kx-azr')||CFG.azRegion;CFG.oaKey=v('kx-ok');CFG.gcKey=v('kx-gck');
     SAVE();
     const st=document.getElementById('kx-st');if(st)st.textContent='✅ Tersimpan. Key langsung dipakai untuk permintaan berikutnya.';
   };
@@ -5564,7 +5565,7 @@ window.addEventListener('unhandledrejection',e=>{try{console.warn('Promise gagal
     if(an){h={'x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'};}
     else if(key){h={Authorization:'Bearer '+key};}
     let url=base+'/models';
-    const hosted=location.protocol==='https:'&&location.hostname!=='localhost';const aiHost=/api\.openai\.com|api\.anthropic\.com|openrouter\.ai|api\.groq\.com|api\.deepseek\.com|api\.mistral\.ai|api\.x\.ai|api\.together\.xyz|api\.cerebras\.ai/.test(url);const srvHost=/generativelanguage\.googleapis\.com|integrate\.api\.nvidia\.com|api\.moonshot\.(ai|cn)/.test(url);const viaProxy=hosted&&(aiHost||(srvHost&&!key)||(v('kx-ap')==='omniroute'&&!key));
+    const hosted=(typeof PX_OK!=='undefined')&&PX_OK;const aiHost=/api\.openai\.com|api\.anthropic\.com|openrouter\.ai|api\.groq\.com|api\.deepseek\.com|api\.mistral\.ai|api\.x\.ai|api\.together\.xyz|api\.cerebras\.ai/.test(url);const srvHost=/generativelanguage\.googleapis\.com|integrate\.api\.nvidia\.com|api\.moonshot\.(ai|cn)/.test(url);const viaProxy=hosted&&(aiHost||(srvHost&&!key)||(v('kx-ap')==='omniroute'&&!key));
     if(viaProxy)url='/api/proxy?u='+encodeURIComponent(url);
     box.textContent='⏳ Mengambil daftar model...';
     try{
