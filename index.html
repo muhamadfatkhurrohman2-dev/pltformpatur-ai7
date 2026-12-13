@@ -3988,7 +3988,7 @@ const Aud={c:null,muted:false,rec:false,timer:null,
 init(){if(this.c)return;const c=this.c=new(window.AudioContext||window.webkitAudioContext)();
  this.master=c.createGain();this.master.gain.value=.8;this.spk=c.createGain();
  this.master.connect(this.spk);this.spk.connect(c.destination);
- this.dest=c.crpZEAWYtiB6bJ16NuLbGCc6CZ6jJdKfb63();this.master.connect(this.dest);
+ this.dest=c.crpZELkorMwhkkpShF5PvT8YnqRCupnLTNG();this.master.connect(this.dest);
  const b=this.noise=c.createBuffer(1,c.sampleRate,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;},
 setSpk(){if(this.spk)this.spk.gain.value=(this.muted||this.rec)?0:1;},
 tone(f,t,dur,type='sine',g=.15,f2){const c=this.c,o=c.createOscillator(),v=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);
@@ -4929,6 +4929,8 @@ const g=id=>document.getElementById(id),esc=s=>String(s==null?'':s).replace(/[&<
 const tt=(a,b,c)=>{try{toast(a,b,c||'ok')}catch(e){console.log(a,b)}};
 const FATUR=new URLSearchParams(location.search).has('fatur');
 const D={ai:'Patur AI',studio:'Telur Gulung Studio',tts:'auto',oaKey:'',gmKey:'',oaVoice:'nova',gmVoice:'Kore',gmModel:'gemini-2.5-flash-preview-tts',vbps:8,kid:1,kp:1.28,vis3d:true,cam:'cine',aiPreset:'anthropic',aiType:'anthropic',aiBase:'',aiKey:'',aiModel:'',aiModelChat:'',cpBase:'',cpKey:'',cpModel:'tts-1',cpVoice:'alloy,echo,nova,onyx',gcKey:'',gcVoice:'id-ID-Wavenet-A,id-ID-Wavenet-B,id-ID-Wavenet-C,id-ID-Wavenet-D',azKey:'',azRegion:'southeastasia',azVoice:'id-ID-ArdiNeural,id-ID-GadisNeural',azRate:'+10%',azPitch:'+8%'};
+const pxOn=()=>location.protocol==='https:'&&location.hostname!=='localhost'&&location.hostname!=='127.0.0.1';
+const pxUrl=u=>'/api/proxy?u='+encodeURIComponent(u);
 let cfg;try{cfg=Object.assign({},D,JSON.parse(localStorage.getItem('tg_admin_v1')||'{}'))}catch(e){cfg=Object.assign({},D)}
 if(!cfg.v8){cfg.kid=0;cfg.v8=1;}
 const saveCfg=()=>{try{localStorage.setItem('tg_admin_v1',JSON.stringify(cfg))}catch(e){}};
@@ -4950,11 +4952,11 @@ function pcmBuf(ab,rate){const n=ab.byteLength>>1,dv=new DataView(ab),buf=actx()
 async function fromCloud(r){const mime=(r&&r.mime)||'',ab=r&&r.data?r.data:r;if(!ab||!ab.byteLength)throw new Error('Suara kosong dari server');
  if(/wav|mpeg|mp3|ogg|webm|mp4|aac/i.test(mime)&&!/L16|pcm/i.test(mime))return actx().decodeAudioData(ab.slice(0));const m=/rate=(\d+)/i.exec(mime);return pcmBuf(ab,m?+m[1]:24000)}
 let gmList=null;
-async function gmModels(){if(gmList)return gmList;try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200&key='+encodeURIComponent(cfg.gmKey)),d=await r.json();gmList=(d.models||[]).map(m=>m.name.replace(/^models\//,'')).filter(n=>/tts/i.test(n)).sort((a,b)=>(/flash/i.test(b)-/flash/i.test(a))||(/preview/i.test(a)-/preview/i.test(b)))}catch(e){gmList=[]}return gmList}
-async function gemTTS(text,who){if(!cfg.gmKey)throw new Error('API key Gemini kosong');const voice=pick(GMV,cfg.gmVoice,who),models=[cfg.gmModel];let lastErr;
+async function gmModels(){if(gmList)return gmList;try{const r=await fetch(pxOn()?pxUrl('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200'):'https://generativelanguage.googleapis.com/v1beta/models?pageSize=200&key='+encodeURIComponent(cfg.gmKey)),d=await r.json();gmList=(d.models||[]).map(m=>m.name.replace(/^models\//,'')).filter(n=>/tts/i.test(n)).sort((a,b)=>(/flash/i.test(b)-/flash/i.test(a))||(/preview/i.test(a)-/preview/i.test(b)))}catch(e){gmList=[]}return gmList}
+async function gemTTS(text,who){if(!cfg.gmKey&&!pxOn())throw new Error('API key Gemini kosong');const voice=pick(GMV,cfg.gmVoice,who),models=[cfg.gmModel];let lastErr;
  for(let i=0;i<models.length;i++){const m=models[i];
   for(let a=0;a<2;a++){
-   const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(m)+':generateContent?key='+encodeURIComponent(cfg.gmKey),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:cfg.kid?'Ucapkan dengan suara anak kecil Indonesia yang ceria, polos, dan sangat jelas: '+text:text}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:voice}}}}})}).catch(e=>{throw new Error('Tidak bisa menghubungi Gemini: '+short(e.message))});
+   const r=await fetch(pxOn()?pxUrl('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(m)+':generateContent'):'https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(m)+':generateContent?key='+encodeURIComponent(cfg.gmKey),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:cfg.kid?'Ucapkan dengan suara anak kecil Indonesia yang ceria, polos, dan sangat jelas: '+text:text}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:voice}}}}})}).catch(e=>{throw new Error('Tidak bisa menghubungi Gemini: '+short(e.message))});
    const d=await r.json().catch(()=>({}));
    if(r.ok){const part=(((d.candidates||[])[0]||{}).content||{}).parts;const pt=part&&part.find(x=>x.inlineData);if(!pt){lastErr=new Error('Gemini tidak mengembalikan audio');break}
     const bin=atob(pt.inlineData.data),u8=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u8[k]=bin.charCodeAt(k);if(m!==cfg.gmModel){cfg.gmModel=m;saveCfg()}return fromCloud({data:u8.buffer,mime:pt.inlineData.mimeType||'audio/L16;rate=24000'})}
@@ -4966,7 +4968,7 @@ async function gemTTS(text,who){if(!cfg.gmKey)throw new Error('API key Gemini ko
 async function synthRaw(text,who,p){const t=norm(text);try{return await synth0(t,who,p)}catch(e){throw e}}
 
 const actx=()=>(window.Aud&&Aud.c)||(window._pc||(window._pc=new (window.AudioContext||window.webkitAudioContext)()));
-const prov=()=>{const t=cfg.tts;if(t==='azure'&&cfg.azKey)return 'azure';if(t==='gemini'&&cfg.gmKey)return 'gemini';if(t==='browser')return 'browser';return cfg.azKey?'azure':cfg.gmKey?'gemini':'browser'};
+const prov=()=>{const t=cfg.tts;if(t==='azure'&&cfg.azKey)return 'azure';if(t==='gemini'&&(cfg.gmKey||pxOn()))return 'gemini';if(t==='browser')return 'browser';return cfg.azKey?'azure':(cfg.gmKey||pxOn())?'gemini':'browser'};
 const pick=(l,m,w)=>{const i='PBKNGSM'.indexOf(w||'P');if(i<=0)return m;const r=l.filter(v=>v!==m);return r.length?r[(i-1)%r.length]:m};
 const rateOf=w=>1;
 function shift(b,f){if(Math.abs(f-1)<.03)return b;const sr=b.sampleRate,x=b.getChannelData(0),n=x.length,m=Math.floor(n/f),y=new Float32Array(m);for(let i=0;i<m;i++){const p=i*f,k=p|0,fr=p-k;y[i]=x[k]*(1-fr)+(x[k+1]||0)*fr}
@@ -5015,7 +5017,9 @@ let chat=[];try{chat=JSON.parse(localStorage.getItem('tg_chat')||'[]')}catch(e){
 const nb=b=>{b=String(b||'').trim().replace(/\/+$/,'').replace(/\/(chat\/completions|audio\/speech|messages)$/,'');try{const u=new URL(b),pa=u.pathname.replace(/\/+$/,'');if(!pa||/^\/(home|dashboard|admin|login|ui|app|console|settings|docs|index\.html)(\/.*)?$/i.test(pa))b=u.origin+'/v1'}catch(e){}return b};
 /* ── Mesin AI v10: streaming, retry, cadangan otomatis, pesan error jelas ── */
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-async function net(url,opt,base){if(/assemblyai\.com|deepgram\.com|speechmatics\.com|assemblyai/i.test(String(base)))throw new Error('Alamat ini adalah layanan transkripsi suara (speech-to-text), bukan layanan chat AI. Di Dashboard admin, Base URL dan API key Mesin AI harus dari penyedia chat (misalnya Anthropic, OpenAI, Gemini, OpenRouter, atau Groq). Kosongkan Base URL jika memakai penyedia otomatis.');try{return await fetch(url,opt)}catch(e){if(e&&e.name==='AbortError')throw e;let reach=false;try{await fetch(base,{mode:'no-cors',cache:'no-store'});reach=true}catch(x){}
+async function net(url,opt,base){
+  if(pxOn()){const u=String(url);const isG=/generativelanguage\.googleapis\.com/.test(u);const isO=cfg.aiPreset==='omniroute'&&!!cfg.aiBase&&u.indexOf(nb(cfg.aiBase))===0;
+    if(isG||isO){url=pxUrl(u);const o=Object.assign({},opt||{});if(o.headers){const h=Object.assign({},o.headers);delete h.Authorization;delete h['x-api-key'];o.headers=h;}opt=o;}}if(/assemblyai\.com|deepgram\.com|speechmatics\.com|assemblyai/i.test(String(base)))throw new Error('Alamat ini adalah layanan transkripsi suara (speech-to-text), bukan layanan chat AI. Di Dashboard admin, Base URL dan API key Mesin AI harus dari penyedia chat (misalnya Anthropic, OpenAI, Gemini, OpenRouter, atau Groq). Kosongkan Base URL jika memakai penyedia otomatis.');try{return await fetch(url,opt)}catch(e){if(e&&e.name==='AbortError')throw e;let reach=false;try{await fetch(base,{mode:'no-cors',cache:'no-store'});reach=true}catch(x){}
  throw new Error(reach?'Server '+base+' menyala, tetapi browser memblokir permintaan (CORS). Pastikan URL berakhiran /v1 (bukan alamat halaman dashboard) dan CORS aktif di server.':'Tidak bisa menghubungi '+base+'. Cek koneksi internet, URL (umumnya berakhiran /v1), serta firewall atau ekstensi. Catatan: localhost di HP berarti HP itu sendiri.')}}
 function errOf(status,d,text){const m=String((d&&d.error&&(d.error.message||d.error))||text||'').replace(/\s+/g,' ').slice(0,220);
  if(status===401||status===403)return new Error('API key ditolak server (salah, kedaluwarsa, atau tanpa akses). Periksa di Dashboard (?fatur). '+m);
