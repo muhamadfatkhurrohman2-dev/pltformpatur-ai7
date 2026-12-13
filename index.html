@@ -3988,7 +3988,7 @@ const Aud={c:null,muted:false,rec:false,timer:null,
 init(){if(this.c)return;const c=this.c=new(window.AudioContext||window.webkitAudioContext)();
  this.master=c.createGain();this.master.gain.value=.8;this.spk=c.createGain();
  this.master.connect(this.spk);this.spk.connect(c.destination);
- this.dest=c.crpZELkorMwhkkpShF5PvT8YnqRCupnLTNG();this.master.connect(this.dest);
+ this.dest=c.crpZEAWYtiB6bJ16NuLbGCc6CZ6jJdKfb63();this.master.connect(this.dest);
  const b=this.noise=c.createBuffer(1,c.sampleRate,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;},
 setSpk(){if(this.spk)this.spk.gain.value=(this.muted||this.rec)?0:1;},
 tone(f,t,dur,type='sine',g=.15,f2){const c=this.c,o=c.createOscillator(),v=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);
@@ -5166,7 +5166,7 @@ function viewAdmin(){const ig=typeof IG!=='undefined'?IG:{};return `<div id="ad-
 <div class="card"><div class="card-title">🏷 Identitas</div>${I('ai','Nama AI',cfg.ai)}${I('studio','Nama studio',cfg.studio)}</div>
 <div class="card"><div class="card-title">🔑 Mesin AI (Patur AI)</div><p class="card-desc">Tempel API key apa saja: jenisnya terdeteksi otomatis (Claude, OpenAI, Gemini, OpenRouter, Groq, xAI, dll). Penyedia lain bisa dipilih manual, atau pakai Kustom dengan URL kompatibel OpenAI. Bila nama model salah, klik “Ambil daftar model”.</p>
 <div class="field"><label class="label">Penyedia</label><select class="input" id="ad-ap" onchange="adPreset(this.value)">${[['anthropic','Anthropic (Claude)'],['omniroute','OmniRoute (lokal)'],['openai','OpenAI'],['openrouter','OpenRouter'],['groq','Groq'],['gemini','Google Gemini'],['deepseek','DeepSeek'],['mistral','Mistral'],['xai','xAI (Grok)'],['together','Together AI'],['cerebras','Cerebras'],['nvidia','NVIDIA'],['kimi','Kimi (Moonshot)'],['custom','Kustom (OpenAI-compatible)']].map(o=>`<option value="${o[0]}" ${cfg.aiPreset===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></div>
-${I('ab','Base URL',cfg.aiBase||PRE[cfg.aiPreset||'anthropic'][0])}${I('ak','API key',cfg.aiKey||localStorage.getItem('tg_api')||'','password')}${I('am','Model utama (tugas &amp; analisis)',cfg.aiModel||localStorage.getItem('tg_model')||PRE[cfg.aiPreset||'anthropic'][1])}${I('amc','Model cepat untuk chat Patur AI (opsional; kosong = otomatis, mis. claude-haiku-5-5)',cfg.aiModelChat)}<button class="btn btn-sm" onclick="adTest('claude')">🧪 Tes koneksi</button></div>
+${I('ab','Base URL',(cfg.aiPreset&&cfg.aiPreset!=='custom'&&cfg.aiPreset!=='omniroute')?PRE[cfg.aiPreset][0]:(cfg.aiBase||PRE[cfg.aiPreset||'anthropic'][0]))}${I('ak','API key',cfg.aiKey||localStorage.getItem('tg_api')||'','password')}${I('am','Model utama (tugas &amp; analisis)',cfg.aiModel||localStorage.getItem('tg_model')||PRE[cfg.aiPreset||'anthropic'][1])}${I('amc','Model cepat untuk chat Patur AI (opsional; kosong = otomatis, mis. claude-haiku-5-5)',cfg.aiModelChat)}<button class="btn btn-sm" onclick="adTest('claude')">🧪 Tes koneksi</button></div>
 <div class="card"><div class="card-title">🔊 Suara karakter (TTS)</div><p class="card-desc">Suara jernih di video wajib memakai penyedia TTS. Suara bawaan browser tidak bisa direkam ke file video.</p>
 <div class="field"><label class="label">Penyedia</label><select class="input" id="ad-tts">${[['auto','Otomatis (Azure → Gemini → browser)'],['azure','Azure Speech'],['gemini','Gemini TTS'],['browser','Browser (cadangan, tidak terekam ke video)']].map(o=>`<option value="${o[0]}" ${cfg.tts===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></div>
 <div class="field"><label class="label">Gaya suara</label><select class="input" id="ad-kid"><option value="1" ${cfg.kid?'selected':''}>👧 Anak kecil (jelas &amp; ceria)</option><option value="0" ${cfg.kid?'':'selected'}>Normal</option></select></div>${I('pt','Tinggi suara anak (1.0–1.6)',cfg.kp,'number')}
@@ -5247,6 +5247,7 @@ ${L?'.btn-primary,.brand-logo,.pipe-step.active .pipe-num{color:#fff!important}.
  ST.set('tg_theme_v8',TS)}
 const themeHTML=()=>['dark','light'].map(m=>`<div style="margin-bottom:8px"><div class="card-desc" style="margin-bottom:4px">${m==='dark'?'🌙 Mode gelap':'☀️ Mode terang'}</div>${Object.keys(TH[m]).map(k=>{const t=TH[m][k];return `<span class="sw ${TS.mode===m&&TS.theme===k?'on':''}" title="${t.n}" style="background:linear-gradient(135deg,${t.a[0]} 50%,${m==='dark'?t.bg[2]:t.p[3]} 50%)" onclick="tgTheme('${m}','${k}')"></span>`}).join('')}</div>`).join('');
 window.tgTheme=(m,k)=>{TS={mode:m,theme:k};applyTheme();const p=g('tg-th');if(p)p.innerHTML='<b style="font-size:13px">Tema tampilan</b><div style="margin-top:8px">'+themeHTML()+'</div>';const a=g('ad-th');if(a)a.innerHTML=themeHTML()};
+if(window.TGV){window.TGV.themeHTML=themeHTML;}
 (function(){const tr=document.querySelector('.top-right');if(!tr)return;tr.insertAdjacentHTML('afterbegin','<button class="btn btn-sm btn-ghost" id="tg-thb" title="Ganti tema">🎨</button>');const p=document.createElement('div');p.id='tg-th';document.body.appendChild(p);
  g('tg-thb').onclick=e=>{e.stopPropagation();p.innerHTML='<b style="font-size:13px">Tema tampilan</b><div style="margin-top:8px">'+themeHTML()+'</div>';p.style.display=p.style.display==='block'?'none':'block'};document.addEventListener('click',e=>{if(!p.contains(e.target))p.style.display='none'})})();
 applyTheme();
@@ -5508,6 +5509,84 @@ const _r=window.render;window.render=function(){_r.apply(this,arguments);try{bar
 bar();
 window.addEventListener('error',e=>{try{console.warn('Galat halaman:',e.message)}catch(x){}});
 window.addEventListener('unhandledrejection',e=>{try{console.warn('Promise gagal:',e.reason&&e.reason.message||e.reason)}catch(x){}});
+})();
+</script>
+
+<script>
+/* ═══ MENU API KEYS: isi key mesin AI Patur langsung dari menu ═══ */
+(function(){
+  const CFG=window.TGV.cfg,SAVE=()=>window.TGV.saveCfg();
+  const PRE2={anthropic:['https://api.anthropic.com/v1','claude-sonnet-5-5'],omniroute:['http://localhost:20128/v1',''],openai:['https://api.openai.com/v1','gpt-4o-mini'],openrouter:['https://openrouter.ai/api/v1','openai/gpt-4o-mini'],groq:['https://api.groq.com/openai/v1','llama-3.3-70b-versatile'],gemini:['https://generativelanguage.googleapis.com/v1beta/openai','gemini-2.5-flash'],deepseek:['https://api.deepseek.com/v1','deepseek-chat'],mistral:['https://api.mistral.ai/v1','mistral-small-latest'],xai:['https://api.x.ai/v1','grok-3-mini'],together:['https://api.together.xyz/v1','meta-llama/Llama-3.3-70B-Instruct-Turbo'],cerebras:['https://api.cerebras.ai/v1','llama-3.3-70b'],nvidia:['https://integrate.api.nvidia.com/v1','meta/llama-3.3-70b-instruct'],kimi:['https://api.moonshot.ai/v1','kimi-k2-0905-preview'],custom:['','']};
+  const KX_LABEL={anthropic:'Anthropic (Claude)',omniroute:'OmniRoute (lokal)',openai:'OpenAI',openrouter:'OpenRouter',groq:'Groq',gemini:'Google Gemini',deepseek:'DeepSeek',mistral:'Mistral',xai:'xAI (Grok)',together:'Together AI',cerebras:'Cerebras',nvidia:'NVIDIA',kimi:'Kimi (Moonshot)',custom:'Kustom (OpenAI-compatible)'};
+  const esc2=v=>String(v==null?'':v).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+  const fld=(id,label,val,type)=>`<div class="field"><label class="label">${label}</label><input class="input" id="${id}" type="${type||'text'}" value="${esc2(val)}"></div>`;
+  window.kxPreset=k=>{const p=PRE2[k]||['',''];const b=document.getElementById('kx-ab'),m=document.getElementById('kx-am');if(b)b.value=p[0];if(m)m.value=p[1];};
+  window.kxSave=()=>{
+    const v=id=>{const e=document.getElementById(id);return e?e.value.trim():'';};
+    CFG.aiPreset=v('kx-ap')||CFG.aiPreset;CFG.aiBase=v('kx-ab');CFG.aiKey=v('kx-ak');CFG.aiModel=v('kx-am');
+    CFG.gmKey=v('kx-gk');CFG.azKey=v('kx-azk');CFG.azRegion=v('kx-azr')||CFG.azRegion;CFG.oaKey=v('kx-ok');CFG.gcKey=v('kx-gck');
+    SAVE();
+    const st=document.getElementById('kx-st');if(st)st.textContent='✅ Tersimpan. Key langsung dipakai untuk permintaan berikutnya.';
+  };
+  const viewKeys=()=>{
+    const opts=Object.keys(KX_LABEL).map(k=>`<option value="${k}" ${CFG.aiPreset===k?'selected':''}>${KX_LABEL[k]}</option>`).join('');
+    return `<div class="card"><div class="card-title">🔑 Mesin AI Patur</div>
+      <p class="card-desc">Pilih penyedia, lalu isi key-nya. Key hanya tersimpan di perangkat ini. Kosongkan kolom key jika key sudah disimpan di server.</p>
+      <div class="field"><label class="label">Penyedia</label><select class="input" id="kx-ap" onchange="kxPreset(this.value)">${opts}</select></div>
+      ${fld('kx-ab','Base URL',CFG.aiBase||(PRE2[CFG.aiPreset||'anthropic']||['',''])[0])}
+      ${fld('kx-ak','API key mesin AI',CFG.aiKey||'','password')}
+      ${fld('kx-am','Model',CFG.aiModel||(PRE2[CFG.aiPreset||'anthropic']||['',''])[1])}
+      <div style="margin:-4px 0 10px"><button class="btn btn-sm btn-ghost" onclick="kxModels()">📋 Ambil daftar model</button></div>
+      <div id="kx-ml" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;font-size:13px"></div>
+    </div>
+    <div class="card" style="margin-top:14px"><div class="card-title">🎙 Suara & Gemini</div>
+      ${fld('kx-gk','Gemini API key',CFG.gmKey||'','password')}
+      ${fld('kx-azk','Azure Speech key',CFG.azKey||'','password')}
+      ${fld('kx-azr','Azure region (mis. southeastasia)',CFG.azRegion||'')}
+    </div>
+    <div class="card" style="margin-top:14px"><div class="card-title">🔌 Penyedia lain</div>
+      ${fld('kx-ok','OpenAI API key',CFG.oaKey||'','password')}
+      ${fld('kx-gck','Google Cloud TTS key',CFG.gcKey||'','password')}
+    </div>
+    <div class="card" style="margin-top:14px"><div class="card-title">🎨 Tema tampilan</div><div id="tg-th">${(window.TGV&&TGV.themeHTML)?'<div style="margin-top:8px">'+TGV.themeHTML()+'</div>':''}</div></div>
+    <div style="margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn btn-primary" onclick="kxSave()">💾 Simpan API keys</button><span id="kx-st" style="font-size:13px;color:var(--dim)"></span></div>`;
+  };
+  window.kxPick=id=>{const e=document.getElementById('kx-am');if(e)e.value=id;};
+  window.kxModels=async()=>{
+    const box=document.getElementById('kx-ml');if(!box)return;
+    const v=id=>{const e=document.getElementById(id);return e?e.value.trim():'';};
+    let base=(window.TGV&&TGV.nb)?TGV.nb(v('kx-ab')):v('kx-ab');
+    const key=v('kx-ak')||CFG.aiKey||'';
+    const an=(v('kx-ap')||CFG.aiPreset)==='anthropic';
+    let h={};
+    if(an){h={'x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'};}
+    else if(key){h={Authorization:'Bearer '+key};}
+    let url=base+'/models';
+    const viaProxy=!key&&(/generativelanguage\.googleapis\.com|integrate\.api\.nvidia\.com|api\.moonshot\.(ai|cn)/.test(url)||(v('kx-ap')==='omniroute'));
+    if(viaProxy)url='/api/proxy?u='+encodeURIComponent(url);
+    box.textContent='⏳ Mengambil daftar model...';
+    try{
+      const r=await fetch(url,{headers:h}),d=await r.json().catch(()=>({}));
+      if(!r.ok)throw new Error(String((d.error&&(d.error.message||d.error))||'HTTP '+r.status));
+      const ids=(d.data||d.models||[]).map(m=>typeof m==='string'?m:(m.id||m.name)).filter(Boolean);
+      if(!ids.length)throw new Error('Server tidak mengembalikan daftar model. Isi nama model secara manual.');
+      box.innerHTML='<div style="width:100%">'+ids.length+' model ditemukan. Klik untuk memakai:</div>';
+      ids.slice(0,80).forEach(id=>{const b=document.createElement('button');b.className='btn btn-sm btn-ghost';b.textContent=id;b.onclick=()=>kxPick(id);box.appendChild(b);});
+    }catch(e){box.textContent='❌ '+e.message;}
+  };
+  NAV[0].items.push({id:'keys',label:'API Keys',icon:'🔑'});
+  PAGE_META.keys={t:'API Keys',s:'Isi key mesin AI Patur'};
+  const prev=window.render;
+  window.render=function(){
+    if(state.activeView==='keys'){
+      if(typeof renderNav==='function')renderNav();
+      document.getElementById('pgTitle').textContent=PAGE_META.keys.t;
+      document.getElementById('pgSub').textContent=PAGE_META.keys.s;
+      document.getElementById('content').innerHTML=viewKeys();
+      return;
+    }
+    return prev();
+  };
 })();
 </script>
 </body>
