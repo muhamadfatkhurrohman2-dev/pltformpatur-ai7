@@ -4638,6 +4638,8 @@ const newsSort=a=>[...a].sort((x,y)=>(y.pinned?1:0)-(x.pinned?1:0)||(y.date||0)-
 const fmtTgl=t=>new Date(t).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
 const newsId=()=>'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 window.newsSetFilter=k=>{newsFilter=k;render()};
+const NEWS_OPEN=new Set();
+window.newsToggle=id=>{if(NEWS_OPEN.has(id))NEWS_OPEN.delete(id);else NEWS_OPEN.add(id);render()};
 window.newsCreate=()=>{const t=(g('nw-ti')||{}).value||'',b=(g('nw-b')||{}).value||'',ty=(g('nw-t')||{}).value||'berita',pin=!!(g('nw-p')||{}).checked;
  if(!t.trim()){tt('Judul kosong','Isi judul konten dulu.','warn');return}
  NEWS_ITEMS.push({id:newsId(),type:ty,title:t.trim(),body:b.trim(),date:Date.now(),pinned:pin});
@@ -4655,11 +4657,11 @@ function viewNews(){
    <label class="news-pin"><input type="checkbox" id="nw-p"/> Sematkan di atas</label>
    <div><button class="btn btn-prim" onclick="newsCreate()">➕ Terbitkan</button></div>
   </div></div>`:'';
- const cards=list.length?list.map(n=>`<article class="news-card${n.pinned?' pin':''}">
+ const cards=list.length?list.map(n=>`<article class="news-card${n.pinned?' pin':''}" style="cursor:pointer" onclick="newsToggle('${n.id}')">
    <div class="news-meta"><span class="news-tag t-${esc(n.type)}">${NEWS_TYPES[n.type]?NEWS_TYPES[n.type][1]+' '+NEWS_TYPES[n.type][0]:'Info'}</span><span>${fmtTgl(n.date)}</span>${n.pinned?'<span class="news-pinned">📌 Disematkan</span>':''}</div>
    <h3>${esc(n.title)}</h3>
-   <div class="news-body">${esc(n.body).replace(/\n/g,'<br>')}</div>
-   ${FATUR?`<div class="news-ac"><button onclick="newsPin('${n.id}')">${n.pinned?'Lepas sematan':'📌 Sematkan'}</button><button onclick="newsDel('${n.id}')">🗑 Hapus</button></div>`:''}
+   ${NEWS_OPEN.has(n.id)?'<div class="news-body">'+esc(n.body).replace(/\n/g,'<br>')+'</div>':'<div class="news-hint">Klik untuk membaca selengkapnya ▾</div>'}
+   ${FATUR?`<div class="news-ac" onclick="event.stopPropagation()"><button onclick="newsPin('${n.id}')">${n.pinned?'Lepas sematan':'📌 Sematkan'}</button><button onclick="newsDel('${n.id}')">🗑 Hapus</button></div>`:''}
   </article>`).join(''):'<div class="news-empty">Belum ada konten di kategori ini.</div>';
  return `<style>
  .news-wrap{display:flex;flex-direction:column;gap:18px}
@@ -4680,6 +4682,7 @@ function viewNews(){
  .news-ed-t{font-weight:700;margin-bottom:10px}
  .news-form{display:grid;gap:10px}
  .news-pin{font-size:13px;display:flex;gap:6px;align-items:center}
+ .news-hint{font-size:12px;opacity:.6;margin-top:4px}
  .news-empty{padding:32px;text-align:center;opacity:.7;border:1px dashed rgba(128,128,128,.35);border-radius:16px}
  </style><div class="news-wrap">${editor}<div class="news-tabs">${tabs}</div><div class="news-grid">${cards}</div></div>`;
 }
