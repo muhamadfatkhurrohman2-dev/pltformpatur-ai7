@@ -3551,7 +3551,7 @@ const Aud={c:null,muted:false,rec:false,timer:null,
 init(){if(this.c)return;const c=this.c=new(window.AudioContext||window.webkitAudioContext)();
  this.master=c.createGain();this.master.gain.value=.8;this.spk=c.createGain();
  this.master.connect(this.spk);this.spk.connect(c.destination);
- this.dest=c.crpZEAWYtiB6bJ16NuLbGCc6CZ6jJdKfb63();this.master.connect(this.dest);
+ this.dest=c.crpZELkorMwhkkpShF5PvT8YnqRCupnLTNG();this.master.connect(this.dest);
  const b=this.noise=c.createBuffer(1,c.sampleRate,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;},
 setSpk(){if(this.spk)this.spk.gain.value=(this.muted||this.rec)?0:1;},
 tone(f,t,dur,type='sine',g=.15,f2){const c=this.c,o=c.createOscillator(),v=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);
@@ -4691,8 +4691,10 @@ window.viewKeys=function(){return `<div class="card"><div class="card-title">�
 window.loadKeysPage=async(test)=>{const el=document.getElementById('kpage');if(!el)return;
  const u=auth&&auth.currentUser;if(!u||!MARKET_API){el.innerHTML='<div class="card-desc">Login dulu untuk melihat status key.</div>';return}
  el.innerHTML='<div class="card-desc">Memeriksa penyedia…</div>';
- try{const tok=await u.getIdToken();const r=await fetch(MARKET_API+'/status'+(test===false?'':'?test=1'),{headers:{authorization:'Bearer '+tok}});const d=await r.json();
-  if(!r.ok)throw new Error(d.error||('HTTP '+r.status));
+ let d={isAdmin:false,providers:{},cfg:{}},errMsg='';
+ try{const tok=await u.getIdToken();const r=await fetch(MARKET_API+'/status'+(test===false?'':'?test=1'),{headers:{authorization:'Bearer '+tok}});const j=await r.json();if(!r.ok)throw new Error(j.error||('HTTP '+r.status));d=j}
+ catch(err){errMsg=(err instanceof TypeError)?'Tidak bisa menghubungi worker di '+MARKET_API+'. Periksa URL worker, sudah di-Deploy, dan ALLOWED_ORIGIN.':String(err.message||err)}
+ try{
   const c=d.cfg||{};const aiP=c.ai_provider||'anthropic',ttsP=c.tts_provider||'browser';window.TTS_PROVIDER=ttsP;
   const ai=d.providers[aiP]||{},vo=d.providers[ttsP]||{};
   window.__kp={aiP,ttsP};
@@ -4705,7 +4707,7 @@ window.loadKeysPage=async(test)=>{const el=document.getElementById('kpage');if(!
   const BASE={pollinations:'https://text.pollinations.ai/openai',anthropic:'https://api.anthropic.com/v1',openai:'https://api.openai.com/v1',openrouter:'https://openrouter.ai/api/v1',groq:'https://api.groq.com/openai/v1',gemini:'https://generativelanguage.googleapis.com/v1beta'};
   const MODEL_HINT={omniroute:'contoh: sesuai OmniRoute',custom:'sesuai penyedia',pollinations:'contoh: openai',anthropic:'contoh: claude-sonnet-5-5',gemini:'contoh: gemini-2.5-flash',openai:'contoh: gpt-4o-mini',openrouter:'contoh: openai/gpt-4o-mini',groq:'contoh: llama-3.3-70b-versatile'};
   const V={elevenlabs:{l:'Voice ID ElevenLabs',ph:'contoh: 21m00Tcm4TlvDq8ikWAM',v:c.eleven_voice},gcloud:{l:'Nama suara Google Cloud',ph:'contoh: id-ID-Standard-A',v:c.gcloud_voice},azure:{l:'Nama suara Azure',ph:'contoh: id-ID-ArdiNeural',v:c.azure_voice}}[ttsP]||{};
-  el.innerHTML=`
+  el.innerHTML=`${errMsg?'<div class="card-desc" style="color:#f59e0b;margin:0 0 10px">⚠️ '+esc(errMsg)+' Kartu di bawah tetap tampil, tetapi perubahan belum bisa disimpan sampai worker terhubung.</div>':''}
   <div class="card" style="margin:10px 0">
    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><b>🔑 Mesin AI (Patur AI)</b>${pill(ai.status)}</div>
    <p class="card-desc">Tempel API key apa saja: jenisnya terdeteksi otomatis (Claude, OpenAI, Gemini, OpenRouter, Groq, dll). Penyedia lain bisa dipilih manual, atau pakai Kustom dengan URL kompatibel OpenAI. Bila nama model salah, klik “Ambil daftar model”. Sumber key: ${src(ai)}.</p>
@@ -4739,7 +4741,7 @@ window.loadKeysPage=async(test)=>{const el=document.getElementById('kpage');if(!
    </div>
   </div>
   <p class="card-desc">${d.isAdmin?'Anda admin: bisa mengubah semua pengaturan ini.':'Status saja. Hanya admin yang bisa mengubah.'}</p>`;
- }catch(e){el.innerHTML='<div class="card-desc">Gagal memuat status: '+esc(e.message)+'</div>'}};
+ }catch(e){const net=(e instanceof TypeError);el.innerHTML='<div class="card-desc">'+(net?'Tidak bisa menghubungi worker di <b>'+esc(MARKET_API)+'</b>. Periksa: (1) URL worker benar dan sudah di-Deploy, (2) variabel ALLOWED_ORIGIN sesuai alamat website yang dibuka (jika membuka dari file lokal, kosongkan ALLOWED_ORIGIN atau isi *), (3) website dibuka dari alamat hosting, bukan dari C:/ langsung.':'Gagal memuat status: '+esc(e.message))+'</div>'}};
 window.setProvider=async(kind,val)=>{const u=auth&&auth.currentUser;if(!u)return;const body=kind==='ai'?{ai_provider:val}:{tts_provider:val};
  try{const tok=await u.getIdToken();const r=await fetch(MARKET_API+'/admin/cfg',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+tok},body:JSON.stringify(body)});const d=await r.json();if(!r.ok)throw new Error(d.error||('HTTP '+r.status));
   if(kind==='tts')window.TTS_PROVIDER=val;tt('Penyedia diganti','Penyedia '+(kind==='ai'?'AI':'suara')+' sekarang: '+val);loadKeysPage(true)}
@@ -5466,6 +5468,7 @@ window.aiWorker=async(body,signal)=>{const u=auth&&auth.currentUser;if(!u)throw 
  const tok=await u.getIdToken();const r=await fetch(window.AI_API,{method:"POST",signal,headers:{"content-type":"application/json",authorization:"Bearer "+tok},body:JSON.stringify(body)});
  const d=await r.json().catch(()=>({}));if(!r.ok){const e=d.error;throw new Error(typeof e==="string"?e:(e&&e.message)||("Server AI error "+r.status))}return d};
 /* v24: suara lewat worker (key ElevenLabs tidak pernah sampai ke browser) */
+window.MARKET_API=MARKET_API;window.auth=auth;
 window.TTS_API=MARKET_API?MARKET_API+"/tts":"";
 window.TTS_PROVIDER='browser';
 window.loadTtsCfg=async()=>{const u=auth&&auth.currentUser;if(!u||!MARKET_API)return;try{const tok=await u.getIdToken();const r=await fetch(MARKET_API+'/status',{headers:{authorization:'Bearer '+tok}});const d=await r.json();if(r.ok&&d.cfg)window.TTS_PROVIDER=d.cfg.tts_provider||'browser'}catch(e){}};
