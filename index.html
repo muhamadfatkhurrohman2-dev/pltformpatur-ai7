@@ -4579,7 +4579,7 @@ async function gemTTS(text,who){if(!cfg.gmKey)throw new Error('API key Gemini ko
 async function synthRaw(text,who,p){const t=norm(text);try{return await synth0(t,who,p)}catch(e){throw e}}
 
 const actx=()=>(window.Aud&&Aud.c)||(window._pc||(window._pc=new (window.AudioContext||window.webkitAudioContext)()));
-const prov=()=>cfg.elKey?'eleven':'browser';/* v12: suara hanya ElevenLabs */
+const prov=()=>(window.TTS_API||cfg.elKey)?'eleven':'browser';/* v24: suara hanya ElevenLabs, lewat worker bila tersedia */
 const pick=(l,m,w)=>{const i='PBKNGSM'.indexOf(w||'P');if(i<=0)return m;const r=l.filter(v=>v!==m);return r.length?r[(i-1)%r.length]:m};
 const rateOf=w=>1;
 function shift(b,f){if(Math.abs(f-1)<.03)return b;const sr=b.sampleRate,x=b.getChannelData(0),n=x.length,m=Math.floor(n/f),y=new Float32Array(m);for(let i=0;i<m;i++){const p=i*f,k=p|0,fr=p-k;y[i]=x[k]*(1-fr)+(x[k+1]||0)*fr}
@@ -4595,7 +4595,7 @@ async function synth0(text,who,p){
  if(p==='cloud')return fromCloud(await TG_CLOUD.tts(text,pick(GMV,'Sulafat',who)));
  if(p==='compat'){const base=nb(cfg.cpBase||cfg.aiBase);if(!base)throw new Error('Base URL TTS kosong');const vs=cfg.cpVoice.split(',').map(x=>x.trim()).filter(Boolean),h={'content-type':'application/json'};if(cfg.cpKey||cfg.aiKey)h.Authorization='Bearer '+(cfg.cpKey||cfg.aiKey);const r=await net(base+'/audio/speech',{method:'POST',headers:h,body:JSON.stringify({model:cfg.cpModel||'tts-1',voice:pick(vs,vs[0]||'alloy',who),input:text,response_format:'mp3'})},base);if(!r.ok)throw new Error('TTS '+r.status+': '+(await r.text()).slice(0,140));return actx().decodeAudioData(await r.arrayBuffer());}
  if(p==='openai'){if(!cfg.oaKey)throw new Error('API key OpenAI kosong');const r=await fetch('https://api.openai.com/v1/audio/speech',{method:'POST',headers:{Authorization:'Bearer '+cfg.oaKey,'content-type':'application/json'},body:JSON.stringify({model:'gpt-4o-mini-tts',voice:pick(OAV,cfg.oaVoice,who),input:text,response_format:'mp3',instructions:(cfg.kid?'Bicara bahasa Indonesia seperti anak kecil berusia 7 tahun yang ceria dan polos: nada tinggi, artikulasi sangat jelas, tempo sedang, ekspresif.':'Bicara bahasa Indonesia dengan jelas, natural, hangat, dan ekspresif.')})});if(!r.ok)throw new Error('OpenAI '+r.status+': '+(await r.text()).slice(0,140));return actx().decodeAudioData(await r.arrayBuffer());}
- if(p==='eleven'){if(!cfg.elKey)throw new Error('API key ElevenLabs kosong');const r=await fetch('https://api.elevenlabs.io/v1/text-to-speech/'+pick(ELV,cfg.elVoice,who)+'?output_format=mp3_44100_128',{method:'POST',headers:{'xi-api-key':cfg.elKey,'content-type':'application/json'},body:JSON.stringify({text,model_id:'eleven_multilingual_v2'})});if(!r.ok)throw new Error('ElevenLabs '+r.status+': '+(await r.text()).slice(0,140));return actx().decodeAudioData(await r.arrayBuffer());}
+ if(p==='eleven'){if(window.TTS_API){const ab=await window.ttsWorker(text,pick(ELV,cfg.elVoice,who));return actx().decodeAudioData(ab)}if(!cfg.elKey)throw new Error('API key ElevenLabs kosong');const r=await fetch('https://api.elevenlabs.io/v1/text-to-speech/'+pick(ELV,cfg.elVoice,who)+'?output_format=mp3_44100_128',{method:'POST',headers:{'xi-api-key':cfg.elKey,'content-type':'application/json'},body:JSON.stringify({text,model_id:'eleven_multilingual_v2'})});if(!r.ok)throw new Error('ElevenLabs '+r.status+': '+(await r.text()).slice(0,140));return actx().decodeAudioData(await r.arrayBuffer());}
  if(p==='gemini')return gemTTS(text,who);
  if(p==='gcloud'){if(!cfg.gcKey)throw new Error('API key Google Cloud TTS kosong');const vs=cfg.gcVoice.split(',').map(x=>x.trim()).filter(Boolean),v=pick(vs,vs[0]||'id-ID-Wavenet-A',who);
   const r=await fetch('https://texttospeech.googleapis.com/v1/text:synthesize?key='+encodeURIComponent(cfg.gcKey),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({input:{text},voice:{languageCode:'id-ID',name:v},audioConfig:{audioEncoding:'MP3'}})}),d=await r.json().catch(()=>({}));
@@ -4722,6 +4722,17 @@ function modelFor(o){const an=(cfg.aiType||'anthropic')==='anthropic';
   return {m:main,implicit:false}}
  return {m:cfg.aiModel,implicit:false}}
 async function viaProvider(msgs,sys,max,o){
+ if((cfg.aiType||'anthropic')==='anthropic'&&window.AI_API){
+  const sel0=modelFor(o),web0=!!o.web&&!noWeb;
+  const body={model:sel0.m,max_tokens:Math.min(max||2000,8000),system:sys||'',messages:msgs};
+  if(web0)body.tools=[{type:'web_search_20250305',name:'web_search',max_uses:3}];
+  let d;
+  try{d=await window.aiWorker(body,o.signal)}
+  catch(e){if(web0&&/tool|web_search/i.test(String(e.message))){noWeb=true;delete body.tools;d=await window.aiWorker(body,o.signal)}else throw e}
+  const txt=(d.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('');
+  if(o.onDelta&&txt)o.onDelta(txt,txt);
+  return txt;
+ }
  const an=(cfg.aiType||'anthropic')==='anthropic',ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),o.timeout||120000);
  if(o.signal){if(o.signal.aborted)ctl.abort();else o.signal.addEventListener('abort',()=>ctl.abort())}
  let out='',sel=modelFor(o),useWeb=!!o.web&&!noWeb&&an&&(!cfg.aiBase||/anthropic\.com/i.test(cfg.aiBase)),tokKey='max_tokens';
@@ -5359,6 +5370,17 @@ let unsub=null;
 /* v20: proksi harga pasar di Cloudflare Workers (gratis). Isi MARKET_API dengan URL worker Anda. */
 const MARKET_API="https://pltformpatur-ai7.testdoang.workers.dev";
 window.marketProxy=async text=>{try{if(!MARKET_API||!auth||!auth.currentUser)return null;const t=await auth.currentUser.getIdToken();const r=await fetch(MARKET_API,{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+t},body:JSON.stringify({text})});if(!r.ok)return null;const d=await r.json();return d&&Array.isArray(d.rows)&&d.rows.length?d:null}catch(e){return null}};
+/* v23: AI lewat worker (key Anthropic tidak pernah sampai ke browser) */
+window.AI_API=MARKET_API?MARKET_API+"/ai":"";
+window.aiWorker=async(body,signal)=>{const u=auth&&auth.currentUser;if(!u)throw new Error("Login dulu untuk memakai AI.");
+ const tok=await u.getIdToken();const r=await fetch(window.AI_API,{method:"POST",signal,headers:{"content-type":"application/json",authorization:"Bearer "+tok},body:JSON.stringify(body)});
+ const d=await r.json().catch(()=>({}));if(!r.ok){const e=d.error;throw new Error(typeof e==="string"?e:(e&&e.message)||("Server AI error "+r.status))}return d};
+/* v24: suara lewat worker (key ElevenLabs tidak pernah sampai ke browser) */
+window.TTS_API=MARKET_API?MARKET_API+"/tts":"";
+window.ttsWorker=async(text,voice)=>{const u=auth&&auth.currentUser;if(!u)throw new Error("Login dulu untuk memakai suara.");
+ const tok=await u.getIdToken();const r=await fetch(window.TTS_API,{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+tok},body:JSON.stringify({text,voice})});
+ if(!r.ok){let m="";try{const d=await r.json();m=(d.error&&d.error.message)||d.error||""}catch(e){}throw new Error("Suara server: "+(m||r.status))}
+ return r.arrayBuffer()};
 async function listen(u){if(unsub){try{unsub()}catch(e){}unsub=null}if(!u){sync.status='init';return}
  const f=await fsP;if(!f){sync.status='error';sync.error='Firestore tidak termuat';window.dispatchEvent(new CustomEvent('tg-remote-error'));return}
  try{unsub=f.m.onSnapshot(f.m.doc(f.db,'config','shared'),snap=>{const d=snap.exists()?snap.data():null;sync.status=d?'ok':'empty';sync.owner=!!d&&d.ownerUid===u.uid;sync.updatedAt=d?d.updatedAt:0;sync.error='';window.dispatchEvent(new CustomEvent('tg-remote',{detail:d}))},
