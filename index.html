@@ -3551,7 +3551,7 @@ const Aud={c:null,muted:false,rec:false,timer:null,
 init(){if(this.c)return;const c=this.c=new(window.AudioContext||window.webkitAudioContext)();
  this.master=c.createGain();this.master.gain.value=.8;this.spk=c.createGain();
  this.master.connect(this.spk);this.spk.connect(c.destination);
- this.dest=c.crpZEAWYtiB6bJ16NuLbGCc6CZ6jJdKfb63();this.master.connect(this.dest);
+ this.dest=c.crpZELkorMwhkkpShF5PvT8YnqRCupnLTNG();this.master.connect(this.dest);
  const b=this.noise=c.createBuffer(1,c.sampleRate,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;},
 setSpk(){if(this.spk)this.spk.gain.value=(this.muted||this.rec)?0:1;},
 tone(f,t,dur,type='sine',g=.15,f2){const c=this.c,o=c.createOscillator(),v=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);
@@ -4692,9 +4692,118 @@ function viewNews(){
 }
 window.viewNews=viewNews;
 
+/* v35: Mesin AI di menu API Key = sama dengan Dashboard admin
+   (penyedia lengkap, Base URL otomatis, jenis key terdeteksi, daftar model + pilih model, simpan ke cloud, tes koneksi nyata) */
+const KPV=[
+['anthropic','Anthropic (Claude)','https://api.anthropic.com/v1','claude-sonnet-5-5',/haiku/i],
+['openai','OpenAI','https://api.openai.com/v1','gpt-4o-mini',/nano|mini/i],
+['gemini','Google Gemini','https://generativelanguage.googleapis.com/v1beta/openai','gemini-2.5-flash',/flash-lite|flash/i],
+['openrouter','OpenRouter','https://openrouter.ai/api/v1','openai/gpt-4o-mini',null],
+['groq','Groq','https://api.groq.com/openai/v1','llama-3.3-70b-versatile',/8b|instant/i],
+['deepseek','DeepSeek','https://api.deepseek.com/v1','deepseek-chat',null],
+['mistral','Mistral','https://api.mistral.ai/v1','mistral-small-latest',/small|ministral/i],
+['xai','xAI (Grok)','https://api.x.ai/v1','grok-3-mini',/mini/i],
+['together','Together AI','https://api.together.xyz/v1','meta-llama/Llama-3.3-70B-Instruct-Turbo',/8b|turbo/i],
+['cerebras','Cerebras','https://api.cerebras.ai/v1','llama-3.3-70b',/8b/i],
+['pollinations','Pollinations (gratis, tanpa API key)','https://text.pollinations.ai/openai','openai',null],
+['omniroute','OmniRoute (lokal)','http://localhost:20128/v1','',null],
+['custom','Kustom (kompatibel OpenAI)','','',null]];
+const kpv=id=>KPV.find(x=>x[0]===id)||KPV[0];
+const kKeyless=id=>id==='pollinations'||id==='omniroute'||id==='custom';
+const KAI=window.__kai={models:[],status:'',msg:''};
+const kv=id=>{const e=document.getElementById(id);return e?String(e.value||'').trim():''};
+const kSavedKey=()=>cfg.aiKey||((cfg.aiPreset||'anthropic')==='anthropic'?(localStorage.getItem('tg_api')||''):'');
+const kMask=k=>k?(k.length>10?k.slice(0,4)+'…'+k.slice(-4):'••••'):'';
+const kCan=()=>{const S=window.TG_SYNC||{};return !(S.status==='ok'&&!S.owner)};
+const kDetect=k=>/^sk-ant-/.test(k)?'anthropic':/^sk-or-/.test(k)?'openrouter':/^gsk_/.test(k)?'groq':/^AIza/.test(k)?'gemini':/^xai-/.test(k)?'xai':/^csk-/.test(k)?'cerebras':/^sk-(proj-|svcacct-|admin-)?[A-Za-z0-9_-]{20,}/.test(k)?'openai':'';
+const kPillHtml=st=>{const m={aktif:['#16a34a','✅ Aktif'],ditolak:['#dc2626','❌ Key ditolak'],gagal:['#ca8a04','⚠️ Gagal dihubungi'],menguji:['#2563eb','⏳ Menguji…'],tersimpan:['#ca8a04','🟡 Tersimpan, belum diuji'],kosong:['#64748b','⚪ Belum diisi']};const x=m[st]||m.kosong;return `<span style="padding:3px 10px;border-radius:999px;background:${x[0]}22;color:${x[0]};font-weight:600;font-size:12px">${x[1]}</span>`};
+const kPaint=()=>{const a=document.getElementById('kai-pillw'),b=document.getElementById('kai-msg');if(a)a.innerHTML=kPillHtml(KAI.status||'kosong');if(b)b.textContent=KAI.msg||''};
+const kOpts=()=>KAI.models.length?'<option value="">— pilih dari daftar ('+KAI.models.length+' model) —</option>'+KAI.models.map(m=>'<option value="'+esc(m)+'">'+esc(m)+'</option>').join(''):'<option value="">Daftar model belum diambil (otomatis setelah key diisi)</option>';
+const kRefreshSel=()=>{['kai-ms','kai-fs'].forEach(i=>{const s=document.getElementById(i);if(s)s.innerHTML=kOpts()});const d=document.getElementById('kai-dl');if(d)d.innerHTML=KAI.models.map(m=>'<option value="'+esc(m)+'">').join('')};
+function kBest(p,list){if(!list.length)return '';const P=kpv(p),d=P[3];if(d){if(list.includes(d))return d;const s=list.find(x=>x.startsWith(d));if(s)return s}
+ const rx={anthropic:/sonnet/i,openai:/gpt-4o-mini|gpt-4\.1-mini|mini/i,gemini:/flash/i,groq:/70b|versatile/i,deepseek:/chat/i,mistral:/small|medium/i,xai:/grok/i,cerebras:/70b/i,together:/70b/i}[p];
+ return (rx&&list.find(x=>rx.test(x)))||list[0]}
+const kFast=(p,list)=>{const P=kpv(p);return P[4]?(list.find(x=>P[4].test(x))||''):''};
+window.kRenderAI=function(){const box=document.getElementById('kai');if(!box)return;
+ const can=kCan(),p=cfg.aiPreset||'anthropic',P=kpv(p),key=kSavedKey(),ro=can?'':' disabled';
+ if(!KAI.status)KAI.status=(key||(kKeyless(p)&&cfg.aiBase))?'tersimpan':'kosong';
+ const base=cfg.aiBase||P[2];
+ box.innerHTML=`<div class="card" style="margin:10px 0">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><b>🔑 Mesin AI (Patur AI)</b><span id="kai-pillw">${kPillHtml(KAI.status)}</span></div>
+  <p class="card-desc">Sama dengan Mesin AI di Dashboard admin. Tempel API key: jenisnya terdeteksi otomatis, Base URL terisi otomatis, lalu daftar model diambil dari server dan Anda tinggal memilih. Klik “Simpan &amp; aktifkan” untuk menyimpan dan menguji langsung.</p>
+  <div class="field"><label class="label">Penyedia</label><select class="input" id="kai-prov" onchange="kProv(this.value)"${ro}>${KPV.map(o=>`<option value="${o[0]}" ${o[0]===p?'selected':''}>${esc(o[1])}</option>`).join('')}</select></div>
+  <div class="field"><label class="label">Base URL (otomatis sesuai penyedia)</label><input id="kai-base" class="input" value="${esc(base)}" placeholder="https://alamat-anda/v1"${ro}>
+   <div class="card-desc" style="margin-top:4px">Terisi otomatis. Ubah hanya bila memakai server sendiri. Akhiran /chat/completions atau /messages dibersihkan otomatis. <a href="#" onclick="kBaseAuto();return false">↺ Isi ulang otomatis</a></div></div>
+  <div class="field"><label class="label">API key${kKeyless(p)?' (opsional untuk penyedia ini)':''}</label><div style="display:flex;gap:6px"><input id="kai-key" class="input" type="password" autocomplete="new-password" oninput="kKeyIn(this.value)" placeholder="${key?esc('Tersimpan: '+kMask(key)+' · isi untuk mengganti'):'Tempel API key '+esc(P[1])}"${ro}><button type="button" class="btn btn-sm" onclick="var i=document.getElementById('kai-key');i.type=i.type==='password'?'text':'password'">👁</button></div></div>
+  <div class="field"><label class="label">Model utama (tugas &amp; analisis)</label><input id="kai-m" class="input" list="kai-dl" value="${esc(cfg.aiModel||'')}" placeholder="${esc(P[3]||'ketik nama model')}"${ro}><select class="input" id="kai-ms" style="margin-top:6px" onchange="if(this.value)document.getElementById('kai-m').value=this.value"${ro}>${kOpts()}</select></div>
+  <div class="field"><label class="label">Model cepat untuk chat Patur AI (opsional; kosong = otomatis)</label><input id="kai-f" class="input" list="kai-dl" value="${esc(cfg.aiModelChat||'')}" placeholder="kosong = otomatis"${ro}><select class="input" id="kai-fs" style="margin-top:6px" onchange="if(this.value)document.getElementById('kai-f').value=this.value"${ro}>${kOpts()}</select></div>
+  <datalist id="kai-dl">${KAI.models.map(m=>'<option value="'+esc(m)+'">').join('')}</datalist>
+  <div id="kai-msg" class="card-desc" style="margin-top:8px;white-space:pre-wrap">${esc(KAI.msg||'')}</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+   <button class="btn btn-sm" onclick="kModels()">📋 Ambil daftar model</button>
+   ${can?'<button class="btn btn-prim btn-primary btn-sm" onclick="kSave()">💾 Simpan &amp; aktifkan</button>':''}
+   <button class="btn btn-sm" onclick="kTest()">🧪 Tes koneksi</button>
+   ${can&&key?'<button class="btn btn-sm" onclick="kDel()">🗑 Hapus key</button>':''}
+  </div>
+  <p class="card-desc" style="margin-top:10px">${can?'':'Pengaturan ini dimiliki akun lain: Anda hanya bisa melihat status dan mengujinya. '}☁️ ${esc(cloudText())}</p>
+ </div>`};
+window.kBaseAuto=()=>{const p=kv('kai-prov')||'anthropic',e=document.getElementById('kai-base');if(e)e.value=kpv(p)[2]};
+let kT=null;
+window.kProv=(v,keep)=>{const P=kpv(v),b=document.getElementById('kai-base'),m=document.getElementById('kai-m'),f=document.getElementById('kai-f'),k=document.getElementById('kai-key');
+ if(b)b.value=P[2];if(m)m.value=P[3]||'';if(m)m.placeholder=P[3]||'ketik nama model';if(f)f.value='';
+ if(k){if(!keep)k.value='';k.placeholder='Tempel API key '+P[1]+(kKeyless(v)?' (opsional)':'')}
+ KAI.models=[];kRefreshSel();KAI.msg='Alamat otomatis: '+(P[2]||'(isi sendiri)')+(kKeyless(v)&&P[2]?' · penyedia ini tidak wajib API key.':'');KAI.status=KAI.status==='aktif'?'tersimpan':KAI.status;kPaint();
+ clearTimeout(kT);if(v==='pollinations'||(keep&&kv('kai-key')))kT=setTimeout(()=>kModels(true),500)};
+window.kKeyIn=v=>{v=String(v||'').trim();clearTimeout(kT);if(v.length<12)return;const m=kDetect(v),sel=document.getElementById('kai-prov');
+ if(m&&sel&&sel.value!==m){sel.value=m;kProv(m,true);tt('Jenis key terdeteksi','Penyedia diatur ke '+kpv(m)[1]+'. Ganti manual bila keliru (mis. key DeepSeek berawalan sk-).')}
+ kT=setTimeout(()=>kModels(true),700)};
+window.kModels=async silent=>{const say=t=>{KAI.msg=t;kPaint()};
+ const p=kv('kai-prov')||cfg.aiPreset||'anthropic',an=p==='anthropic',base=nb(kv('kai-base')||kpv(p)[2]);
+ if(!base){say('Isi Base URL dulu.');return []}
+ const key=kv('kai-key')||(p===(cfg.aiPreset||'anthropic')?kSavedKey():'');
+ if(!key&&!kKeyless(p)){if(!silent)say('Tempel API key dulu, daftar model akan diambil otomatis.');return []}
+ say('⏳ Mengambil daftar model dari '+base+' …');
+ try{const h=an?{'x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'}:(key?{Authorization:'Bearer '+key}:{});
+  let r;try{r=await fetch(base+'/models'+(an?'?limit=1000':''),{headers:h})}catch(e){throw new Error('Tidak bisa menghubungi '+base+'. Periksa koneksi, URL (umumnya berakhiran /v1), atau CORS server.')}
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok){const m=String((d.error&&(d.error.message||d.error))||'').slice(0,160);throw new Error(r.status===401||r.status===403?'API key ditolak server (salah atau tanpa akses). '+m:r.status===404?'Server ini tidak menyediakan daftar model. Ketik nama model secara manual. '+m:'HTTP '+r.status+' '+m)}
+  let ids=[...new Set((d.data||d.models||(Array.isArray(d)?d:[])).map(m=>typeof m==='string'?m:(m.id||m.name)).filter(Boolean).map(s=>String(s).replace(/^models\//,'')))];
+  if(!ids.length)throw new Error('Server tidak mengembalikan daftar model. Ketik nama model secara manual.');
+  const chat=ids.filter(i=>!/embed|whisper|tts|dall-e|moderation|rerank|transcribe|realtime|image|audio|davinci|babbage|guard/i.test(i));
+  ids=chat.length?chat:ids;if(!an)ids.sort();KAI.models=ids;kRefreshSel();
+  const m=document.getElementById('kai-m'),f=document.getElementById('kai-f');
+  if(m&&(!m.value.trim()||!ids.includes(m.value.trim())))m.value=kBest(p,ids);
+  if(f&&!f.value.trim())f.value=kFast(p,ids);
+  say('✅ '+ids.length+' model tersedia untuk '+kpv(p)[1]+'. Model dipilih otomatis; ubah lewat daftar di bawah kolom bila perlu, lalu klik Simpan & aktifkan.');return ids}
+ catch(e){KAI.models=[];kRefreshSel();say('❌ '+e.message);return []}};
+window.kSave=async()=>{if(!kCan())return tt('Hanya pemilik','Pengaturan cloud dimiliki akun lain.','warn');
+ const p=kv('kai-prov')||'anthropic',P=kpv(p),same=p===(cfg.aiPreset||'anthropic');
+ let key=kv('kai-key');if(!key&&same)key=kSavedKey();
+ if(!key&&!kKeyless(p))return tt('API key kosong','Tempel API key '+P[1]+' dulu.','warn');
+ const base=nb(kv('kai-base')||P[2]);if(!base)return tt('Base URL kosong','Isi Base URL, mis. http://localhost:20128/v1','warn');
+ if(!KAI.models.length)await kModels(true);
+ let model=kv('kai-m'),fast=kv('kai-f');
+ if(!model)model=kBest(p,KAI.models)||P[3];
+ if(!model&&p!=='anthropic')return tt('Model kosong','Pilih dari daftar atau ketik nama model.','warn');
+ if(!fast&&KAI.models.length)fast=kFast(p,KAI.models);
+ cfg.aiPreset=p;cfg.aiType=p==='anthropic'?'anthropic':'openai';cfg.aiBase=base;cfg.aiKey=key;cfg.aiModel=model;cfg.aiModelChat=fast;saveCfg();
+ try{if(p==='anthropic'){localStorage.setItem('tg_api',key);localStorage.setItem('tg_model',model||'claude-sonnet-5-5')}else localStorage.removeItem('tg_api')}catch(e){}
+ try{noWeb=false}catch(e){}
+ try{TG_PUSH(true)}catch(e){}
+ const k=document.getElementById('kai-key');if(k)k.value='';
+ kRenderAI();await kTest()};
+window.kTest=async()=>{KAI.status='menguji';KAI.msg='Menguji koneksi ke AI…';kPaint();const t0=Date.now();
+ try{const a=await claude([{role:'user',content:'Balas satu kata: siap'}],'',40);KAI.status='aktif';
+  KAI.msg='✅ Terhubung · '+kpv(cfg.aiPreset||'anthropic')[1]+' · model '+(cfg.aiModel||'otomatis')+' · '+(Date.now()-t0)+' ms · balasan: '+String(a).trim().slice(0,50);tt('Mesin AI aktif','Koneksi berhasil dan berlaku untuk seluruh website.')}
+ catch(e){const m=String(e&&e.message||e);KAI.status=/ditolak|401|403/.test(m)?'ditolak':'gagal';KAI.msg='❌ '+m;tt('Tes gagal',m.slice(0,200),'warn')}
+ kPaint()};
+window.kDel=()=>{if(!kCan())return;if(!confirm('Hapus API key AI yang tersimpan?'))return;
+ cfg.aiKey='';saveCfg();try{localStorage.removeItem('tg_api')}catch(e){}try{TG_PUSH(true)}catch(e){}
+ KAI.status='kosong';KAI.msg='Key dihapus.';tt('Key dihapus','API key AI sudah dihapus.');kRenderAI()};
+
 /* v29: menu API Key (status key yang tersimpan di server) */
 window.viewKeys=function(){return `<div class="card"><div class="card-title">🔑 API Key &amp; Penyedia</div>
- <p class="card-desc">Key disimpan aman di server dan tidak pernah ditampilkan lagi setelah disimpan. Status diperiksa langsung ke penyedia.</p>
+ <p class="card-desc">Mesin AI memakai pengaturan yang sama dengan Dashboard admin dan disinkronkan lewat cloud. Key tidak pernah ditampilkan penuh setelah disimpan.</p>
  <div id="kpage"><div class="card-desc">Memuat…</div></div>
 </div>`};
 window.loadKeysPage=async(test)=>{const el=document.getElementById('kpage');if(!el)return;
@@ -4716,24 +4825,8 @@ window.loadKeysPage=async(test)=>{const el=document.getElementById('kpage');if(!
   const BASE={pollinations:'https://text.pollinations.ai/openai',anthropic:'https://api.anthropic.com/v1',openai:'https://api.openai.com/v1',openrouter:'https://openrouter.ai/api/v1',groq:'https://api.groq.com/openai/v1',gemini:'https://generativelanguage.googleapis.com/v1beta'};
   const MODEL_HINT={omniroute:'contoh: sesuai OmniRoute',custom:'sesuai penyedia',pollinations:'contoh: openai',anthropic:'contoh: claude-sonnet-5-5',gemini:'contoh: gemini-2.5-flash',openai:'contoh: gpt-4o-mini',openrouter:'contoh: openai/gpt-4o-mini',groq:'contoh: llama-3.3-70b-versatile'};
   const V={elevenlabs:{l:'Voice ID ElevenLabs',ph:'contoh: 21m00Tcm4TlvDq8ikWAM',v:c.eleven_voice},gcloud:{l:'Nama suara Google Cloud',ph:'contoh: id-ID-Standard-A',v:c.gcloud_voice},azure:{l:'Nama suara Azure',ph:'contoh: id-ID-ArdiNeural',v:c.azure_voice}}[ttsP]||{};
-  el.innerHTML=`${errMsg?'<div class="card-desc" style="color:#f59e0b;margin:0 0 10px">⚠️ '+esc(errMsg)+' Kartu di bawah tetap tampil, tetapi perubahan belum bisa disimpan sampai worker terhubung.</div>':''}
-  <div class="card" style="margin:10px 0">
-   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><b>🔑 Mesin AI (Patur AI)</b>${pill(ai.status)}</div>
-   <p class="card-desc">Tempel API key apa saja: jenisnya terdeteksi otomatis (Claude, OpenAI, Gemini, OpenRouter, Groq, xAI, dll). Penyedia lain bisa dipilih manual, atau pakai Kustom dengan URL kompatibel OpenAI. Bila nama model salah, klik “Ambil daftar model dari server”. Sumber key: ${src(ai)}.</p>
-   <div class="field"><label class="label">Penyedia</label><select class="input" id="sel-ai" onchange="setProvider('ai',this.value)"${ro}>${AI_OPTS.map(([v,l])=>opt(v,l,aiP)).join('')}</select></div>
-   <div class="field"><label class="label">Base URL</label><input id="b-ai" class="input" value="${esc(c['base_'+aiP]||BASE[aiP]||'')}" placeholder="https://alamat-anda/v1"${ro}></div>
-   <div class="field"><label class="label">API key</label><input id="k-${aiP}" class="input" type="password" autocomplete="off" placeholder="${ai.configured?'Tersimpan di server (tidak ditampilkan). Isi untuk mengganti.':'Tempel API key '+esc(ai.label||aiP)}"${ro}></div>
-   <div class="field"><label class="label">Model utama (tugas &amp; analisis)</label><input id="m-main" class="input" list="mdl" value="${esc(c.ai_model||'')}" placeholder="${MODEL_HINT[aiP]||''}"${ro}></div>
-   <div class="field"><label class="label">Model cepat untuk chat Patur AI (opsional; kosong = otomatis)</label><input id="m-fast" class="input" list="mdl" value="${esc(c.ai_fast||'')}" placeholder="${MODEL_HINT[aiP]||''}"${ro}></div>
-   <datalist id="mdl"></datalist>
-   <div id="mstat" class="card-desc" style="margin-top:8px"></div>
-   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
-     <button class="btn btn-sm" onclick="fetchModels()">📋 Ambil daftar model dari server</button>
-     ${d.isAdmin?`<button class="btn btn-prim btn-sm" onclick="saveAllAI()">💾 Simpan</button>`:''}
-     ${d.isAdmin&&ai.source==='admin'?`<button class="btn btn-sm" onclick="saveKey('${aiP}',true)">🗑 Hapus key</button>`:''}
-     <button class="btn btn-sm" onclick="loadKeysPage(true)">🧪 Tes koneksi</button>
-   </div>
-  </div>
+  el.innerHTML=`${errMsg?'<div class="card-desc" style="color:#f59e0b;margin:0 0 10px">⚠️ '+esc(errMsg)+' Ini hanya memengaruhi pengaturan suara (TTS). Mesin AI di bawah bekerja langsung dari browser dan tetap berfungsi.</div>':''}
+  <div id="kai"></div>
   <div class="card" style="margin:10px 0">
    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><b>🔊 Suara (TTS)</b>${pill(vo.status)}</div>
    <p class="card-desc">${ttsP==='browser'?'Gratis dan tanpa API key. Suara dibuat oleh browser setiap pengunjung, tanpa biaya.':'Penyedia suara dari server. Sumber key: '+src(vo)+'.'}</p>
@@ -4749,6 +4842,7 @@ window.loadKeysPage=async(test)=>{const el=document.getElementById('kpage');if(!
    </div>
   </div>
   <p class="card-desc">${d.isAdmin?'Anda admin: bisa mengubah semua pengaturan ini.':'Status saja. Hanya admin yang bisa mengubah.'}</p>`;
+  if(window.kRenderAI)kRenderAI();
  }catch(e){const net=(e instanceof TypeError);el.innerHTML='<div class="card-desc">'+(net?'Tidak bisa menghubungi worker di <b>'+esc(window.MARKET_API)+'</b>. Periksa: (1) URL worker benar dan sudah di-Deploy, (2) variabel ALLOWED_ORIGIN sesuai alamat website yang dibuka (jika membuka dari file lokal, kosongkan ALLOWED_ORIGIN atau isi *), (3) website dibuka dari alamat hosting, bukan dari C:/ langsung.':'Gagal memuat status: '+esc(e.message))+'</div>'}};
 window.setProvider=async(kind,val)=>{const u=window.auth&&window.auth.currentUser;if(!u)return;const body=kind==='ai'?{ai_provider:val}:{tts_provider:val};
  try{const tok=await u.getIdToken();const r=await fetch(window.MARKET_API+'/admin/cfg',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+tok},body:JSON.stringify(body)});const d=await r.json();if(!r.ok)throw new Error(d.error||('HTTP '+r.status));
@@ -4790,7 +4884,7 @@ window.fetchModels=async()=>{const st=document.getElementById('mstat');
  }catch(e){if(st)st.textContent='Gagal: '+e.message}};
 window.saveCfg=async()=>{const u=window.auth&&window.auth.currentUser;if(!u)return;const kp=window.__kp||{aiP:'anthropic',ttsP:'elevenlabs'};
  const g=id=>((document.getElementById(id)||{}).value||'').trim();
- const body={ai_model:g('m-main'),ai_fast:g('m-fast')};if(document.getElementById('b-ai'))body['base_'+kp.aiP]=g('b-ai');
+ const body={};
  const vf={elevenlabs:'eleven_voice',gcloud:'gcloud_voice',azure:'azure_voice'}[kp.ttsP];
  if(vf)body[vf]=g('v-voice');
  if(kp.ttsP==='azure')body.azure_region=g('r-azure');
@@ -4870,7 +4964,7 @@ function modelFor(o){const an=(cfg.aiType||'anthropic')==='anthropic';
   return {m:main,implicit:false}}
  return {m:cfg.aiModel,implicit:false}}
 async function viaProvider(msgs,sys,max,o){
- if(window.AI_API){
+ if(window.AI_API&&!provReady()){
   const sel0=modelFor(o),web0=!!o.web&&!noWeb;
   const body={model:sel0.m,max_tokens:Math.min(max||2000,8000),system:sys||'',messages:msgs,fast:!!o.fast};
   if(web0)body.tools=[{type:'web_search_20250305',name:'web_search',max_uses:3}];
@@ -4910,7 +5004,7 @@ async function viaProvider(msgs,sys,max,o){
  catch(e){if(e&&e.name==='AbortError'){if(o.signal&&o.signal.aborted)throw e;throw new Error('Permintaan ke AI melewati batas waktu (timeout). Coba lagi.')}throw e}
  finally{clearTimeout(to)}}
 async function claude(msgs,sys,max,o){o=o||{};msgs=cleanMsgs(msgs);if(!msgs.length)throw new Error('Pesan kosong.');
- const order=[];if(provReady())order.push('prov');/* v14: tanpa cadangan Gemini bersama */
+ const order=[];if(provReady()||window.AI_API)order.push('prov');/* v14: tanpa cadangan Gemini bersama */
  if(!order.length)throw new Error('API key AI belum terbaca di perangkat ini. Login, lalu pastikan Dashboard admin sudah disimpan ke cloud dan status Sinkronisasi Cloud "ok".');
  let lastErr;
  for(const src of order){
@@ -5043,7 +5137,7 @@ function viewAdmin(){const ig=typeof IG!=='undefined'?IG:{};return `<div id="ad-
 ${cloudCard()}
 <div class="card"><div class="card-title">🏷 Identitas</div>${I('ai','Nama AI',cfg.ai)}${I('studio','Nama studio',cfg.studio)}</div>
 <div class="card"><div class="card-title">🔑 Mesin AI (Patur AI)</div><p class="card-desc">Tempel API key apa saja: jenisnya terdeteksi otomatis (Claude, OpenAI, Gemini, OpenRouter, Groq, xAI, dll). Penyedia lain bisa dipilih manual, atau pakai Kustom dengan URL kompatibel OpenAI. Bila nama model salah, klik “Ambil daftar model”.</p>
-<div class="field"><label class="label">Penyedia</label><select class="input" id="ad-ap" onchange="adPreset(this.value)">${[['anthropic','Anthropic (Claude)'],['omniroute','OmniRoute (lokal)'],['openai','OpenAI'],['openrouter','OpenRouter'],['groq','Groq'],['gemini','Google Gemini'],['deepseek','DeepSeek'],['mistral','Mistral'],['xai','xAI (Grok)'],['together','Together AI'],['cerebras','Cerebras'],['custom','Kustom (OpenAI-compatible)']].map(o=>`<option value="${o[0]}" ${cfg.aiPreset===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></div>
+<div class="field"><label class="label">Penyedia</label><select class="input" id="ad-ap" onchange="adPreset(this.value)">${[['anthropic','Anthropic (Claude)'],['omniroute','OmniRoute (lokal)'],['openai','OpenAI'],['openrouter','OpenRouter'],['groq','Groq'],['gemini','Google Gemini'],['deepseek','DeepSeek'],['mistral','Mistral'],['xai','xAI (Grok)'],['together','Together AI'],['cerebras','Cerebras'],['pollinations','Pollinations (gratis, tanpa API key)'],['custom','Kustom (OpenAI-compatible)']].map(o=>`<option value="${o[0]}" ${cfg.aiPreset===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></div>
 ${I('ab','Base URL',cfg.aiBase||PRE[cfg.aiPreset||'anthropic'][0])}${I('ak','API key',cfg.aiKey||localStorage.getItem('tg_api')||'','password')}${I('am','Model utama (tugas &amp; analisis)',cfg.aiModel||localStorage.getItem('tg_model')||PRE[cfg.aiPreset||'anthropic'][1])}${I('amc','Model cepat untuk chat Patur AI (opsional; kosong = otomatis, mis. claude-haiku-5-5)',cfg.aiModelChat)}<button class="btn btn-sm" onclick="adTest('claude')">🧪 Tes koneksi</button></div>
 <div class="card" id="keycard"><div class="card-title">🔑 API Key (tersimpan aman di server)</div><p class="card-desc">Key AI dan suara disimpan sebagai secret di Cloudflare, sehingga tidak tampil di browser. Status di bawah diambil langsung dari server.</p><div id="kst" class="card-desc">Memeriksa…</div><img src="/__keystatus__" alt="" style="display:none" onerror="window.loadKeyStatus&&loadKeyStatus()"><p class="card-desc" style="margin-top:10px">Untuk mengubah key: buka Cloudflare → worker → Settings → Variables and Secrets.</p></div><div class="card"><div class="card-title">🔊 Suara karakter (TTS)</div><p class="card-desc">Suara jernih di video wajib memakai penyedia TTS. Suara bawaan browser tidak bisa direkam ke file video.</p>
 <div class="field"><label class="label">Penyedia</label><select class="input" id="ad-tts">${[['eleven','ElevenLabs (satu-satunya penyedia suara)'],['browser','Browser (cadangan jika key kosong, tidak terekam)']].map(o=>`<option value="${o[0]}" ${cfg.tts===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></div>
@@ -5055,7 +5149,7 @@ ${I('ek','ElevenLabs API key',cfg.elKey,'password')}${I('ev','Voice ID ElevenLab
 <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-sm" onclick="adTest('tts')">🧪 Tes suara</button><button class="btn btn-sm" onclick="adPrep()">⚡ Siapkan suara semua template</button></div></div>
 <div class="card"><div class="card-title">🎞 Kualitas &amp; Instagram</div>${I('vb','Bitrate video (Mbps, 4–20)',cfg.vbps,'number')}${I('iu','Username IG',ig.username||'')}${I('ic','Caption default',ig.caption||'')}${I('iw','Webhook URL',ig.webhook||'')}${I('ii','IG User ID',ig.uid||'')}${I('it','IG access token',ig.token||'','password')}</div>
 <div class="card" style="grid-column:1/-1"><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-primary btn-lg" onclick="adSave()">💾 Simpan semua</button><button class="btn btn-red" onclick="adReset()">🗑 Reset semua video</button></div><p class="card-desc" style="margin-top:10px">Catatan: pengaturan tersimpan di browser ini dan otomatis di cloud (kartu Sinkronisasi Cloud di atas). Parameter ?fatur bukan pengaman: hanya akun pemilik yang bisa mengubah pengaturan cloud, tetapi jangan membuka dashboard di perangkat umum.</p></div></div>`}
-const PRE={anthropic:['https://api.anthropic.com/v1','claude-sonnet-5-5'],omniroute:['http://localhost:20128/v1',''],openai:['https://api.openai.com/v1','gpt-4o-mini'],openrouter:['https://openrouter.ai/api/v1','openai/gpt-4o-mini'],groq:['https://api.groq.com/openai/v1','llama-3.3-70b-versatile'],gemini:['https://generativelanguage.googleapis.com/v1beta/openai','gemini-2.5-flash'],deepseek:['https://api.deepseek.com/v1','deepseek-chat'],mistral:['https://api.mistral.ai/v1','mistral-small-latest'],xai:['https://api.x.ai/v1','grok-3-mini'],together:['https://api.together.xyz/v1','meta-llama/Llama-3.3-70B-Instruct-Turbo'],cerebras:['https://api.cerebras.ai/v1','llama-3.3-70b'],custom:['','']};
+const PRE={anthropic:['https://api.anthropic.com/v1','claude-sonnet-5-5'],omniroute:['http://localhost:20128/v1',''],openai:['https://api.openai.com/v1','gpt-4o-mini'],openrouter:['https://openrouter.ai/api/v1','openai/gpt-4o-mini'],groq:['https://api.groq.com/openai/v1','llama-3.3-70b-versatile'],gemini:['https://generativelanguage.googleapis.com/v1beta/openai','gemini-2.5-flash'],deepseek:['https://api.deepseek.com/v1','deepseek-chat'],mistral:['https://api.mistral.ai/v1','mistral-small-latest'],xai:['https://api.x.ai/v1','grok-3-mini'],together:['https://api.together.xyz/v1','meta-llama/Llama-3.3-70B-Instruct-Turbo'],cerebras:['https://api.cerebras.ai/v1','llama-3.3-70b'],custom:['',''],pollinations:['https://text.pollinations.ai/openai','openai']};
 window.adPreset=k=>{g('ad-ab').value=PRE[k][0];g('ad-am').value=PRE[k][1]};
 const V=id=>{const e=g('ad-'+id);return e?e.value.trim():''};
 const sigT=()=>JSON.stringify([cfg.tts,cfg.gmKey,cfg.gmModel,cfg.gmVoice,cfg.oaKey,cfg.oaVoice,cfg.elKey,cfg.elVoice,cfg.gcKey,cfg.gcVoice,cfg.azKey,cfg.azRegion,cfg.azVoice,cfg.cpBase,cfg.cpKey,cfg.cpModel,cfg.cpVoice,cfg.kid,cfg.kp]);let lastSig=sigT();
