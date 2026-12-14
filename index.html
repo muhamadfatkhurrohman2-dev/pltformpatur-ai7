@@ -4719,21 +4719,20 @@ window.loadKeysPage=async(test)=>{const el=document.getElementById('kpage');if(!
   el.innerHTML=`${errMsg?'<div class="card-desc" style="color:#f59e0b;margin:0 0 10px">⚠️ '+esc(errMsg)+' Kartu di bawah tetap tampil, tetapi perubahan belum bisa disimpan sampai worker terhubung.</div>':''}
   <div class="card" style="margin:10px 0">
    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><b>🔑 Mesin AI (Patur AI)</b>${pill(ai.status)}</div>
-   <p class="card-desc">Tempel API key apa saja: jenisnya terdeteksi otomatis (Claude, OpenAI, Gemini, OpenRouter, Groq, dll). Penyedia lain bisa dipilih manual, atau pakai Kustom dengan URL kompatibel OpenAI. Bila nama model salah, klik “Ambil daftar model”. Sumber key: ${src(ai)}.</p>
+   <p class="card-desc">Tempel API key apa saja: jenisnya terdeteksi otomatis (Claude, OpenAI, Gemini, OpenRouter, Groq, xAI, dll). Penyedia lain bisa dipilih manual, atau pakai Kustom dengan URL kompatibel OpenAI. Bila nama model salah, klik “Ambil daftar model dari server”. Sumber key: ${src(ai)}.</p>
    <div class="field"><label class="label">Penyedia</label><select class="input" id="sel-ai" onchange="setProvider('ai',this.value)"${ro}>${AI_OPTS.map(([v,l])=>opt(v,l,aiP)).join('')}</select></div>
    <div class="field"><label class="label">Base URL</label><input id="b-ai" class="input" value="${esc(c['base_'+aiP]||BASE[aiP]||'')}" placeholder="https://alamat-anda/v1"${ro}></div>
-   ${aiP==='pollinations'?'':`<div class="field"><label class="label">API key</label><input id="k-${aiP}" class="input" type="password" autocomplete="off" placeholder="${ai.configured?'Tersimpan di server (tidak ditampilkan). Isi untuk mengganti.':'Tempel API key '+esc(ai.label||aiP)}"${ro}></div>`}
+   <div class="field"><label class="label">API key</label><input id="k-${aiP}" class="input" type="password" autocomplete="off" placeholder="${ai.configured?'Tersimpan di server (tidak ditampilkan). Isi untuk mengganti.':'Tempel API key '+esc(ai.label||aiP)}"${ro}></div>
    <div class="field"><label class="label">Model utama (tugas &amp; analisis)</label><input id="m-main" class="input" list="mdl" value="${esc(c.ai_model||'')}" placeholder="${MODEL_HINT[aiP]||''}"${ro}></div>
-   <div class="field"><label class="label">Model cepat untuk chat (opsional)</label><input id="m-fast" class="input" list="mdl" value="${esc(c.ai_fast||'')}" placeholder="${MODEL_HINT[aiP]||''}"${ro}></div>
+   <div class="field"><label class="label">Model cepat untuk chat Patur AI (opsional; kosong = otomatis)</label><input id="m-fast" class="input" list="mdl" value="${esc(c.ai_fast||'')}" placeholder="${MODEL_HINT[aiP]||''}"${ro}></div>
    <datalist id="mdl"></datalist>
+   <div id="mstat" class="card-desc" style="margin-top:8px"></div>
    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
-     <button class="btn btn-sm" onclick="fetchModels()">📋 Ambil daftar model</button>
-     ${d.isAdmin&&aiP!=='pollinations'?`<button class="btn btn-prim btn-sm" onclick="saveKey('${aiP}')">💾 Simpan key</button>`:''}
-     ${d.isAdmin&&ai.source==='admin'&&aiP!=='pollinations'?`<button class="btn btn-sm" onclick="saveKey('${aiP}',true)">🗑 Hapus key</button>`:''}
-     ${d.isAdmin?`<button class="btn btn-sm" onclick="saveCfg()">💾 Simpan model</button>`:''}
+     <button class="btn btn-sm" onclick="fetchModels()">📋 Ambil daftar model dari server</button>
+     ${d.isAdmin?`<button class="btn btn-prim btn-sm" onclick="saveAllAI()">💾 Simpan</button>`:''}
+     ${d.isAdmin&&ai.source==='admin'?`<button class="btn btn-sm" onclick="saveKey('${aiP}',true)">🗑 Hapus key</button>`:''}
      <button class="btn btn-sm" onclick="loadKeysPage(true)">🧪 Tes koneksi</button>
    </div>
-   <div id="mstat" class="card-desc" style="margin-top:8px"></div>
   </div>
   <div class="card" style="margin:10px 0">
    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><b>🔊 Suara (TTS)</b>${pill(vo.status)}</div>
@@ -4798,6 +4797,28 @@ window.saveCfg=async()=>{const u=window.auth&&window.auth.currentUser;if(!u)retu
  try{const tok=await u.getIdToken();const r=await fetch(window.MARKET_API+'/admin/cfg',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+tok},body:JSON.stringify(body)});const d=await r.json();
   if(!r.ok)throw new Error(d.error||('HTTP '+r.status));tt('Pengaturan disimpan','Model dan suara sudah aktif.');loadKeysPage(true)}
  catch(e){tt('Gagal menyimpan',String(e.message),'warn')}};
+window.saveAllAI=async()=>{const u=window.auth&&window.auth.currentUser;if(!u)return;
+ const kp=window.__kp||{aiP:'anthropic'};const aiP=kp.aiP;
+ const g=id=>{const el=document.getElementById(id);return el?String(el.value||'').trim():null};
+ const body={ai_provider:aiP};
+ const mm=g('m-main'),mf=g('m-fast'),bb=g('b-ai'),key=g('k-'+aiP);
+ if(mm!==null)body.ai_model=mm;
+ if(mf!==null)body.ai_fast=mf;
+ if(bb!==null)body['base_'+aiP]=bb;
+ try{
+  const tok=await u.getIdToken();const H={authorization:'Bearer '+tok,'content-type':'application/json'};
+  let r=await fetch(window.MARKET_API+'/admin/cfg',{method:'POST',headers:H,body:JSON.stringify(body)});
+  let d=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(d.error||('simpan pengaturan gagal, HTTP '+r.status));
+  if(key){
+   r=await fetch(window.MARKET_API+'/admin/key',{method:'POST',headers:H,body:JSON.stringify({provider:aiP,key})});
+   d=await r.json().catch(()=>({}));
+   if(!r.ok)throw new Error(d.error||('simpan key gagal, HTTP '+r.status));
+   tt('Key tersimpan','Status: '+d.status);
+  }
+  tt('Mesin AI tersimpan','Penyedia, Base URL, dan model sudah aktif.');
+  loadKeysPage(true);
+ }catch(e){tt('Gagal menyimpan',String(e.message),'warn')}};
 window.saveKey=async(id,del)=>{const inp=document.getElementById('k-'+id);const key=del?'':(inp?inp.value.trim():'');
  if(!del&&!key){tt('Kosong','Tempel key dulu.','warn');return}
  const u=window.auth&&window.auth.currentUser;if(!u)return;
