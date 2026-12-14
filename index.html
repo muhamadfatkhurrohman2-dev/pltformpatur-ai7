@@ -2848,7 +2848,7 @@ function render(){
   const map={
     dashboard:viewDashboard,team:viewTeam,studio:viewStudio,reviews:viewReviews,
     templates:viewTemplates,library:viewLibrary,analytics:viewAnalytics,
-    logs:viewLogs,settings:viewSettings
+    logs:viewLogs,settings:viewSettings,news:()=>window.viewNews(),ig:()=>window.viewIG()
   };
   document.getElementById('content').innerHTML=(map[state.activeView]||viewDashboard)();
   renderRunner();
@@ -3774,12 +3774,13 @@ window.tgTest=async()=>{try{if(IG.mode==='graph'){const r=await(await fetch(`htt
  else if(IG.mode==='webhook'){await fetch(IG.webhook,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({test:true,username:IG.username})});toast('✅ Tes terkirim','Periksa riwayat webhook Anda.','ok');}
  else toast('Mode manual','Tidak perlu tes. Video dibagikan lewat tombol Bagikan.','info');}catch(e){toast('⚠️ Gagal',String(e.message||e)+' (CORS/URL/token?)','err',6000);}};
 function viewIG(){const o=(v,l)=>`<option value="${v}" ${IG.mode===v?'selected':''}>${l}</option>`,f=(k,l,t='text',p='')=>`<div class="field"><label class="label">${l}</label><input class="input" type="${t}" placeholder="${p}" value="${esc(IG[k])}" onchange="tgSet('${k}',this.value)"></div>`;
- return `<div class="grid g2"><div class="card"><div class="card-title">📸 Hubungkan Instagram</div><div class="card-desc" style="margin-bottom:16px">Akun: <a href="https://www.instagram.com/${esc(IG.username)}/" target="_blank">@${esc(IG.username)}</a></div>
- ${f('username','Username Instagram')}<div class="field"><label class="label">Mode upload</label><select class="input" onchange="tgSet('mode',this.value);render()">${o('share','Manual — bagikan atau unduh (tanpa pengaturan)')}${o('webhook','Otomatis melalui Webhook (Make, n8n, Zapier)')}${o('graph','Otomatis langsung melalui Instagram Graph API')}</select></div>
+ return `<div class="grid g2"><div class="card"><div class="card-title">🔗 Hubungkan Akun Media Sosial</div><div class="card-desc" style="margin-bottom:16px">${IG.username?`Akun: <a href="https://www.instagram.com/${esc(String(IG.username).replace(/^@/,''))}/" target="_blank">@${esc(String(IG.username).replace(/^@/,''))}</a>`:'Belum ada username akun'}</div>
+ ${f('username','Username akun (tanpa @)')}<div class="field"><label class="label">Mode upload</label><select class="input" onchange="tgSet('mode',this.value);render()">${o('share','Manual — bagikan atau unduh (tanpa pengaturan)')}${o('webhook','Otomatis melalui Webhook (Make, n8n, Zapier)')}${o('graph','Otomatis langsung melalui Instagram Graph API')}</select></div>
  ${IG.mode==='webhook'?f('webhook','URL Webhook','url','https://hook.make.com/...'):''}${IG.mode==='graph'?f('uid','Instagram User ID')+f('token','Access Token','password'):''}
  <label class="flex" style="margin-bottom:14px"><input type="checkbox" ${IG.auto?'checked':''} onchange="tgSet('auto',this.checked)"> Setelah disetujui, rekam dan unggah secara otomatis</label><button class="btn btn-primary" onclick="tgTest()">🔌 Uji Koneksi</button></div>
  <div class="card"><div class="card-title">✍️ Caption & Hashtag</div><div class="field mt12"><textarea class="input" rows="9" onchange="tgSet('caption',this.value)">${esc(IG.caption)}</textarea></div>
- <div class="card-desc"><b>Catatan keamanan:</b> Jangan pernah memasukkan kata sandi Instagram. Token hanya disimpan di browser ini. Unggah otomatis memerlukan akun Instagram <b>Business/Creator</b> yang terhubung ke Halaman Facebook. Jalankan file ini dari komputer atau hosting Anda sendiri agar permintaan ke Instagram tidak diblokir.</div></div></div>`;}
+ </div></div>`;}
+window.viewIG=viewIG;
 NAV[0].items.push({id:'ig',label:'Publikasi',icon:'📸'});PAGE_META.ig={t:'Publikasi',s:'Pengaturan publikasi otomatis ke Instagram'};
 const _r=window.render;window.render=function(){if(state.activeView==='ig'){renderNav();$('pgTitle').textContent=PAGE_META.ig.t;$('pgSub').textContent=PAGE_META.ig.s;$('content').innerHTML=viewIG();}else _r();};
 
@@ -4677,6 +4678,7 @@ function viewNews(){
  .news-empty{padding:32px;text-align:center;opacity:.7;border:1px dashed rgba(128,128,128,.35);border-radius:16px}
  </style><div class="news-wrap">${editor}<div class="news-tabs">${tabs}</div><div class="news-grid">${cards}</div></div>`;
 }
+window.viewNews=viewNews;
 NAV[0].items.push({id:'news',label:'Kabar Terbaru',icon:'📰'});
 PAGE_META.news={t:'Kabar Terbaru',s:'Berita, artikel, dan pembaruan'};
 const _rnNews=window.render;
@@ -4896,7 +4898,7 @@ ${cloudCard()}
 <div class="card"><div class="card-title">🔑 Mesin AI (Patur AI)</div><p class="card-desc">Tempel API key apa saja: jenisnya terdeteksi otomatis (Claude, OpenAI, Gemini, OpenRouter, Groq, xAI, dll). Penyedia lain bisa dipilih manual, atau pakai Kustom dengan URL kompatibel OpenAI. Bila nama model salah, klik “Ambil daftar model”.</p>
 <div class="field"><label class="label">Penyedia</label><select class="input" id="ad-ap" onchange="adPreset(this.value)">${[['anthropic','Anthropic (Claude)'],['omniroute','OmniRoute (lokal)'],['openai','OpenAI'],['openrouter','OpenRouter'],['groq','Groq'],['gemini','Google Gemini'],['deepseek','DeepSeek'],['mistral','Mistral'],['xai','xAI (Grok)'],['together','Together AI'],['cerebras','Cerebras'],['custom','Kustom (OpenAI-compatible)']].map(o=>`<option value="${o[0]}" ${cfg.aiPreset===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></div>
 ${I('ab','Base URL',cfg.aiBase||PRE[cfg.aiPreset||'anthropic'][0])}${I('ak','API key',cfg.aiKey||localStorage.getItem('tg_api')||'','password')}${I('am','Model utama (tugas &amp; analisis)',cfg.aiModel||localStorage.getItem('tg_model')||PRE[cfg.aiPreset||'anthropic'][1])}${I('amc','Model cepat untuk chat Patur AI (opsional; kosong = otomatis, mis. claude-haiku-5-5)',cfg.aiModelChat)}<button class="btn btn-sm" onclick="adTest('claude')">🧪 Tes koneksi</button></div>
-<div class="card"><div class="card-title">🔊 Suara karakter (TTS)</div><p class="card-desc">Suara jernih di video wajib memakai penyedia TTS. Suara bawaan browser tidak bisa direkam ke file video.</p>
+<div class="card" id="keycard"><div class="card-title">🔑 API Key (tersimpan aman di server)</div><p class="card-desc">Key AI dan suara disimpan sebagai secret di Cloudflare, sehingga tidak tampil di browser. Status di bawah diambil langsung dari server.</p><div id="kst" class="card-desc">Memeriksa…</div><img src="/__keystatus__" alt="" style="display:none" onerror="window.loadKeyStatus&&loadKeyStatus()"><p class="card-desc" style="margin-top:10px">Untuk mengubah key: buka Cloudflare → worker → Settings → Variables and Secrets.</p></div><div class="card"><div class="card-title">🔊 Suara karakter (TTS)</div><p class="card-desc">Suara jernih di video wajib memakai penyedia TTS. Suara bawaan browser tidak bisa direkam ke file video.</p>
 <div class="field"><label class="label">Penyedia</label><select class="input" id="ad-tts">${[['eleven','ElevenLabs (satu-satunya penyedia suara)'],['browser','Browser (cadangan jika key kosong, tidak terekam)']].map(o=>`<option value="${o[0]}" ${cfg.tts===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></div>
 <div class="field"><label class="label">Gaya suara</label><select class="input" id="ad-kid"><option value="1" ${cfg.kid?'selected':''}>👧 Anak kecil (jelas &amp; ceria)</option><option value="0" ${cfg.kid?'':'selected'}>Normal</option></select></div>${I('pt','Tinggi suara anak (1.0–1.6)',cfg.kp,'number')}
 ${I('gk','Gemini API key',cfg.gmKey,'password')}${I('gm','Model Gemini TTS',cfg.gmModel)}${I('gv','Suara utama Gemini (Kore, Puck, Leda, Charon...)',cfg.gmVoice)}
@@ -5380,6 +5382,12 @@ window.ttsWorker=async(text,voice)=>{const u=auth&&auth.currentUser;if(!u)throw 
  const tok=await u.getIdToken();const r=await fetch(window.TTS_API,{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+tok},body:JSON.stringify({text,voice})});
  if(!r.ok){let m="";try{const d=await r.json();m=(d.error&&d.error.message)||d.error||""}catch(e){}throw new Error("Suara server: "+(m||r.status))}
  return r.arrayBuffer()};
+window.loadKeyStatus=async()=>{const el=document.getElementById('kst');if(!el)return;
+ const u=auth&&auth.currentUser;if(!u||!MARKET_API){el.textContent='Login dulu untuk memeriksa status key.';return}
+ try{const tok=await u.getIdToken();const r=await fetch(MARKET_API+'/status',{headers:{authorization:'Bearer '+tok}});const d=await r.json();
+  const row=(ok,t)=>`<div>${ok?'✅':'❌'} ${t}</div>`;
+  el.innerHTML=row(d.ai,'API key AI (Anthropic) — ANTHROPIC_API_KEY')+row(d.tts,'API key suara (ElevenLabs) — ELEVENLABS_API_KEY')+row(d.firebase,'Firebase API key — FIREBASE_API_KEY')+row(d.ratelimit,'Batas harian (KV RATE) — '+(d.ratelimit?'aktif':'tidak aktif'));
+ }catch(e){el.textContent='Gagal memeriksa server: '+e.message}};
 async function listen(u){if(unsub){try{unsub()}catch(e){}unsub=null}if(!u){sync.status='init';return}
  const f=await fsP;if(!f){sync.status='error';sync.error='Firestore tidak termuat';window.dispatchEvent(new CustomEvent('tg-remote-error'));return}
  try{unsub=f.m.onSnapshot(f.m.doc(f.db,'config','shared'),snap=>{const d=snap.exists()?snap.data():null;sync.status=d?'ok':'empty';sync.owner=!!d&&d.ownerUid===u.uid;sync.updatedAt=d?d.updatedAt:0;sync.error='';window.dispatchEvent(new CustomEvent('tg-remote',{detail:d}))},
