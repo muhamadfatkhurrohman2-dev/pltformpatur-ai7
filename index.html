@@ -2848,7 +2848,7 @@ function render(){
   const map={
     dashboard:viewDashboard,team:viewTeam,studio:viewStudio,reviews:viewReviews,
     templates:viewTemplates,library:viewLibrary,analytics:viewAnalytics,
-    logs:viewLogs,settings:viewSettings,news:()=>window.viewNews(),ig:()=>window.viewIG(),keys:()=>{setTimeout(()=>{if(window.loadKeysPage)loadKeysPage()},0);return window.viewKeys()}
+    logs:viewLogs,settings:viewSettings,news:()=>(window.viewNews?window.viewNews():'<div class="card-desc">Memuat…</div>'),ig:()=>(window.viewIG?window.viewIG():'<div class="card-desc">Memuat…</div>'),keys:()=>{setTimeout(()=>{if(window.loadKeysPage)loadKeysPage()},0);return window.viewKeys?window.viewKeys():'<div class="card-desc">Memuat…</div>'}
   };
   document.getElementById('content').innerHTML=(map[state.activeView]||viewDashboard)();
   renderRunner();
@@ -4260,6 +4260,7 @@ window.tgExport=async(text,type)=>{try{tt('Membuat file...','Mohon tunggu sebent
 
 /* ───────── 4. Jenis tugas ───────── */
 const ST={
+ gambar:['Gambar / Ilustrasi (AI)','🎨',[['Memahami deskripsi','patur'],['Membuat gambar','andi'],['Cek hasil','galih']],'txt',''],
  tanya:['Tanya Jawab & Penjelasan','💬',[['Memahami pertanyaan','patur'],['Mencari jawaban','andi'],['Cek kualitas','galih']],'txt','web'],
  artikel:['Artikel / Blog','✍️',[['Riset topik','andi'],['Menulis draf','andi'],['Menyunting','maya'],['Cek kualitas','galih']],'docx','web'],
  laporan:['Laporan / Dokumen Resmi','📄',[['Menyusun kerangka','andi'],['Menulis isi','andi'],['Menyunting','maya'],['Cek kualitas','galih']],'docx','web'],
@@ -4312,7 +4313,7 @@ async function rencanaHarian(j){
     `Gunakan data dan informasi terkini dari web bila relevan. Format setiap hari:\n`+
     `## Hari X (tanggal, dihitung dari hari ini)\n`+
     `- **Tujuan:** ...\n- **Kegiatan:** 3 sampai 5 langkah konkret, lengkap dengan waktu\n- **Output:** hasil yang harus ada pada hari itu\n\n`+
-    `Tanpa pembuka dan penutup.`}],
+    `${e===N?'Setelah hari terakhir, tambahkan bagian ## Penjelasan singkat berisi 3 sampai 5 poin ringkas dan mudah dipahami tentang rencana ini secara keseluruhan.':'Tanpa pembuka dan penutup.'}`}],
     SYS,6000,{web:true,tools:'web',timeout:170000});
    out+=String(part||'').trim()+'\n\n';
   }catch(err){out+=`> ⚠️ Hari ${s}–${e} gagal dibuat: ${String(err.message).slice(0,120)}\n\n`}
@@ -4320,13 +4321,13 @@ async function rencanaHarian(j){
  return out;
 }
 const FMT={txt:['Teks','.txt','📝'],docx:['Word','.docx','📄'],xlsx:['Excel','.xlsx','📊'],pptx:['PowerPoint','.pptx','📽️']};
-const HINT={tanya:'Contoh: Jelaskan perbedaan saham dan reksa dana untuk pemula',artikel:'Contoh: Manfaat tidur cukup bagi produktivitas',laporan:'Contoh: Laporan kegiatan bulanan toko kopi Mei 2026',presentasi:'Contoh: Strategi pemasaran digital untuk UMKM',tabel:'Contoh: Anggaran bulanan keluarga dengan total otomatis',kalender:'Contoh: Toko kopi susu di Bandung',caption:'Contoh: Promo kopi susu gula aren',riset:'Contoh: Tren energi surya di Indonesia',ide:'Contoh: Channel edukasi keuangan untuk remaja',naskah:'Contoh: Kenapa kita harus sikat gigi',csv:'Contoh: Penjualan harian bulan Mei'};
+const HINT={gambar:'Contoh: Ilustrasi kartun ayam lucu memegang telur gulung, gaya flat, latar biru',tanya:'Contoh: Jelaskan perbedaan saham dan reksa dana untuk pemula',artikel:'Contoh: Manfaat tidur cukup bagi produktivitas',laporan:'Contoh: Laporan kegiatan bulanan toko kopi Mei 2026',presentasi:'Contoh: Strategi pemasaran digital untuk UMKM',tabel:'Contoh: Anggaran bulanan keluarga dengan total otomatis',kalender:'Contoh: Toko kopi susu di Bandung',caption:'Contoh: Promo kopi susu gula aren',riset:'Contoh: Tren energi surya di Indonesia',ide:'Contoh: Channel edukasi keuangan untuk remaja',naskah:'Contoh: Kenapa kita harus sikat gigi',csv:'Contoh: Penjualan harian bulan Mei'};
 const FR={
  txt:'Format keluaran: teks rapi yang mudah dibaca (boleh Markdown ringan: judul #, daftar -, **tebal**).',
  docx:'Format keluaran: dokumen Word lengkap dalam Markdown: satu judul utama (#), bagian (##), sub-bagian (###), paragraf utuh, daftar, dan tabel Markdown bila membantu.',
  xlsx:'Format keluaran: HANYA data tabular untuk Excel. Setiap sheet diawali baris "## Nama Sheet" lalu satu tabel Markdown (baris pertama = header kolom). Sel angka harus angka murni tanpa "Rp", tanpa titik ribuan, tanpa satuan (satuan taruh di header kolom). Pakai rumus Excel diawali "=" (contoh =SUM(B2:B10) atau =B2*C2) untuk total dan perhitungan, dengan referensi sel yang benar sesuai posisi baris dan kolom (header ada di baris 1 sheet). Tanpa penjelasan di luar tabel; catatan singkat boleh di sheet bernama "Catatan".',
  pptx:'Format keluaran: presentasi PowerPoint. Baris pertama "# Judul Presentasi", baris kedua subjudul (teks biasa). Lalu tiap slide diawali "## Judul Slide" diikuti 3 sampai 5 poin singkat ("- ...", maksimal 14 kata), boleh satu tabel Markdown kecil per slide, dan baris "Catatan: ..." berisi narasi pembicara. Total 8 sampai 12 slide: pembuka, isi, lalu kesimpulan atau ajakan bertindak.'};
-const SYS='Kamu tim ahli lintas bidang di studio konten Indonesia: penulis, analis, peneliti, dan desainer dokumen. Kerjakan tugas dengan teliti, lengkap, dan siap pakai. Jawaban akurat; bila tidak yakin katakan terus terang dan jangan mengarang angka, kutipan, atau sumber.';
+const SYS='Kamu tim ahli lintas bidang di studio konten Indonesia: penulis, analis, peneliti, perencana, dan desainer dokumen. Standar kerja: (1) pahami tujuan pengguna lalu langsung ke inti; (2) susun jawaban terstruktur dengan judul, poin, dan tabel bila membantu dibaca; (3) lengkap dan konkret: beri langkah, contoh, dan angka yang bisa langsung dipakai; (4) akurat: jangan mengarang angka, kutipan, nama, atau sumber, dan bila tidak yakin katakan terus terang; (5) bila informasi bisa berubah (harga, berita, aturan), sebutkan tanggal datanya; (6) tulis dalam Bahasa Indonesia yang jelas dan natural, tanpa basa-basi pembuka atau penutup; (7) di akhir setiap jawaban, tambahkan bagian ## Penjelasan singkat berisi 3 sampai 5 poin ringkas dan mudah dipahami oleh pembaca awam, yang merangkum inti jawaban dan langkah berikutnya.';
 const PR=j=>{const extra=j.type==='naskah'?'\nKarakter: Pipi (anak ayam ceria pemandu), Bolu (beruang polos lucu), Kiko (rubah kritis usil), Nana (gurita bijak). Tulis 8 sampai 12 baris dialog, tiap baris maksimal 90 karakter, persis dengan format "**Pipi:** dialog" (satu baris per dialog), ada pembuka dan penutup, tanpa penjelasan lain.':j.type==='csv'?'\nData di bawah adalah data pengguna. Analisis: ringkasan, pola, anomali, dan 3 sampai 5 rekomendasi. Hitung angka dengan teliti; statistik dasar sudah dihitung terpisah, jadi fokus pada wawasan.':'';
  return `Tugas: ${ST[j.type][0]}\nTopik / judul / pertanyaan: ${j.title}\nDetail dan data dari pengguna:\n${(j.detail||'').slice(0,30000)||'(tidak ada)'}${extra}\n\n${FR[j.fmt]}\n\nAturan: Bahasa Indonesia yang baik. Jangan membuka dengan basa-basi, jangan menutup dengan tawaran lanjutan, jangan membungkus seluruh jawaban dalam blok kode. Tanggal hari ini: ${new Date().toLocaleDateString('id-ID',{dateStyle:'full'})}.`};
 
@@ -4432,7 +4433,7 @@ async function analisisPasar(j){
   `Tulis LAPORAN ANALISIS PASAR untuk: "${j.title}" dengan struktur:\n`+
   `# Judul laporan\n## Ringkasan Eksekutif\n## Data Harga (salin dari DATA HARGA TERVERIFIKASI, sertakan waktu data)\n`+
   `## Faktor Pendorong dan Risiko (dari berita)\n## Analisis Teknikal Sederhana (hanya bila ada data historis; jika tidak, katakan tidak tersedia)\n`+
-  `## Skenario (positif, netral, negatif) beserta alasannya\n## Kesimpulan\n\n`+
+  `## Skenario (positif, netral, negatif) beserta alasannya\n## Kesimpulan\n## Penjelasan singkat (mudah dipahami)\n- Tulis 3 sampai 5 poin ringkas tentang apa yang terjadi di pasar, apa artinya bagi pembaca awam, dan apa yang perlu dicek berikutnya.\n\n`+
   `ATURAN KETAT:\n`+
   `- Harga hanya boleh diambil dari DATA HARGA TERVERIFIKASI. Jika aset tidak ada di sana, tulis "harga langsung tidak tersedia" dan jangan menebak.\n`+
   `- Dilarang mengarang level dukungan, resistensi, target harga, atau angka apa pun yang tidak ada di data.\n`+
@@ -4456,7 +4457,8 @@ async function work(j){
  let out='',note='',data='';
  try{
   if(j.type==='csv'){const r=csvReport(j.detail);out=r.md;data=r.data}
-  if(hasAI()&&!(j.type==='csv'&&!j.detail.trim())){
+  if(j.type==='gambar'){try{const r=await window.imageWorker(j.detail||j.title,'1024x1024');out='# '+j.title+'\n\n!['+j.title+']('+r.url+')\n\nDibuat dengan: '+r.provider+'.';note='🎨 Gambar dibuat'}catch(e){out='⚠️ Gambar gagal dibuat: '+e.message;note='Gagal'}}
+  else if(hasAI()&&!(j.type==='csv'&&!j.detail.trim())){
    try{
     if(j.type==='rencana'){out=await rencanaHarian(j)}
     else if(j.type==='pasar'){out=await analisisPasar(j)}
@@ -4689,11 +4691,11 @@ window.viewKeys=function(){return `<div class="card"><div class="card-title">�
  <div id="kpage"><div class="card-desc">Memuat…</div></div>
 </div>`};
 window.loadKeysPage=async(test)=>{const el=document.getElementById('kpage');if(!el)return;
- const u=auth&&auth.currentUser;if(!u||!MARKET_API){el.innerHTML='<div class="card-desc">Login dulu untuk melihat status key.</div>';return}
+ const u=window.auth&&window.auth.currentUser;if(!u||!window.MARKET_API){el.innerHTML='<div class="card-desc">Login dulu untuk melihat status key.</div>';return}
  el.innerHTML='<div class="card-desc">Memeriksa penyedia…</div>';
  let d={isAdmin:false,providers:{},cfg:{}},errMsg='';
- try{const tok=await u.getIdToken();const r=await fetch(MARKET_API+'/status'+(test===false?'':'?test=1'),{headers:{authorization:'Bearer '+tok}});const j=await r.json();if(!r.ok)throw new Error(j.error||('HTTP '+r.status));d=j}
- catch(err){errMsg=(err instanceof TypeError)?'Tidak bisa menghubungi worker di '+MARKET_API+'. Periksa URL worker, sudah di-Deploy, dan ALLOWED_ORIGIN.':String(err.message||err)}
+ try{const tok=await u.getIdToken();const r=await fetch(window.MARKET_API+'/status'+(test===false?'':'?test=1'),{headers:{authorization:'Bearer '+tok}});const j=await r.json();if(!r.ok)throw new Error(j.error||('HTTP '+r.status));d=j}
+ catch(err){errMsg=(err instanceof TypeError)?'Tidak bisa menghubungi worker di '+window.MARKET_API+'. Periksa URL worker, sudah di-Deploy, dan ALLOWED_ORIGIN.':String(err.message||err)}
  try{
   const c=d.cfg||{};const aiP=c.ai_provider||'anthropic',ttsP=c.tts_provider||'browser';window.TTS_PROVIDER=ttsP;
   const ai=d.providers[aiP]||{},vo=d.providers[ttsP]||{};
@@ -4741,32 +4743,32 @@ window.loadKeysPage=async(test)=>{const el=document.getElementById('kpage');if(!
    </div>
   </div>
   <p class="card-desc">${d.isAdmin?'Anda admin: bisa mengubah semua pengaturan ini.':'Status saja. Hanya admin yang bisa mengubah.'}</p>`;
- }catch(e){const net=(e instanceof TypeError);el.innerHTML='<div class="card-desc">'+(net?'Tidak bisa menghubungi worker di <b>'+esc(MARKET_API)+'</b>. Periksa: (1) URL worker benar dan sudah di-Deploy, (2) variabel ALLOWED_ORIGIN sesuai alamat website yang dibuka (jika membuka dari file lokal, kosongkan ALLOWED_ORIGIN atau isi *), (3) website dibuka dari alamat hosting, bukan dari C:/ langsung.':'Gagal memuat status: '+esc(e.message))+'</div>'}};
-window.setProvider=async(kind,val)=>{const u=auth&&auth.currentUser;if(!u)return;const body=kind==='ai'?{ai_provider:val}:{tts_provider:val};
- try{const tok=await u.getIdToken();const r=await fetch(MARKET_API+'/admin/cfg',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+tok},body:JSON.stringify(body)});const d=await r.json();if(!r.ok)throw new Error(d.error||('HTTP '+r.status));
+ }catch(e){const net=(e instanceof TypeError);el.innerHTML='<div class="card-desc">'+(net?'Tidak bisa menghubungi worker di <b>'+esc(window.MARKET_API)+'</b>. Periksa: (1) URL worker benar dan sudah di-Deploy, (2) variabel ALLOWED_ORIGIN sesuai alamat website yang dibuka (jika membuka dari file lokal, kosongkan ALLOWED_ORIGIN atau isi *), (3) website dibuka dari alamat hosting, bukan dari C:/ langsung.':'Gagal memuat status: '+esc(e.message))+'</div>'}};
+window.setProvider=async(kind,val)=>{const u=window.auth&&window.auth.currentUser;if(!u)return;const body=kind==='ai'?{ai_provider:val}:{tts_provider:val};
+ try{const tok=await u.getIdToken();const r=await fetch(window.MARKET_API+'/admin/cfg',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+tok},body:JSON.stringify(body)});const d=await r.json();if(!r.ok)throw new Error(d.error||('HTTP '+r.status));
   if(kind==='tts')window.TTS_PROVIDER=val;tt('Penyedia diganti','Penyedia '+(kind==='ai'?'AI':'suara')+' sekarang: '+val);loadKeysPage(true)}
  catch(e){tt('Gagal',String(e.message),'warn')}};
 window.fetchModels=async()=>{const st=document.getElementById('mstat');const dl=document.getElementById('mdl');
- const u=auth&&auth.currentUser;if(!u||!MARKET_API)return;
+ const u=window.auth&&window.auth.currentUser;if(!u||!window.MARKET_API)return;
  if(st)st.textContent='Mengambil daftar model…';
- try{const tok=await u.getIdToken();const r=await fetch(MARKET_API+'/models',{headers:{authorization:'Bearer '+tok}});const d=await r.json();
+ try{const tok=await u.getIdToken();const r=await fetch(window.MARKET_API+'/models',{headers:{authorization:'Bearer '+tok}});const d=await r.json();
   if(!r.ok)throw new Error(d.error||('HTTP '+r.status));
   if(dl)dl.innerHTML=d.models.map(m=>`<option value="${esc(m)}"></option>`).join('');
   if(st)st.textContent=d.models.length+' model tersedia. Ketik atau pilih dari daftar.'}
  catch(e){if(st)st.textContent='Gagal: '+e.message}};
-window.saveCfg=async()=>{const u=auth&&auth.currentUser;if(!u)return;const kp=window.__kp||{aiP:'anthropic',ttsP:'elevenlabs'};
+window.saveCfg=async()=>{const u=window.auth&&window.auth.currentUser;if(!u)return;const kp=window.__kp||{aiP:'anthropic',ttsP:'elevenlabs'};
  const g=id=>((document.getElementById(id)||{}).value||'').trim();
  const body={ai_model:g('m-main'),ai_fast:g('m-fast')};if(document.getElementById('b-ai'))body['base_'+kp.aiP]=g('b-ai');
  const vf={elevenlabs:'eleven_voice',gcloud:'gcloud_voice',azure:'azure_voice'}[kp.ttsP];
  if(vf)body[vf]=g('v-voice');
  if(kp.ttsP==='azure')body.azure_region=g('r-azure');
- try{const tok=await u.getIdToken();const r=await fetch(MARKET_API+'/admin/cfg',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+tok},body:JSON.stringify(body)});const d=await r.json();
+ try{const tok=await u.getIdToken();const r=await fetch(window.MARKET_API+'/admin/cfg',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+tok},body:JSON.stringify(body)});const d=await r.json();
   if(!r.ok)throw new Error(d.error||('HTTP '+r.status));tt('Pengaturan disimpan','Model dan suara sudah aktif.');loadKeysPage(true)}
  catch(e){tt('Gagal menyimpan',String(e.message),'warn')}};
 window.saveKey=async(id,del)=>{const inp=document.getElementById('k-'+id);const key=del?'':(inp?inp.value.trim():'');
  if(!del&&!key){tt('Kosong','Tempel key dulu.','warn');return}
- const u=auth&&auth.currentUser;if(!u)return;
- try{const tok=await u.getIdToken();const r=await fetch(MARKET_API+'/admin/key',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+tok},body:JSON.stringify({provider:id,key})});const d=await r.json();if(!r.ok)throw new Error(d.error||('HTTP '+r.status));
+ const u=window.auth&&window.auth.currentUser;if(!u)return;
+ try{const tok=await u.getIdToken();const r=await fetch(window.MARKET_API+'/admin/key',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+tok},body:JSON.stringify({provider:id,key})});const d=await r.json();if(!r.ok)throw new Error(d.error||('HTTP '+r.status));
   tt(del?'Key dihapus':'Key disimpan','Status: '+d.status);loadKeysPage(true)}
  catch(e){tt('Gagal menyimpan',String(e.message),'warn')}};
 PAGE_META.keys={t:'API Key',s:'Status key AI dan suara yang aktif'};
@@ -5469,6 +5471,7 @@ window.aiWorker=async(body,signal)=>{const u=auth&&auth.currentUser;if(!u)throw 
  const d=await r.json().catch(()=>({}));if(!r.ok){const e=d.error;throw new Error(typeof e==="string"?e:(e&&e.message)||("Server AI error "+r.status))}return d};
 /* v24: suara lewat worker (key ElevenLabs tidak pernah sampai ke browser) */
 window.MARKET_API=MARKET_API;window.auth=auth;
+window.imageWorker=async(prompt,size)=>{const u=auth&&auth.currentUser;if(!u)throw new Error('Login dulu untuk membuat gambar.');const tok=await u.getIdToken();const r=await fetch(MARKET_API+'/image',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+tok},body:JSON.stringify({prompt,size:size||'1024x1024'})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error((d.error&&d.error.message)||('HTTP '+r.status));return d};
 window.TTS_API=MARKET_API?MARKET_API+"/tts":"";
 window.TTS_PROVIDER='browser';
 window.loadTtsCfg=async()=>{const u=auth&&auth.currentUser;if(!u||!MARKET_API)return;try{const tok=await u.getIdToken();const r=await fetch(MARKET_API+'/status',{headers:{authorization:'Bearer '+tok}});const d=await r.json();if(r.ok&&d.cfg)window.TTS_PROVIDER=d.cfg.tts_provider||'browser'}catch(e){}};
