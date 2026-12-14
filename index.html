@@ -4321,7 +4321,7 @@ async function rencanaHarian(j){
  return out;
 }
 const FILE_ICON=(lbl,c)=>`<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-4px"><path d="M5 2h9l5 5v15H5z" fill="#fff" stroke="${c}" stroke-width="1.4" stroke-linejoin="round"/><path d="M14 2v5h5" fill="none" stroke="${c}" stroke-width="1.4"/><rect x="2" y="11" width="14" height="8" rx="2" fill="${c}"/><text x="9" y="17.2" font-size="6" font-family="Segoe UI,Arial,sans-serif" font-weight="700" fill="#fff" text-anchor="middle">${lbl}</text></svg>`;
-const FMT={txt:['Teks','.txt',FILE_ICON('TXT','#64748b')],docx:['Word','.docx',FILE_ICON('W','#2b579a')],xlsx:['Excel','.xlsx',FILE_ICON('X','#217346')],pptx:['PowerPoint','.pptx',FILE_ICON('P','#d24726')]};
+const FMT={txt:['Teks','.txt',FILE_ICON('TXT','#64748b')],docx:['Word','.docx',FILE_ICON('W','#2b579a')],xlsx:['Excel','.xlsx',FILE_ICON('X','#217346')],pptx:['PowerPoint','.pptx',FILE_ICON('P','#d24726')],png:['Gambar','.png',`<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-4px"><rect x="2" y="3" width="20" height="18" rx="3" fill="#fff" stroke="#0d9488" stroke-width="1.4"/><circle cx="8" cy="9" r="2" fill="#f59e0b"/><path d="M3 19l6-6 4 4 3-3 5 5" fill="none" stroke="#0d9488" stroke-width="1.6" stroke-linejoin="round"/></svg>`]};
 const HINT={gambar:'Contoh: Ilustrasi kartun ayam lucu memegang telur gulung, gaya flat, latar biru',tanya:'Contoh: Jelaskan perbedaan saham dan reksa dana untuk pemula',artikel:'Contoh: Manfaat tidur cukup bagi produktivitas',laporan:'Contoh: Laporan kegiatan bulanan toko kopi Mei 2026',presentasi:'Contoh: Strategi pemasaran digital untuk UMKM',tabel:'Contoh: Anggaran bulanan keluarga dengan total otomatis',kalender:'Contoh: Toko kopi susu di Bandung',caption:'Contoh: Promo kopi susu gula aren',riset:'Contoh: Tren energi surya di Indonesia',ide:'Contoh: Channel edukasi keuangan untuk remaja',naskah:'Contoh: Kenapa kita harus sikat gigi',csv:'Contoh: Penjualan harian bulan Mei'};
 const FR={
  txt:'Format keluaran: teks rapi yang mudah dibaca (boleh Markdown ringan: judul #, daftar -, **tebal**).',
@@ -4756,17 +4756,38 @@ window.setProvider=async(kind,val)=>{const u=window.auth&&window.auth.currentUse
   if(kind==='tts')window.TTS_PROVIDER=val;tt('Penyedia diganti','Penyedia '+(kind==='ai'?'AI':'suara')+' sekarang: '+val);loadKeysPage(true)}
  catch(e){tt('Gagal',String(e.message),'warn')}};
 window.fetchModels=async()=>{const st=document.getElementById('mstat');
- const u=window.auth&&window.auth.currentUser;if(!u||!window.MARKET_API){if(st)st.textContent='Login dulu untuk mengambil daftar model.';return}
- if(st)st.textContent='Mengambil daftar model…';
- try{const tok=await u.getIdToken();const r=await fetch(window.MARKET_API+'/models',{headers:{authorization:'Bearer '+tok}});const d=await r.json();
+ const u=window.auth&&window.auth.currentUser;
+ if(!u||!window.MARKET_API){if(st)st.textContent='Login dulu untuk mengambil daftar model.';return}
+ const prov=(window.__kp&&window.__kp.aiP)||'anthropic';
+ const inp=document.getElementById('k-'+prov);const typed=inp?String(inp.value||'').trim():'';
+ try{
+  const tok=await u.getIdToken();const H={authorization:'Bearer '+tok};
+  /* 1) pastikan penyedia yang dipilih tersimpan di server */
+  if(st)st.textContent='Menyiapkan penyedia '+prov+'…';
+  const cr=await fetch(window.MARKET_API+'/admin/cfg',{method:'POST',headers:{...H,'content-type':'application/json'},body:JSON.stringify({ai_provider:prov})});
+  const cd=await cr.json().catch(()=>({}));
+  if(!cr.ok)throw new Error(cd.error||('simpan penyedia gagal, HTTP '+cr.status));
+  /* 2) bila key sudah ditempel di kolom, simpan dulu lalu lanjut */
+  if(typed){
+   if(st)st.textContent='Menyimpan key…';
+   const kr=await fetch(window.MARKET_API+'/admin/key',{method:'POST',headers:{...H,'content-type':'application/json'},body:JSON.stringify({provider:prov,key:typed})});
+   const kd=await kr.json().catch(()=>({}));
+   if(!kr.ok)throw new Error(kd.error||('simpan key gagal, HTTP '+kr.status));
+   if(inp){inp.value='';inp.placeholder='Tersimpan di server (tidak ditampilkan). Isi untuk mengganti.'}
+  }
+  /* 3) ambil daftar model */
+  if(st)st.textContent='Mengambil daftar model…';
+  const r=await fetch(window.MARKET_API+'/models',{headers:H});
+  const d=await r.json().catch(()=>({}));
   if(!r.ok)throw new Error(d.error||('HTTP '+r.status));
   const list=d.models||[];
   const mk=(selId,target)=>{let sel=document.getElementById(selId);
-   if(!sel){sel=document.createElement('select');sel.id=selId;sel.className='input';sel.style.marginTop='6px';const t=document.getElementById(target);if(t&&t.parentElement)t.parentElement.appendChild(sel)}
-   sel.innerHTML='<option value="">— pilih dari daftar ('+list.length+' model) —</option>'+list.map(m=>'<option value="'+esc(m)+'">'+esc(m)+'</option>').join('');
+   if(!sel){sel=document.createElement('select');sel.id=selId;sel.className='input';sel.style.marginTop='6px';
+    const t=document.getElementById(target);if(t&&t.parentElement)t.parentElement.appendChild(sel)}
+   sel.innerHTML='<option value="">— pilih model dari daftar ('+list.length+') —</option>'+list.map(m=>'<option value="'+esc(m)+'">'+esc(m)+'</option>').join('');
    sel.onchange=()=>{const t=document.getElementById(target);if(t&&sel.value)t.value=sel.value};};
   mk('mpick-main','m-main');mk('mpick-fast','m-fast');
-  if(st)st.textContent=list.length+' model tersedia. Pilih dari daftar di bawah kolom model.';
+  if(st)st.textContent=list.length+' model tersedia untuk '+prov+'. Pilih dari daftar di bawah kolom, lalu klik Simpan model.';
  }catch(e){if(st)st.textContent='Gagal: '+e.message}};
 window.saveCfg=async()=>{const u=window.auth&&window.auth.currentUser;if(!u)return;const kp=window.__kp||{aiP:'anthropic',ttsP:'elevenlabs'};
  const g=id=>((document.getElementById(id)||{}).value||'').trim();
