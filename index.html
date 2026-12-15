@@ -4926,7 +4926,13 @@ window.testAI=async()=>{const u=window.auth&&window.auth.currentUser;const pl=do
   const head=d.ready?'<div style="color:#16a34a;font-weight:700;margin-bottom:6px">✅ SIAP DIPAKAI — AI bisa menjawab.</div>':'<div style="color:#dc2626;font-weight:700;margin-bottom:6px">❌ BELUM SIAP — perbaiki langkah bertanda ❌ di bawah, lalu tes lagi.</div>';
   if(pl)pl.innerHTML=window.statusPill(d.ready?'aktif':'ditolak');
   if(out)out.innerHTML=head+'<ul style="padding:0;margin:0">'+rows+'</ul>';
- }catch(e){if(pl)pl.innerHTML=window.statusPill('gagal dihubungi');if(out)out.innerHTML='<div style="color:#dc2626">Tes gagal dijalankan: '+esc(e.message)+'. Pastikan worker sudah di-deploy dan website dibuka dari alamat hosting.</div>'}};
+ }catch(e){const m=String(e.message||e);let tip='';
+  if(e instanceof TypeError||/Failed to fetch|NetworkError|Load failed/i.test(m))tip='Worker tidak bisa dihubungi. Cek: (1) worker sudah di-deploy (npx wrangler deploy), (2) alamat MARKET_API benar, (3) ALLOWED_ORIGIN di worker sama dengan alamat website, atau isi *, (4) website dibuka dari alamat hosting, bukan file lokal.';
+  else if(/belum login|Harus login|401/i.test(m))tip='Login belum dikenali worker. Cek secret FIREBASE_API_KEY sudah terpasang (npx wrangler secret put FIREBASE_API_KEY), lalu login ulang.';
+  else if(/403|bukan admin|Hanya admin/i.test(m))tip='Akun ini bukan admin. Login dengan rohmnfatkhur76@gmail.com (akun terverifikasi).';
+  else if(/KV|SECRETS/i.test(m))tip='Binding KV SECRETS belum terpasang di worker. Tambahkan lewat wrangler.toml lalu deploy ulang.';
+  if(pl)pl.innerHTML=window.statusPill('gagal dihubungi');
+  if(out)out.innerHTML='<div style="color:#dc2626;font-weight:600">Tes gagal dijalankan: '+esc(m)+'</div>'+(tip?'<div style="color:#f59e0b;margin-top:6px">→ '+esc(tip)+'</div>':'')}};
 window.saveAllAI=async()=>{const u=window.auth&&window.auth.currentUser;if(!u)return;
  const kp=window.__kp||{aiP:'anthropic'};const aiP=kp.aiP;
  const g=id=>{const el=document.getElementById(id);return el?String(el.value||'').trim():''};
