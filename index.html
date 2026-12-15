@@ -694,6 +694,32 @@ body{overscroll-behavior:none}
 <div id="runner"></div>
 
 <script>
+/* ── Studio suara: bersihkan, haluskan, dan sesuaikan dengan karakter (gratis, di browser) ── */
+(function(){
+/* [nada, hangat(dB), jernih(dB)] per karakter */
+const C={P:[1.3,-1,3],B:[.86,4,0],K:[1.14,0,4],N:[.95,2,1]};
+const cfgv=()=>{try{return Object.assign({str:100},JSON.parse(localStorage.getItem('tg_fx')||'{}'),{on:1})}catch(e){return{on:1,str:100}}};
+window.__whoOf=t=>{for(const f of Object.values(window.FILM_TEMPLATES||{})){const s=f.scenes.find(s=>s.say===t);if(s)return s.who}return 'P'};
+window.__enh=async(buf,who)=>{const o=cfgv();if(!o.on||!buf)return buf;try{
+ const sr=buf.sampleRate,n=buf.length,copy=new OfflineAudioContext(1,n,sr).createBuffer(1,n,sr),d=copy.getChannelData(0);d.set(buf.getChannelData(0));
+ /* peredam desis: bagian hening dikecilkan secara halus */
+ const w=Math.round(sr*.01),lv=[];for(let i=0;i<n;i+=w){let s=0,e=Math.min(n,i+w);for(let j=i;j<e;j++)s+=d[j]*d[j];lv.push(Math.sqrt(s/(e-i)))}
+ const sorted=[...lv].sort((a,b)=>a-b),th=Math.min((sorted[Math.floor(lv.length*.1)]||0)*2.5,(sorted[Math.floor(lv.length*.9)]||0)*.2);let g=1;
+ for(let i=0;i<n;i++){const t=lv[(i/w)|0]<th?.15:1;g+=(t-g)*(t>g?.01:.0008);d[i]*=g}
+ const c=C[who]||C.P,f=1+(c[0]-1)*o.str/100,src=f!==1&&window.__shift?__shift(copy,f):copy;
+ const x=new OfflineAudioContext(1,src.length,sr),s=x.createBufferSource();s.buffer=src;
+ const eq=(type,freq,gain,q)=>{const b=x.createBiquadFilter();b.type=type;b.frequency.value=freq;if(gain!=null)b.gain.value=gain;if(q)b.Q.value=q;return b};
+ const cp=x.createDynamicsCompressor();cp.threshold.value=-22;cp.ratio.value=3;cp.knee.value=12;cp.attack.value=.005;cp.release.value=.2;
+ const chain=[eq('highpass',85),eq('lowshelf',220,c[1]),eq('peaking',3200,c[2],.9),eq('peaking',7200,-3,2),cp];
+ chain.reduce((a,b)=>(a.connect(b),b),s).connect(x.destination);s.start();
+ const out=await x.startRendering(),y=out.getChannelData(0);let pk=0;for(let i=0;i<y.length;i++)pk=Math.max(pk,Math.abs(y[i]));
+ if(pk>0){const k=.92/pk,fd=Math.round(sr*.02);for(let i=0;i<y.length;i++)y[i]*=k*Math.min(1,i/fd,(y.length-1-i)/fd)}
+ return out}catch(e){console.warn('efek suara',e);return buf}};
+window.fxCard=()=>`<div class="card" style="margin-bottom:14px"><div class="card-title">✨ Gaya karakter</div><label class="card-desc" style="display:block">Intensitas untuk suara diperhalus<input type="range" min="0" max="130" step="10" value="${cfgv().str}" style="width:100%" onchange="fxSave(this.value)"></label></div>`;
+window.fxSave=v=>{localStorage.setItem('tg_fx',JSON.stringify({on:1,str:+v}));location.reload()};
+})();
+</script>
+<script>
 function tplOf(id){return FILM_TEMPLATES[id]||{title:'Template tidak tersedia',subtitle:'-',duration:1,resolution:'-',fps:30,ratio:'9:16',theme:{c1:'#334155',c2:'#64748b',c3:'#94a3b8'},pipeline:[],scenes:[]}}
 
 'use strict';
@@ -3698,7 +3724,8 @@ window.createFilmPlayer=function(canvas,tpl){const c=canvas.getContext('2d');can
  destroy(){cancelAnimationFrame(raf);Aud.stop();try{speechSynthesis.cancel()}catch(e){}},isPaused:()=>paused,onTick(f){tick=f;},duration:tpl.duration,template:tpl};};
 
 /* ───────── REKAM VIDEO + SUARA → FILE ───────── */
-function record(tpl,onp){return new Promise((res,rej)=>{
+function record(tpl,onp){return Promise.resolve(window.__pref&&__pref(tpl)).then(()=>record0(tpl,onp))}
+function record0(tpl,onp){return new Promise((res,rej)=>{
  if(!window.MediaRecorder)return rej(new Error('Browser tidak mendukung perekaman. Gunakan Chrome/Edge terbaru.'));
  Aud.init();Aud.rec=true;Aud.setSpk();try{speechSynthesis.cancel()}catch(e){}
  const cv=document.createElement('canvas');cv.width=VIDEO_W;cv.height=VIDEO_H;const c=cv.getContext('2d'),st=cv.captureStream(30);
@@ -4601,7 +4628,7 @@ async function gemTTS(text,who){if(!cfg.gmKey)throw new Error('API key Gemini ko
 async function synthRaw(text,who,p){const t=norm(text);try{return await synth0(t,who,p)}catch(e){throw e}}
 
 const actx=()=>(window.Aud&&Aud.c)||(window._pc||(window._pc=new (window.AudioContext||window.webkitAudioContext)()));
-const prov=()=>(window.TTS_PROVIDER&&window.TTS_PROVIDER!=='browser'&&window.TTS_API)?'eleven':'browser';/* v34: default suara browser (gratis, tanpa API key) */
+const prov=()=>(window.MYVOICE&&MYVOICE.get())?'mine':(window.TTS_PROVIDER&&window.TTS_PROVIDER!=='browser'&&window.TTS_API)?'eleven':'browser';/* v34: default suara browser (gratis, tanpa API key) */
 const pick=(l,m,w)=>{const i='PBKNGSM'.indexOf(w||'P');if(i<=0)return m;const r=l.filter(v=>v!==m);return r.length?r[(i-1)%r.length]:m};
 const rateOf=w=>1;
 function shift(b,f){if(Math.abs(f-1)<.03)return b;const sr=b.sampleRate,x=b.getChannelData(0),n=x.length,m=Math.floor(n/f),y=new Float32Array(m);for(let i=0;i<m;i++){const p=i*f,k=p|0,fr=p-k;y[i]=x[k]*(1-fr)+(x[k+1]||0)*fr}
@@ -4612,8 +4639,9 @@ const kidShift=(b,w)=>cfg.kid?shift(b,cfg.kp*({P:1,B:.93,K:.98,N:1.04}[w]||1)):b
 const ck=sc=>prov()+'|'+(sc.who||'')+'|'+sc.say;
 const norm=t=>String(t).replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\uFE0F]/gu,'').replace(/&/g,' dan ').replace(/%/g,' persen').replace(/\+/g,' tambah ').replace(/@/g,' at ').replace(/\//g,' per ').replace(/[*_#`~]/g,'').replace(/\.{2,}/g,', ').replace(/\s+/g,' ').trim();
 function post(b){const n=b.length,ch=b.getChannelData(0),th=.012;let s=0,e=n-1;while(s<n&&Math.abs(ch[s])<th)s++;while(e>s&&Math.abs(ch[e])<th)e--;const pad=Math.round(b.sampleRate*.06);s=Math.max(0,s-pad);e=Math.min(n-1,e+pad);const len=e-s+1;if(len<b.sampleRate*.1)return b;const o=actx().createBuffer(1,len,b.sampleRate),d=o.getChannelData(0);let sq=0,pk=0;for(let i=0;i<len;i++){const v=ch[s+i];d[i]=v;sq+=v*v;pk=Math.max(pk,Math.abs(v))}const rms=Math.sqrt(sq/len)||1e-3,gain=Math.min(.95/(pk||1),.14/rms),f=Math.round(b.sampleRate*.015);for(let i=0;i<len;i++){let m=gain;if(i<f)m*=i/f;else if(len-i<f)m*=(len-i)/f;d[i]*=m}return o}
-async function synth(text,who,p){const b=await synthRaw(text,who,p);return kidShift(post(b),who)}
+async function synth(text,who,p){const b=await synthRaw(text,who,p);return p==='mine'?post(b):kidShift(post(b),who)}
 async function synth0(text,who,p){
+ if(p==='mine')return actx().decodeAudioData(await MYVOICE.tts(text));
  if(p==='cloud')return fromCloud(await TG_CLOUD.tts(text,pick(GMV,'Sulafat',who)));
  if(p==='compat'){const base=nb(cfg.cpBase||cfg.aiBase);if(!base)throw new Error('Base URL TTS kosong');const vs=cfg.cpVoice.split(',').map(x=>x.trim()).filter(Boolean),h={'content-type':'application/json'};if(cfg.cpKey||cfg.aiKey)h.Authorization='Bearer '+(cfg.cpKey||cfg.aiKey);const r=await net(base+'/audio/speech',{method:'POST',headers:h,body:JSON.stringify({model:cfg.cpModel||'tts-1',voice:pick(vs,vs[0]||'alloy',who),input:text,response_format:'mp3'})},base);if(!r.ok)throw new Error('TTS '+r.status+': '+(await r.text()).slice(0,140));return actx().decodeAudioData(await r.arrayBuffer());}
  if(p==='openai'){if(!cfg.oaKey)throw new Error('API key OpenAI kosong');const r=await fetch('https://api.openai.com/v1/audio/speech',{method:'POST',headers:{Authorization:'Bearer '+cfg.oaKey,'content-type':'application/json'},body:JSON.stringify({model:'gpt-4o-mini-tts',voice:pick(OAV,cfg.oaVoice,who),input:text,response_format:'mp3',instructions:(cfg.kid?'Bicara bahasa Indonesia seperti anak kecil berusia 7 tahun yang ceria dan polos: nada tinggi, artikulasi sangat jelas, tempo sedang, ekspresif.':'Bicara bahasa Indonesia dengan jelas, natural, hangat, dan ekspresif.')})});if(!r.ok)throw new Error('OpenAI '+r.status+': '+(await r.text()).slice(0,140));return actx().decodeAudioData(await r.arrayBuffer());}
@@ -4628,7 +4656,8 @@ async function synth0(text,who,p){
  throw new Error('Provider suara tidak valid');}
 function get(sc){const k=ck(sc);if(cache[k])return Promise.resolve(cache[k]);if(!pend[k])pend[k]=synth(sc.say,sc.who,prov()).then(b=>cache[k]=b).finally(()=>{delete pend[k]});return pend[k]}
 function retime(tpl){if(!tpl||tpl._rt)return;const L=[];for(const s of tpl.scenes){if(!s.say){L.push(null);continue}const d=window.TGDUB&&TGDUB[s.say],b=d?d.buf:cache[ck(s)];if(!b)return;L.push(b.duration/(d?(d.rate||1):rateOf(s.who)))}let at=0;tpl.scenes.forEach((s,i)=>{s.at=at;s.dur=Math.max(s.dur,L[i]==null?s.dur:L[i]+.7);at+=s.dur});tpl.duration=at;tpl._rt=1}
-function prefetch(tpl){if(!tpl||prov()==='browser')return Promise.resolve();return Promise.all(tpl.scenes.filter(s=>s.say&&!(window.TGDUB&&TGDUB[s.say])).map(s=>get(s).catch(e=>softWarn(e)))).then(()=>retime(tpl))}
+window.__pref=t=>prefetch(t);window.__shift=shift;window.__cfg=()=>cfg;
+function prefetch(tpl){if(!tpl||prov()==='browser'){retime(tpl);return Promise.resolve()}return Promise.all(tpl.scenes.filter(s=>s.say&&!(window.TGDUB&&TGDUB[s.say])).map(s=>get(s).catch(e=>softWarn(e)))).then(()=>retime(tpl))}
 function bv(){try{const v=speechSynthesis.getVoices().filter(x=>/^id/i.test(x.lang));if(!v.length)return null;const sc=x=>{const n=x.name||'';let s=0;if(/natural/i.test(n))s+=6;if(/online/i.test(n))s+=4;if(/google/i.test(n))s+=3;if(/microsoft/i.test(n))s+=2;if(/ardi|gadis/i.test(n))s+=2;if(x.localService===false)s+=1;return s};return v.slice().sort((a,b)=>sc(b)-sc(a))[0]}catch(e){return null}}
 function browserSpeak(sc){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(sc.say);u.lang='id-ID';const v=bv();if(v)u.voice=v;u.rate=cfg.kid?1.05:.97;u.pitch=cfg.kid?1.3:Math.max(.8,Math.min(1.5,sc.pitch||1));speechSynthesis.speak(u)}catch(e){}}
 function play(A,b,rate){try{if(cur)cur.stop()}catch(e){}const s=A.c.createBufferSource();s.buffer=b;s.playbackRate.value=rate||1;s.connect(A.master);s.start(A.c.currentTime+.02);cur=s}
@@ -4958,7 +4987,7 @@ window.saveKey=async(id,del)=>{const inp=document.getElementById('k-'+id);const 
  try{const tok=await u.getIdToken();const r=await fetch(window.MARKET_API+'/admin/key',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+tok},body:JSON.stringify({provider:id,key})});const d=await r.json();if(!r.ok)throw new Error(d.error||('HTTP '+r.status));
   tt(del?'Key dihapus':'Key disimpan','Status: '+d.status);loadKeysPage(true)}
  catch(e){tt('Gagal menyimpan',String(e.message),'warn')}};
-PAGE_META.keys={t:'API Key',s:'Status key AI dan suara yang aktif'};
+PAGE_META.keys={t:'API Key',s:'Kelola mesin AI dan suara'};
 NAV[0].items.push({id:'news',label:'Kabar Terbaru',icon:'📰'});
 PAGE_META.news={t:'Kabar Terbaru',s:'Berita, artikel, dan pembaruan'};
 const _rnNews=window.render;
@@ -4997,7 +5026,7 @@ async function readSSE(res,onData){const rd=res.body.getReader(),dec=new TextDec
  for(;;){const {done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;
   while((i=buf.indexOf('\n'))>=0){const line=buf.slice(0,i).trim();buf=buf.slice(i+1);if(line.startsWith('data:')){const p=line.slice(5).trim();if(p&&p!=='[DONE]'){let j;try{j=JSON.parse(p)}catch(e){}if(j)onData(j)}}}}}
 const keyOf=()=>cfg.aiKey||localStorage.getItem('tg_api')||'';
-const provReady=()=>(cfg.aiType||'anthropic')==='anthropic'?!!keyOf():!!cfg.aiBase;
+const provReady=()=>!!(window.AID&&AID.get())||((cfg.aiType||'anthropic')==='anthropic'?!!keyOf():!!cfg.aiBase);
 let noWeb=false;
 function modelFor(o){const an=(cfg.aiType||'anthropic')==='anthropic';
  if(o.fast&&cfg.aiModelChat)return {m:cfg.aiModelChat,implicit:false};
@@ -5006,6 +5035,7 @@ function modelFor(o){const an=(cfg.aiType||'anthropic')==='anthropic';
   return {m:main,implicit:false}}
  return {m:cfg.aiModel,implicit:false}}
 async function viaProvider(msgs,sys,max,o){
+ const dc=window.AID&&AID.get();if(dc)return AID.chat(dc,msgs,sys,max,o);
  if(window.AI_API&&!provReady()){
   const sel0=modelFor(o),web0=!!o.web&&!noWeb;
   const body={model:sel0.m,max_tokens:Math.min(max||2000,8000),system:sys||'',messages:msgs,fast:!!o.fast};
@@ -5356,7 +5386,7 @@ const idbPut=async(k,v)=>{try{const d=await idb();return new Promise(res=>{const
 const idbAll=async()=>{try{const d=await idb();return await new Promise(res=>{const t=d.transaction('v','readonly'),s=t.objectStore('v'),k=s.getAllKeys(),v=s.getAll();t.oncomplete=()=>{const o={};k.result.forEach((x,i)=>o[x]=v.result[i]);res(o)};t.onerror=()=>res({})})}catch(e){return{}}};
 const idbClear=async()=>{try{const d=await idb();return new Promise(res=>{const t=d.transaction('v','readwrite');t.objectStore('v').clear();t.oncomplete=res;t.onerror=res})}catch(e){}};
 window.TGDUB=window.TGDUB||{};
-idbAll().then(async all=>{for(const id of Object.keys(all)){const arr=[];for(const x of all[id].lines||[]){let buf=null;if(x.raw){try{buf=T.post(await T.actx().decodeAudioData(x.raw.slice(0)))}catch(e){}}const base=buf,kd=x.kid&&buf?T.shift(buf,T.cfg.kp):buf;arr.push({text:x.text,mode:x.mode,buf:kd,base,kid:x.kid,raw:x.raw});if(kd)TGDUB[x.text]={buf:kd,rate:1}}voiceStore[id]=arr}});
+idbAll().then(async all=>{for(const id of Object.keys(all)){const arr=[];for(const x of all[id].lines||[]){let buf=null;if(x.raw){try{buf=T.post(await T.actx().decodeAudioData(x.raw.slice(0)));if(x.mode==='smooth')buf=await __enh(buf,__whoOf(x.text))}catch(e){}}const base=buf,kd=x.kid&&buf?T.shift(buf,T.cfg.kp):buf;arr.push({text:x.text,mode:x.mode,buf:kd,base,kid:x.kid,raw:x.raw});if(kd)TGDUB[x.text]={buf:kd,rate:1}}voiceStore[id]=arr}});
 let cur=null,work=null,pl=null,mr=null,rsx=null,ri=-1;
 function open(id){const m=meta(id);if(!m)return;cur=id;const vs=voiceStore[id]||[];work={title:m.title,lines:m.lines.map((l,i)=>{const v=vs[i],ok=v&&v.buf&&v.text===l[1];return{who:l[0],say:l[1],sfx:l[2]||'pop',mode:ok?v.mode:'ai',buf:ok?v.buf:null,base:ok?v.base:null,kid:ok?v.kid:0,raw:ok?v.raw:null}})}}
 function apply(){if(!work)return false;const L=work.lines.filter(l=>l.say.trim());if(!L.length){tt('Naskah kosong','Isi minimal satu baris dialog.','warn');return false}
@@ -5366,15 +5396,15 @@ function apply(){if(!work)return false;const L=work.lines.filter(l=>l.say.trim()
 const opts=()=>Object.keys(FILM_TEMPLATES).map(k=>`<option value="${k}" ${k===cur?'selected':''}>${esc(FILM_TEMPLATES[k].title)}</option>`).join('');
 const rowH=(l,i)=>`<div class="card" style="padding:12px;margin-bottom:10px"><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:8px"><b>#${i+1}</b><select class="input" style="width:auto" onchange="dubSet(${i},'who',this.value)">${CH.map(c=>`<option value="${c[0]}" ${l.who===c[0]?'selected':''}>${c[1]}</option>`).join('')}</select><select class="input" style="width:auto" onchange="dubSet(${i},'sfx',this.value)">${FX.map(f=>`<option ${l.sfx===f?'selected':''}>${f}</option>`).join('')}</select><span style="margin-left:auto;display:flex;gap:4px"><button class="btn btn-sm btn-ghost" onclick="dubMv(${i},-1)">↑</button><button class="btn btn-sm btn-ghost" onclick="dubMv(${i},1)">↓</button><button class="btn btn-sm btn-ghost" title="Tambah baris di bawah" onclick="dubAdd(${i})">＋</button><button class="btn btn-sm btn-red" onclick="dubDel(${i})">✖</button></span></div>
 <textarea class="input" rows="2" oninput="dubSet(${i},'say',this.value,1)">${esc(l.say)}</textarea>
-<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center"><span class="pill ${l.buf?'pill-done':'pill-run'}">${l.buf?'🎙 '+(l.mode==='file'?'File suara':'Suara saya'):'🤖 Suara AI'}</span><button class="btn btn-sm" onclick="dubHear(${i})">🔊 Dengar</button><button class="btn btn-sm btn-red" id="dr-${i}" onclick="dubRec(${i})">🎙 Rekam suaraku</button><label class="btn btn-sm btn-ghost" style="cursor:pointer">📁 Unggah<input type="file" accept="audio/*" hidden onchange="dubUp(${i},this)"></label>${l.buf?`<button class="btn btn-sm ${l.kid?'btn-green':'btn-ghost'}" onclick="dubKid(${i})">🧒 Suara anak</button><button class="btn btn-sm btn-ghost" onclick="dubAIv(${i})">↩ Suara AI</button>`:''}<button class="btn btn-sm btn-ghost" onclick="dubFrom(${i})">▶ Adegan</button></div></div>`;
+<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center"><span class="pill ${l.buf?'pill-done':'pill-run'}">${l.buf?'🎙 '+(l.mode==='file'?'File suara':l.mode==='mine'?'Suara asli':'Diperhalus'):'🤖 Suara AI'}</span><button class="btn btn-sm" onclick="dubHear(${i})">🔊 Dengar</button><button class="btn btn-sm btn-red" id="dr-${i}" onclick="dubRec(${i},0)">🎙 Suara asli</button><button class="btn btn-sm btn-primary" id="ds-${i}" onclick="dubRec(${i},1)">✨ Diperhalus</button><label class="btn btn-sm btn-ghost" style="cursor:pointer">📁 Unggah<input type="file" accept="audio/*" hidden onchange="dubUp(${i},this)"></label>${l.buf?`<button class="btn btn-sm ${l.kid?'btn-green':'btn-ghost'}" onclick="dubKid(${i})">🧒 Suara anak</button><button class="btn btn-sm btn-ghost" onclick="dubAIv(${i})">↩ Suara AI</button>`:''}<button class="btn btn-sm btn-ghost" onclick="dubFrom(${i})">▶ Adegan</button></div></div>`;
 const rows=()=>{const e=g('dub-rows');if(e)e.innerHTML=work.lines.map(rowH).join('')};
-const viewDub=()=>`<div id="dub8" class="grid g2" style="align-items:start"><div><div class="card"><div class="field"><label class="label">Film yang diedit</label><select class="input" id="dub-sel" onchange="dubOpen(this.value)">${opts()}</select></div>
+const viewDub=()=>(window.frCard?frCard():'')+(window.fxCard?fxCard():'')+(window.myVoiceCard?'<details style="margin-bottom:14px"><summary class="card-desc">Opsi berbayar: kloning suara AI</summary>'+myVoiceCard()+'</details>':'')+`<div id="dub8" class="grid g2" style="align-items:start"><div><div class="card"><div class="field"><label class="label">Film yang diedit</label><select class="input" id="dub-sel" onchange="dubOpen(this.value)">${opts()}</select></div>
 <canvas id="dub-cv" style="width:100%;max-height:58vh;object-fit:contain;background:#000;border-radius:12px;aspect-ratio:9/16"></canvas><div id="dub-st" class="card-desc" style="margin:8px 0"></div>
 <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-primary" onclick="dubPlay()">▶ Putar dari awal</button><button class="btn" onclick="dubToggle()">⏯ Jeda/Lanjut</button><button class="btn btn-green" onclick="dubProduce()">🎬 Produksi video</button></div></div>
 <div class="card" style="margin-top:14px"><div class="card-title">🧠 Karyawan AI — edit otomatis</div><div class="field" style="margin-top:8px"><select class="input" id="dub-who"><option value="andi">Andi — penulis naskah</option><option value="sinta">Sinta — sutradara dubbing (kejelasan ucapan)</option><option value="maya">Maya — editor (ringkas &amp; cepat)</option><option value="intan">Intan — ahli kata &amp; teks</option><option value="patur">Patur — produser</option></select></div>
 <input class="input" id="dub-ai" placeholder="contoh: buat lebih lucu / lebih singkat / bahasa untuk anak TK / tambah penutup">
 <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">${['Lebih lucu','Lebih singkat','Mudah untuk anak kecil','Tambah penutup ajakan'].map(x=>`<button class="btn btn-sm btn-ghost" onclick="dubAI('${x}')">${x}</button>`).join('')}<button class="btn btn-sm btn-primary" onclick="dubAI()" id="dub-aib">✨ Jalankan</button></div></div></div>
-<div><div class="card" style="margin-bottom:10px"><div class="field"><label class="label">Judul film</label><input class="input" value="${esc(work.title)}" oninput="work8.title=this.value"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-primary" onclick="dubSave()">💾 Simpan &amp; terapkan</button><button class="btn btn-ghost" onclick="dubAdd(work8.lines.length-1)">＋ Baris baru</button><button class="btn btn-red btn-sm" onclick="dubReset()">🗑 Reset semua dubbing</button></div><p class="card-desc" style="margin-top:8px">Suara AI default memakai gaya anak kecil Indonesia (atur di Dashboard). Rekam atau unggah suara Anda di tiap baris untuk menggantinya.</p></div><div id="dub-rows">${work.lines.map(rowH).join('')}</div></div></div>`;
+<div><div class="card" style="margin-bottom:10px"><div class="field"><label class="label">Judul film</label><input class="input" value="${esc(work.title)}" oninput="work8.title=this.value"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-primary" onclick="dubSave()">💾 Simpan &amp; terapkan</button><button class="btn btn-ghost" onclick="dubAdd(work8.lines.length-1)">＋ Baris baru</button><button class="btn btn-red btn-sm" onclick="dubReset()">🗑 Reset semua dubbing</button></div><p class="card-desc" style="margin-top:8px">Pilih suara asli atau diperhalus di setiap dialog.</p></div><div id="dub-rows">${work.lines.map(rowH).join('')}</div></div></div>`;
 Object.defineProperty(window,'work8',{get:()=>work});
 window.dubRefresh=()=>initCv();
 window.dubOpen=id=>{stopPl();open(id);g('content').innerHTML=viewDub();initCv()};
@@ -5393,11 +5423,11 @@ window.dubPlay=async()=>{if(!apply())return;initCv();if(!pl)return;if(T.prov()!=
 window.dubToggle=()=>{if(pl)pl.toggle()};
 window.dubFrom=async i=>{if(!apply())return;initCv();if(!pl)return;if(T.prov()!=='browser'){st('⏳ Menyiapkan suara...');await T.prefetch(FILM_TEMPLATES[cur])}st('');const sc=FILM_TEMPLATES[cur].scenes[i];pl.seek(sc?sc.at:0);pl.play()};
 window.dubProduce=()=>{if(!apply())return;if(typeof openProductionConfig==='function')openProductionConfig(cur)};
-window.dubRec=async i=>{if(mr&&mr.state==='recording'){mr.stop();return}
+window.dubRec=async(i,smooth)=>{if(mr&&mr.state==='recording'){mr.stop();return}
  try{rsx=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}catch(e){return tt('Mikrofon tidak bisa dipakai',e.message,'warn')}
  const ch=[];ri=i;mr=new MediaRecorder(rsx);mr.ondataavailable=e=>e.data.size&&ch.push(e.data);
- mr.onstop=async()=>{rsx.getTracks().forEach(t=>t.stop());try{const raw=await new Blob(ch,{type:mr.mimeType}).arrayBuffer(),buf=T.post(await T.actx().decodeAudioData(raw.slice(0)));Object.assign(work.lines[ri],{buf,base:buf,kid:0,raw,mode:'mine'});rows();tt('Suara tersimpan','Klik "Dengar" untuk memeriksa, lalu Simpan & terapkan.')}catch(e){tt('Rekaman gagal',e.message,'warn')}};
- mr.start();const b=g('dr-'+i);if(b)b.textContent='⏹ Selesai merekam';tt('Merekam…','Ucapkan: “'+work.lines[i].say.slice(0,60)+'” lalu klik Selesai.')};
+ mr.onstop=async()=>{rsx.getTracks().forEach(t=>t.stop());try{const raw=await new Blob(ch,{type:mr.mimeType}).arrayBuffer(),b0=T.post(await T.actx().decodeAudioData(raw.slice(0))),v=smooth?await __smooth(raw,b0,work.lines[ri].who):{buf:b0,raw,mode:'mine'};Object.assign(work.lines[ri],{buf:v.buf,base:v.buf,kid:0,raw:v.raw,mode:v.mode});rows();tt('Suara tersimpan','Klik "Dengar" untuk memeriksa, lalu Simpan & terapkan.')}catch(e){tt('Rekaman gagal',e.message,'warn')}};
+ mr.start();const b=g((smooth?'ds-':'dr-')+i);if(b)b.textContent='⏹ Selesai merekam';tt('Merekam…','Ucapkan: “'+work.lines[i].say.slice(0,60)+'” lalu klik Selesai.')};
 window.dubUp=async(i,inp)=>{const f=inp.files[0];if(!f)return;try{const raw=await f.arrayBuffer(),buf=T.post(await T.actx().decodeAudioData(raw.slice(0)));Object.assign(work.lines[i],{buf,base:buf,kid:0,raw,mode:'file'});rows()}catch(e){tt('File audio tidak terbaca',e.message,'warn')}};
 const PERS={andi:'Andi, penulis naskah jenaka, cerdas, dan rapi',sinta:'Sinta, sutradara dubbing: pastikan kalimat mudah dilafalkan anak kecil, ejaan jelas, tanda baca memberi jeda alami',maya:'Maya, editor video: ringkas, ritme cepat, tanpa basa-basi',intan:'Intan, ahli teks: pilih kata sederhana, jelas, dan menarik',patur:'Patur, produser yang memastikan isi akurat dan alurnya utuh'};
 const jarr=t=>{const a=t.indexOf('['),b=t.lastIndexOf(']');return JSON.parse(t.slice(a,b+1))};
@@ -5428,7 +5458,7 @@ window.tgMakeVideo=async P=>{let r;try{const a=await T.claude([{role:'user',cont
 
 /* ═════ 5. Hook render ═════ */
 PAGE_META.dub=PAGE_META.dub||{t:'Studio Dubbing',s:'Edit naskah dan suara video'};PAGE_META.req=PAGE_META.req||{t:'Permintaan Video',s:'Tulis permintaan, tim AI membuatkan video'};
-PAGE_META.dub.s='Edit naskah, rekam suara Anda atau pakai suara AI anak kecil';PAGE_META.req.s='Tulis apa saja, tim AI menyesuaikan jenis video otomatis';
+PAGE_META.dub.s='Sunting naskah dan isi suara karakter';PAGE_META.req.s='Tulis apa saja, tim AI menyesuaikan jenis video otomatis';
 const _r=window.render;
 window.render=function(){const v=state.activeView;if(v!=='dub')stopPl();
  if(v==='dub'||v==='req'){renderNav();const m=PAGE_META[v];g('pgTitle').textContent=m.t;g('pgSub').textContent=m.s;
@@ -5719,6 +5749,195 @@ window.addEventListener('tg-cloud-ready',function(){
   }
  };
 });
+</script>
+<script>
+/* ── Suara saya: rekam sekali, dipakai semua video (ElevenLabs Instant Voice Clone) ── */
+(function(){
+const LS='tg_myvoice',API='https://api.elevenlabs.io/v1';
+const get=()=>{try{const v=JSON.parse(localStorage.getItem(LS)||'null');return v&&v.key&&v.id?v:null}catch(e){return null}};
+const $=i=>document.getElementById(i),say=t=>{const e=$('mv-st');if(e)e.textContent=t};
+let blob=null,rec=null,busy=false;
+async function err(r){let m='';try{const d=await r.json();m=(d.detail&&(d.detail.message||d.detail))||''}catch(e){}return new Error((r.status===401?'API key ditolak atau tidak punya izin. ':'')+'ElevenLabs '+r.status+' '+String(typeof m==='string'?m:JSON.stringify(m)).slice(0,180))}
+async function tts(text){const v=get();const r=await fetch(API+'/text-to-speech/'+encodeURIComponent(v.id)+'?output_format=mp3_44100_128',{method:'POST',headers:{'xi-api-key':v.key,'content-type':'application/json'},body:JSON.stringify({text,model_id:'eleven_multilingual_v2'})});if(!r.ok)throw await err(r);return r.arrayBuffer()}
+window.MYVOICE={get,tts};
+window.myVoiceCard=()=>{const v=get();return `<div class="card" style="margin-bottom:14px"><div class="card-title">🗣 Suara saya untuk semua video</div>
+<p class="card-desc">${v?'✅ Aktif. Semua dialog di semua film dibacakan dengan suara ini.':'Rekam 1–2 menit sekali saja (ruangan sepi, bicara wajar), lalu semua dialog dibuat otomatis dengan suara Anda.'} Butuh akun ElevenLabs berbayar (paket Starter ke atas) untuk kloning suara.</p>
+<input id="mv-key" class="input" type="password" autocomplete="off" placeholder="${v?'API key tersimpan':'API key ElevenLabs'}" style="margin-bottom:8px">
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px"><button class="btn btn-sm btn-red" id="mv-rec" onclick="mvRec()">🎙 Rekam sampel</button><label class="btn btn-sm btn-ghost">📁 Unggah rekaman<input type="file" accept="audio/*" hidden onchange="mvFile(this)"></label></div>
+<input id="mv-id" class="input" placeholder="Sudah punya Voice ID? Tempel di sini (tidak perlu rekam)" style="margin-bottom:8px">
+<label class="card-desc" style="display:block;margin-bottom:8px"><input type="checkbox" id="mv-ok"> Ini suara saya sendiri</label>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-sm btn-primary" onclick="mvSave()">✨ Pakai untuk semua video</button>${v?'<button class="btn btn-sm" onclick="mvTest()">🔊 Tes suara</button><button class="btn btn-sm" onclick="mvOff()">Matikan</button>':''}</div>
+<div id="mv-st" class="card-desc" style="margin-top:8px"></div></div>`};
+window.mvFile=i=>{blob=i.files[0]||null;say(blob?'File siap: '+blob.name:'')};
+window.mvRec=async()=>{if(rec&&rec.state==='recording')return rec.stop();
+ let s;try{s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}catch(e){return say('Mikrofon tidak bisa dipakai: '+e.message)}
+ const ch=[],t0=Date.now();rec=new MediaRecorder(s);rec.ondataavailable=e=>ch.push(e.data);
+ const tm=setInterval(()=>say('🔴 Merekam '+Math.round((Date.now()-t0)/1000)+' detik (ideal 60–120). Klik tombol lagi untuk selesai.'),1000);
+ rec.onstop=()=>{clearInterval(tm);s.getTracks().forEach(t=>t.stop());blob=new Blob(ch,{type:rec.mimeType});if($('mv-rec'))$('mv-rec').textContent='🎙 Rekam ulang';say('Sampel siap ('+Math.round((Date.now()-t0)/1000)+' detik).')};
+ rec.start();$('mv-rec').textContent='⏹ Selesai';say('🔴 Merekam…')};
+window.mvSave=async()=>{if(busy)return;const old=get(),key=$('mv-key').value.trim()||(old&&old.key);let id=$('mv-id').value.trim();
+ if(!key)return say('Isi API key ElevenLabs dulu.');if(!$('mv-ok').checked)return say('Centang dulu pernyataan suara sendiri.');
+ if(!id&&!blob)return say('Rekam atau unggah sampel suara dulu, atau tempel Voice ID.');busy=true;
+ try{if(!id){say('Membuat suara Anda…');const f=new FormData();f.append('name','Suara Saya');f.append('files',blob,'sampel.'+(/mp4/.test(blob.type)?'m4a':/mpeg|mp3/.test(blob.type)?'mp3':/wav/.test(blob.type)?'wav':'webm'));
+   const r=await fetch(API+'/voices/add',{method:'POST',headers:{'xi-api-key':key},body:f});if(!r.ok)throw await err(r);id=(await r.json()).voice_id}
+  localStorage.setItem(LS,JSON.stringify({key,id}));say('✅ Berhasil. Memuat ulang…');setTimeout(()=>location.reload(),1200)}
+ catch(e){say('❌ '+e.message)}busy=false};
+window.mvTest=async()=>{say('Menyiapkan…');try{const u=URL.createObjectURL(new Blob([await tts('Halo, ini suara saya untuk semua video.')],{type:'audio/mpeg'}));await new Audio(u).play();say('🔊 Diputar.')}catch(e){say('❌ '+e.message)}};
+window.mvOff=()=>{localStorage.removeItem(LS);location.reload()};
+})();
+</script>
+<script>
+/* ── Gratis: rekam semua dialog sekali, dipakai otomatis di semua video ── */
+(function(){
+const db=()=>new Promise((res,rej)=>{const r=indexedDB.open('tg_dub2',1);r.onupgradeneeded=()=>r.result.createObjectStore('v');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const films=()=>Object.keys(FILM_TEMPLATES).map(id=>[id,FILM_TEMPLATES[id].scenes.filter(s=>s.say)]);
+const pending=()=>[...new Set(films().flatMap(f=>f[1].map(s=>s.say)))].filter(t=>!(window.TGDUB&&TGDUB[t]));
+/* simpan ke semua film yang memakai kalimat yang sama */
+async function save(text,raw,mode){const d=await db();
+ await new Promise((res,rej)=>{const tx=d.transaction('v','readwrite'),st=tx.objectStore('v');
+  films().forEach(([id,sc])=>{if(!sc.some(s=>s.say===text))return;const g=st.get(id);g.onsuccess=()=>{const old=(g.result&&g.result.lines)||[];
+   st.put({lines:sc.map(s=>s.say===text?{text,mode,kid:0,raw}:old.find(o=>o.text===s.say&&o.raw)||{text:s.say,mode:'ai',kid:0,raw:null})},id)}});
+  tx.oncomplete=res;tx.onerror=()=>rej(tx.error)})}
+window.frCard=()=>`<div class="card" style="margin-bottom:14px"><div class="card-title">🎙 Rekam Suara Anda</div><p class="card-desc">Rekam sekali, gunakan di semua video. Tersisa <b>${pending().length}</b> kalimat.</p><button class="btn btn-primary" onclick="frStart()">▶ Mulai merekam</button></div>`;
+window.frStart=async()=>{const list=pending();if(!list.length)return tt('Sudah lengkap','Semua kalimat sudah memakai suara Anda.');
+ let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}catch(e){return tt('Mikrofon tidak bisa dipakai',e.message,'warn')}
+ let i=0,rec=null,last=null;const o=document.createElement('div');o.id='fr-ov';o.style.cssText='position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.92);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center';
+ o.innerHTML='<div id="fr-n"></div><h2 id="fr-t" style="max-width:640px;color:#fff"></h2><div id="fr-s"></div><select id="fr-m" class="input" style="width:auto"><option value="0">Suara asli</option><option value="1">Suara diperhalus</option></select><button class="btn btn-primary btn-lg" id="fr-r"></button><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button class="btn btn-sm" id="fr-h" hidden>🔊 Dengar hasil terakhir</button><button class="btn btn-sm" id="fr-b">⬅ Ulang sebelumnya</button><button class="btn btn-sm" id="fr-x">Berhenti</button></div>';
+ document.body.appendChild(o);const q=s=>o.querySelector(s);
+ const show=()=>{q('#fr-r').disabled=false;if(i>=list.length){q('#fr-t').textContent='✅ Selesai. Semua video memakai suara Anda.';q('#fr-r').hidden=true;return}q('#fr-r').hidden=false;q('#fr-n').textContent='Kalimat '+(i+1)+' dari '+list.length;q('#fr-t').textContent=list[i];q('#fr-n').textContent+=' · '+({P:'🐣 Pipi',B:'🐻 Bolu',K:'🦊 Kiko',N:'🐙 Nana'}[__whoOf(list[i])]||'');q('#fr-r').textContent='🎙 Rekam';q('#fr-s').textContent=''};
+ q('#fr-r').onclick=()=>{if(rec){q('#fr-r').disabled=true;rec.stop();return}
+  const ch=[];rec=new MediaRecorder(stream);rec.ondataavailable=e=>ch.push(e.data);
+  rec.onstop=async()=>{const type=rec.mimeType;rec=null;try{const raw=await new Blob(ch,{type}).arrayBuffer();let v={raw,mode:'mine'};if(q('#fr-m').value==='1'){q('#fr-s').textContent='Memperhalus…';const a=new OfflineAudioContext(1,1,48000);v=await __smooth(raw,await a.decodeAudioData(raw.slice(0)),__whoOf(list[i]))}await save(list[i],v.raw,v.mode);last=[v.raw,__whoOf(list[i]),v.mode];i++;show();q('#fr-h').hidden=false}catch(e){show();q('#fr-s').textContent='Gagal menyimpan: '+e.message}};
+  rec.start();q('#fr-r').textContent='⏹ Selesai';q('#fr-s').textContent='🔴 Merekam…'};
+ q('#fr-h').onclick=async()=>{if(rec||!last)return;const a=new AudioContext(),s=a.createBufferSource();const d=await a.decodeAudioData(last[0].slice(0));s.buffer=last[2]==='smooth'?await __enh(d,last[1]):d;s.connect(a.destination);s.onended=()=>a.close();s.start()};
+ q('#fr-b').onclick=()=>{if(!rec&&i>0){i--;show()}};
+ q('#fr-x').onclick=()=>{if(rec){rec.onstop=null;rec.stop()}stream.getTracks().forEach(t=>t.stop());location.reload()};
+ show()};
+})();
+</script>
+<script>
+/* ── Suara diperhalus + pengaturan key suara ── */
+(function(){
+const LS='tg_el',API='https://api.elevenlabs.io/v1';
+const mine=()=>{try{return localStorage.getItem(LS)||''}catch(e){return''}};
+window.__elKey=()=>mine()||(window.__cfg&&__cfg().elKey)||'';
+let list=null,listKey='';
+async function voiceFor(who,key){const own=window.MYVOICE&&MYVOICE.get();if(own&&own.key===key)return own.id;
+ if(!list||listKey!==key){const r=await fetch(API+'/voices',{headers:{'xi-api-key':key}});if(!r.ok)throw new Error('ElevenLabs '+r.status);list=(await r.json()).voices||[];listKey=key}
+ if(!list.length)throw new Error('Akun belum memiliki suara');return list[Math.max(0,'PBKN'.indexOf(who))%list.length].voice_id}
+/* raw = rekaman asli, buf = hasil decode. Kembalikan {buf,raw,mode} */
+window.__smooth=async(raw,buf,who)=>{const key=__elKey();
+ if(key)try{const f=new FormData();f.append('audio',new Blob([raw]),'rekaman.webm');f.append('model_id','eleven_multilingual_sts_v2');f.append('remove_background_noise','true');
+   const r=await fetch(API+'/speech-to-speech/'+encodeURIComponent(await voiceFor(who,key))+'?output_format=mp3_44100_128',{method:'POST',headers:{'xi-api-key':key},body:f});
+   if(!r.ok)throw new Error('ElevenLabs '+r.status);const out=await r.arrayBuffer(),a=new OfflineAudioContext(1,1,44100);
+   return{buf:await a.decodeAudioData(out.slice(0)),raw:out,mode:'el'}}
+  catch(e){window.tt&&tt('Memakai penghalus standar',e.message,'warn')}
+ return{buf:await __enh(buf,who),raw,mode:'smooth'}};
+window.elCard=()=>`<div class="card" style="margin-bottom:12px"><div class="card-title">🎧 Suara Studio (ElevenLabs)</div>
+<p class="card-desc">${mine()?'Aktif: memakai key Anda.':__elKey()?'Aktif: memakai key bawaan situs.':'Opsional. Tanpa key, penghalus standar tetap tersedia.'}</p>
+<input id="el-key" class="input" type="password" autocomplete="off" placeholder="API key ElevenLabs" style="margin-bottom:8px">
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-sm btn-primary" onclick="elSave()">Simpan dan uji</button>${mine()?'<button class="btn btn-sm" onclick="elDel()">Hapus key</button>':''}</div><div id="el-st" class="card-desc" style="margin-top:8px"></div></div>`;
+const say=t=>{const e=document.getElementById('el-st');if(e)e.textContent=t};
+window.elSave=async()=>{const k=document.getElementById('el-key').value.trim();if(!k)return say('Masukkan API key.');say('Memeriksa…');
+ try{const r=await fetch(API+'/voices',{headers:{'xi-api-key':k}});if(!r.ok)throw new Error('Key ditolak (HTTP '+r.status+').');localStorage.setItem(LS,k);list=null;render()}catch(e){say(e.message)}};
+window.elDel=()=>{localStorage.removeItem(LS);list=null;render()};
+})();
+</script>
+<script>
+/* ── Mesin AI Langsung: deteksi otomatis penyedia, alamat, dan model ── */
+(function(){
+const LS='tg_ai_direct';
+const P={anthropic:['Anthropic (Claude)','https://api.anthropic.com/v1'],openai:['OpenAI','https://api.openai.com/v1'],gemini:['Google Gemini','https://generativelanguage.googleapis.com/v1beta/openai'],openrouter:['OpenRouter','https://openrouter.ai/api/v1'],groq:['Groq','https://api.groq.com/openai/v1'],deepseek:['DeepSeek','https://api.deepseek.com/v1'],mistral:['Mistral','https://api.mistral.ai/v1'],xai:['xAI (Grok)','https://api.x.ai/v1'],together:['Together AI','https://api.together.xyz/v1'],cerebras:['Cerebras','https://api.cerebras.ai/v1'],custom:['Kustom (kompatibel OpenAI)','']};
+const PREF={anthropic:[/sonnet/,/haiku/],openai:[/^gpt-[\d.]+-mini$/,/mini/,/^gpt/],gemini:[/^gemini-[\d.]+-flash$/,/flash/],openrouter:[/:free$/,/mini|flash/],groq:[/llama.*versatile/,/llama/],deepseek:[/chat|flash/],mistral:[/small-latest/,/latest/],xai:[/mini|fast/,/grok/],together:[/llama.*instruct/i],cerebras:[/llama/,/gpt-oss|qwen/],custom:[/mini|flash|haiku|sonnet|llama/]};
+const BAD=/embed|whisper|tts|audio|speech|transcri|image|dall|sora|veo|imagen|moderat|guard|rerank|realtime|live|search|ocr/i;
+const get=()=>{try{const c=JSON.parse(localStorage.getItem(LS)||'null');return c&&c.base&&c.model?c:null}catch(e){return null}};
+const put=c=>{try{c?localStorage.setItem(LS,JSON.stringify(c)):localStorage.removeItem(LS);return true}catch(e){return false}};
+const guess=k=>/^sk-ant-/.test(k)?['anthropic']:/^sk-or-/.test(k)?['openrouter']:/^gsk_/.test(k)?['groq']:/^(AIza|AQ\.)/.test(k)?['gemini']:/^xai-/.test(k)?['xai']:/^csk-/.test(k)?['cerebras']:/^sk-(proj|svcacct)-/.test(k)?['openai']:/^sk-/.test(k)?['openai','deepseek']:[];
+const norm=u=>String(u||'').trim().replace(/\/+$/,'').replace(/\/(chat\/completions|models|messages)$/,'');
+function head(c){const h={'content-type':'application/json'};if(c.kind==='anthropic')Object.assign(h,{'x-api-key':c.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'});else if(c.key)h.Authorization='Bearer '+c.key;return h}
+async function call(c,path,body,signal){
+ const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),body?90000:20000),stop=()=>ctl.abort();
+ if(signal){if(signal.aborted)stop();else signal.addEventListener('abort',stop)}
+ try{const r=await fetch(c.base+path,{method:body?'POST':'GET',headers:head(c),body:body&&JSON.stringify(body),signal:ctl.signal});
+  const x=await r.text();let d=null;try{d=JSON.parse(x)}catch(e){}
+  if(!r.ok){const er=d&&(Array.isArray(d)?d[0]&&d[0].error:d.error||d);const m=String((er&&(er.message||er))||x).slice(0,200);
+   const e=new Error((r.status===401||r.status===403?'API key ditolak. ':r.status===429?'Kuota atau batas pemakaian habis. ':r.status===404?'Model atau alamat tidak ditemukan. ':'')+'HTTP '+r.status+': '+m);e.status=r.status;throw e}
+  if(!d)throw new Error('Alamat ini tidak membalas data API. Periksa Base URL (biasanya berakhiran /v1).');return d}
+ catch(e){if(signal&&signal.aborted)throw e;if(e.name==='AbortError')throw new Error('Waktu habis saat menghubungi '+c.base);if(e instanceof TypeError)throw new Error('Browser tidak bisa menghubungi '+c.base+' (internet, alamat salah, atau diblokir CORS).');throw e}
+ finally{clearTimeout(t)}}
+async function ask(c,model,msgs,sys,max,signal){
+ if(c.kind==='anthropic'){const d=await call(c,'/messages',{model,max_tokens:max,system:sys||'',messages:msgs},signal);return (d.content||[]).map(x=>x.text||'').join('')}
+ const body={model,messages:[{role:'system',content:sys||'Kamu asisten yang membantu.'}].concat(msgs),max_tokens:max};let d;
+ try{d=await call(c,'/chat/completions',body,signal)}
+ catch(e){if(!/max_completion_tokens/.test(e.message))throw e;delete body.max_tokens;body.max_completion_tokens=max;d=await call(c,'/chat/completions',body,signal)}
+ if(!d.choices||!d.choices[0])throw new Error('Balasan server bukan format chat.');
+ return (d.choices[0].message||{}).content||''}
+async function models(c){const d=await call(c,'/models');return (Array.isArray(d)?d:d.data||d.models||[]).map(m=>String(typeof m==='string'?m:m.id||m.name||'').replace(/^models\//,'')).filter(Boolean)}
+function rank(kind,list){const score=m=>{const i=(PREF[kind]||[]).findIndex(r=>r.test(m));return (i<0?9:i)+(/preview|exp|beta/i.test(m)?.5:0)};
+ return list.filter(m=>!BAD.test(m)).sort((a,b)=>score(a)-score(b)||b.localeCompare(a,undefined,{numeric:true}))}
+async function connect(o,say){
+ const key=String(o.key||'').trim(),url=norm(o.base),pick=o.provider||'auto';
+ let kinds=pick!=='auto'?[pick]:url?[Object.keys(P).find(k=>P[k][1]&&url.startsWith(P[k][1]))||(/anthropic\.com/.test(url)?'anthropic':'custom')]:guess(key);
+ if(!kinds.length)throw new Error('Jenis key tidak dikenali. Pilih Penyedia secara manual, atau isi Base URL.');
+ if(!key&&!url)throw new Error('Isi API key dulu.');
+ let last;
+ for(const kind of kinds){
+  const bases=url?(/\/v\d|\/openai/.test(url)?[url]:[url+'/v1',url]):[P[kind][1]];
+  for(const base of bases){
+   if(!base){last=new Error('Penyedia Kustom wajib diisi Base URL.');continue}
+   if(location.protocol==='https:'&&/^http:\/\/(?!localhost|127\.)/.test(base)){last=new Error('Website https tidak boleh memakai alamat http://. Gunakan https://');continue}
+   const c={kind,base,key};say('Mencoba '+P[kind][0]+' …');
+   let list=[];try{list=await models(c)}catch(e){last=e;if(!o.model)continue}
+   const cand=[...new Set([o.model,...rank(kind,list)].filter(Boolean))].slice(0,6);
+   for(const m of cand){say('Menguji model '+m+' …');
+    try{await ask(c,m,[{role:'user',content:'Balas satu kata: ok'}],'',200);
+     Object.assign(c,{model:m,fast:o.fast||m,list:list.slice(0,300),alts:cand.filter(x=>x!==m),at:Date.now()});
+     if(!put(c))throw new Error('Browser menolak menyimpan data (mode privat atau penyimpanan penuh).');return c}
+    catch(e){last=e;if(e.status===401)break}}}}
+ throw last||new Error('Tidak ada model yang bisa dipakai.')}
+async function chat(c,msgs,sys,max,o){
+ let err;
+ for(const m of [...new Set([o.fast?c.fast:c.model,c.model,...(c.alts||[])])].slice(0,4)){
+  try{const t=await ask(c,m,msgs,sys,Math.min(max||2000,8000),o.signal);if(!t.trim())throw new Error('AI membalas kosong.');if(o.onDelta)o.onDelta(t,t);return t}
+  catch(e){err=e;if((o.signal&&o.signal.aborted)||e.status===401||e.status===403)break}}
+ throw err}
+window.AID={get,chat,connect,P};
+
+/* tampilan di menu API Key */
+const h=s=>String(s==null?'':s).replace(/[&<>"]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x]));
+let draft=null,msg='',busy=false;
+const $=id=>document.getElementById(id);
+const form=()=>({provider:$('aid-p').value,base:$('aid-b').value,key:$('aid-k').value,model:$('aid-m').value.trim(),fast:$('aid-f').value.trim()});
+function inner(){const c=get(),d=draft||{provider:'auto',base:c&&c.kind==='custom'?c.base:'',key:'',model:'',fast:''};
+ const f=(id,l,v,ph,type,extra)=>`<div class="field"><label class="label">${l}</label><input id="${id}" class="input" type="${type||'text'}" autocomplete="off" value="${h(v)}" placeholder="${h(ph)}" ${extra||''}></div>`;
+ return `<div class="card-title">⚡ Mesin AI</div>
+ <p class="card-desc">Masukkan API key Anda. Penyedia dan model dipilih otomatis.</p>
+ <p class="card-desc" style="font-weight:600">${c?'✅ Aktif: '+h(P[c.kind][0])+' · '+h(c.model):'Memakai pengaturan bawaan situs'}</p>
+ <div class="field"><label class="label">Penyedia</label><select id="aid-p" class="input">${[['auto',['Otomatis (disarankan)']],...Object.entries(P)].map(([k,v])=>`<option value="${k}" ${k===d.provider?'selected':''}>${v[0]}</option>`).join('')}</select></div>
+ ${f('aid-k','API key',d.key,c?'Sudah tersimpan. Isi untuk mengganti.':'Tempel API key','password')}
+ ${f('aid-b','Base URL (opsional)',d.base,'Kosongkan agar otomatis')}
+ ${f('aid-m','Model utama (opsional)',d.model,c?c.model:'Otomatis','text','list="aid-l"')}
+ ${f('aid-f','Model cepat untuk chat (opsional)',d.fast,c?c.fast:'Sama dengan model utama','text','list="aid-l"')}
+ <datalist id="aid-l">${((c&&c.list)||[]).map(m=>`<option value="${h(m)}">`).join('')}</datalist>
+ <div class="card-desc" style="margin:8px 0">${h(msg)}</div>
+ <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-sm btn-primary" onclick="aidGo()" ${busy?'disabled':''}>🔌 Hubungkan otomatis</button>${c?'<button class="btn btn-sm" onclick="aidTest()">🧪 Tes ulang</button><button class="btn btn-sm" onclick="aidDel()">🗑 Hapus key</button>':''}</div>`}
+const paint=()=>{const e=$('aid-card');if(e)e.innerHTML=inner()};
+const say=t=>{msg=t;paint()};
+document.addEventListener('input',e=>{if(e.target&&/^aid-/.test(e.target.id))draft=form()});
+async function run(o){if(busy)return;busy=true;draft=o;say('Memulai …');
+ try{const c=await connect(o,say);draft=null;msg='✅ Berhasil. Patur AI dan Pusat Tugas sekarang memakai '+c.model+'.'}
+ catch(e){msg='❌ '+e.message}
+ busy=false;paint()}
+window.aidGo=()=>{const o=form(),c=get();if(c&&!o.key){o.key=c.key;if(!o.base&&o.provider==='auto'){o.provider=c.kind;o.base=c.base}}run(o)};
+window.aidTest=()=>{const c=get();if(c)run({provider:c.kind,base:c.base,key:c.key,model:c.model,fast:c.fast})};
+window.aidDel=()=>{put(null);draft=null;msg='Key dihapus. Pengaturan bawaan situs digunakan kembali.';paint()};
+const old=window.viewKeys;
+window.viewKeys=()=>`<div class="card" id="aid-card" style="margin-bottom:12px">${inner()}</div>`+(window.elCard?elCard():'')+(old?'<details><summary class="card-desc">Pengaturan admin</summary>'+old()+'</details>':'');
+/* cek berkala tiap 5 menit (hanya daftar model, hampir tanpa biaya) */
+setInterval(async()=>{const c=get();if(!c||busy||document.hidden||!$('aid-card'))return;
+ try{await models(c);msg='Cek otomatis '+new Date().toLocaleTimeString('id-ID')+': tersambung.'}catch(e){msg='⚠️ Cek otomatis gagal: '+e.message}
+ if(!document.activeElement||!/^aid-/.test(document.activeElement.id))paint()},300000);
+})();
 </script>
 </body>
 </html>
