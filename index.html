@@ -4918,13 +4918,15 @@ window.saveCfg=async()=>{const u=window.auth&&window.auth.currentUser;if(!u)retu
 window.statusPill=st=>{st=st||'kosong';const m={aktif:['#16a34a','✅ Aktif'],ditolak:['#dc2626','❌ Ditolak'],'gagal dihubungi':['#ca8a04','⚠️ Gagal dihubungi'],tersimpan:['#ca8a04','🟡 Tersimpan, belum diuji'],kosong:['#64748b','⚪ Belum diisi'],belum:['#64748b','⚪ Belum dihubungkan']};const x=m[st]||['#64748b',st];return '<span style="padding:3px 10px;border-radius:999px;background:'+x[0]+'22;color:'+x[0]+';font-weight:600;font-size:12px">'+x[1]+'</span>'};
 window.testAI=async()=>{const u=window.auth&&window.auth.currentUser;const pl=document.getElementById('ai-pill');const out=document.getElementById('ai-test');
  if(!u){if(out)out.textContent='Login dulu untuk menguji koneksi.';return}
- if(out)out.textContent='Menguji koneksi ke penyedia…';
- try{const tok=await u.getIdToken();const r=await fetch(window.MARKET_API+'/status?test=1',{headers:{authorization:'Bearer '+tok}});const d=await r.json();
+ if(out)out.innerHTML='<b>Menguji…</b> memeriksa penyedia, key, alamat, dan jawaban AI.';
+ try{const tok=await u.getIdToken();const r=await fetch(window.MARKET_API+'/diagnose',{method:'POST',headers:{authorization:'Bearer '+tok,'content-type':'application/json'},body:'{}'});
+  const d=await r.json().catch(()=>({}));
   if(!r.ok)throw new Error(d.error||('HTTP '+r.status));
-  const c=d.cfg||{};const pv=c.ai_provider||'anthropic';const p=(d.providers||{})[pv]||{};const st=p.status||'kosong';
-  if(pl)pl.innerHTML=window.statusPill(st);
-  if(out)out.innerHTML='Penyedia: <b>'+esc(p.label||pv)+'</b> · alamat: <b>'+esc(c['base_'+pv]||'default')+'</b> · model: <b>'+esc(c.ai_model||'-')+'</b> · status: <b>'+esc(st)+'</b>';
- }catch(e){if(out)out.textContent='Gagal menguji: '+e.message}};
+  const rows=(d.steps||[]).map(x=>'<li style="margin:6px 0;list-style:none"><span>'+(x.ok?'✅':'❌')+'</span> <b>'+esc(x.label)+'</b>'+(x.detail?' — <span style="opacity:.85">'+esc(x.detail)+'</span>':'')+(!x.ok&&x.hint?'<div style="color:#f59e0b;margin:2px 0 0 22px">→ '+esc(x.hint)+'</div>':'')+'</li>').join('');
+  const head=d.ready?'<div style="color:#16a34a;font-weight:700;margin-bottom:6px">✅ SIAP DIPAKAI — AI bisa menjawab.</div>':'<div style="color:#dc2626;font-weight:700;margin-bottom:6px">❌ BELUM SIAP — perbaiki langkah bertanda ❌ di bawah, lalu tes lagi.</div>';
+  if(pl)pl.innerHTML=window.statusPill(d.ready?'aktif':'ditolak');
+  if(out)out.innerHTML=head+'<ul style="padding:0;margin:0">'+rows+'</ul>';
+ }catch(e){if(pl)pl.innerHTML=window.statusPill('gagal dihubungi');if(out)out.innerHTML='<div style="color:#dc2626">Tes gagal dijalankan: '+esc(e.message)+'. Pastikan worker sudah di-deploy dan website dibuka dari alamat hosting.</div>'}};
 window.saveAllAI=async()=>{const u=window.auth&&window.auth.currentUser;if(!u)return;
  const kp=window.__kp||{aiP:'anthropic'};const aiP=kp.aiP;
  const g=id=>{const el=document.getElementById(id);return el?String(el.value||'').trim():''};
