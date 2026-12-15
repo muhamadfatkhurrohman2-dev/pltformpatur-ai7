@@ -550,6 +550,7 @@ a{color:var(--accent);text-decoration:none}
   .video-modal-head h3{font-size:15px}
   .video-time{display:none}
 }
+@media (max-width:640px){.field .input{width:100%;box-sizing:border-box}.card{padding:14px}.news-grid{grid-template-columns:1fr}}
 </style>
 <style>.modal-wide{overflow-y:auto!important;max-height:94vh!important}.modal-wide .video-controls{flex-wrap:wrap}#tg-ov{z-index:9999}</style>
 <style id="v10-css">
@@ -4429,7 +4430,7 @@ async function analisisPasar(j){
  const laporan=await tv().claude([{role:'user',content:
   `Waktu sekarang: ${waktu}.\n\n`+
   `=== DATA HARGA TERVERIFIKASI (wajib dipakai apa adanya untuk semua angka harga) ===\n`+
-  `${q.rows?q.table:'Tidak ada data harga langsung yang berhasil diambil.'}\n\n`+
+  `${q.rows?q.table:'Tidak ada data harga langsung yang berhasil diambil. DILARANG menulis angka harga, kurs, persentase, atau level apa pun. Tulis hanya bahwa harga realtime belum tersedia saat ini.'}\n\n`+
   `=== BERITA DAN PERISTIWA (dari web) ===\n${berita}\n\n---\n`+
   `Tulis LAPORAN ANALISIS PASAR untuk: "${j.title}" dengan struktur:\n`+
   `# Judul laporan\n## Ringkasan Eksekutif\n## Data Harga (salin dari DATA HARGA TERVERIFIKASI, sertakan waktu data)\n`+
@@ -4458,7 +4459,9 @@ async function work(j){
  let out='',note='',data='';
  try{
   if(j.type==='csv'){const r=csvReport(j.detail);out=r.md;data=r.data}
-  if(j.type==='gambar'){try{const r=await window.imageWorker(j.detail||j.title,'1024x1024');out='# '+j.title+'\n\n!['+j.title+']('+r.url+')\n\nDibuat dengan: '+r.provider+'.';note='🎨 Gambar dibuat'}catch(e){out='⚠️ Gambar gagal dibuat: '+e.message;note='Gagal'}}
+  if(j.type==='gambar'){try{const pr=[j.title,j.detail].filter(Boolean).join('. ');const r=await window.imageWorker(pr,'1024x1024');let src=r.url;j.imgUrl=r.url;
+ if(!/^data:/.test(src)){try{const br=await fetch(src);if(br.ok){const bl=await br.blob();if(bl.size<1500000){src=await new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=rej;fr.readAsDataURL(bl)});j.imgData=src}}}catch(e){}}
+ out='# '+j.title+'\n\n!['+j.title+']('+src+')\n\nPrompt yang dipakai: '+(r.prompt||pr)+'\n\nDibuat dengan: '+r.provider+'. Klik tombol Unduh untuk menyimpan sebagai file gambar.';note='🎨 Gambar dibuat'}catch(e){out='⚠️ Gambar gagal dibuat: '+e.message;note='Gagal'}}
   else if(hasAI()&&!(j.type==='csv'&&!j.detail.trim())){
    try{
     if(j.type==='rencana'){out=await rencanaHarian(j)}
@@ -4490,7 +4493,23 @@ window.jbRetry=id=>{const j=state.jobs.find(x=>x.id===id);if(!j)return;work(j)};
 
 /* ───────── 8. Tampilan ───────── */
 const mine=id=>state.jobs.find(j=>j.id===id);
-const dl=async(id,type)=>{const j=mine(id);if(!j)return;try{tt('Membuat '+FMT[type][0]+'...','Mohon tunggu sebentar.');await exportAs(j.result,type,j.title,type==='xlsx'?j.dataMd:'');tt('File siap','Unduhan '+FMT[type][1]+' dimulai.')}catch(e){tt('Gagal membuat file',e.message,'warn')}};
+const dl=async(id,type)=>{const j=mine(id);if(!j)return;
+ if(j.type==='gambar'||type==='png'){
+  try{
+   if(!j.imgData&&!j.imgUrl){tt('Belum ada gambar','Jalankan tugas gambar dulu.','warn');return}
+   let href=j.imgData,blob=null;
+   if(!href){const u=window.auth&&window.auth.currentUser;if(!u)throw new Error('Login dulu untuk mengunduh gambar.');
+    const tok=await u.getIdToken();const rr=await fetch(window.MARKET_API+'/image-raw',{method:'POST',headers:{authorization:'Bearer '+tok,'content-type':'application/json'},body:JSON.stringify({url:j.imgUrl})});
+    if(!rr.ok){const e2=await rr.json().catch(()=>({}));throw new Error((e2.error&&e2.error.message)||('HTTP '+rr.status))}
+    blob=await rr.blob();href=URL.createObjectURL(blob)}
+   const mime=(blob&&blob.type)||(href.match(/^data:([^;]+)/)||[])[1]||'image/jpeg';
+   const ext={'image/png':'png','image/jpeg':'jpg','image/webp':'webp'}[mime]||'jpg';
+   const name=String(j.title||'gambar').replace(/[^\w\- ]+/g,'').trim().slice(0,60)||'gambar';
+   const a=document.createElement('a');a.href=href;a.download=name+'.'+ext;document.body.appendChild(a);a.click();a.remove();
+   tt('Gambar diunduh',name+'.'+ext+' tersimpan.');
+  }catch(e){tt('Gagal mengunduh gambar',String(e.message),'warn')}
+  return}
+ try{tt('Membuat '+FMT[type][0]+'...','Mohon tunggu sebentar.');await exportAs(j.result,type,j.title,type==='xlsx'?j.dataMd:'');tt('File siap','Unduhan '+FMT[type][1]+' dimulai.')}catch(e){tt('Gagal membuat file',e.message,'warn')}};
 window.jbDl=(id,type)=>{const j=mine(id);dl(id,type||j.fmt||'txt')};
 window.jbDel=id=>{state.jobs=state.jobs.filter(j=>j.id!==id);save();paint()};
 function paint(){const l=$('jb-list');if(!l)return;
@@ -4728,13 +4747,14 @@ window.kRenderAI=function(){const box=document.getElementById('kai');if(!box)ret
  const can=kCan(),p=cfg.aiPreset||'anthropic',P=kpv(p),key=kSavedKey(),ro=can?'':' disabled';
  if(!KAI.status)KAI.status=(key||(kKeyless(p)&&cfg.aiBase))?'tersimpan':'kosong';
  const base=cfg.aiBase||P[2];
- box.innerHTML=`<div class="card" style="margin:10px 0">
+ box.innerHTML=`<div class="card-desc" style="margin:0 0 10px">Login: <b>${esc((window.auth&&window.auth.currentUser&&window.auth.currentUser.email)||'belum login')}</b> · ${d.isAdmin?'✅ admin, bisa mengubah':'🔒 bukan admin, hanya bisa melihat'}</div>
+  <div class="card" style="margin:10px 0">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><b>🔑 Mesin AI (Patur AI)</b><span id="kai-pillw">${kPillHtml(KAI.status)}</span></div>
   <p class="card-desc">Sama dengan Mesin AI di Dashboard admin. Tempel API key: jenisnya terdeteksi otomatis, Base URL terisi otomatis, lalu daftar model diambil dari server dan Anda tinggal memilih. Klik “Simpan &amp; aktifkan” untuk menyimpan dan menguji langsung.</p>
   <div class="field"><label class="label">Penyedia</label><select class="input" id="kai-prov" onchange="kProv(this.value)"${ro}>${KPV.map(o=>`<option value="${o[0]}" ${o[0]===p?'selected':''}>${esc(o[1])}</option>`).join('')}</select></div>
   <div class="field"><label class="label">Base URL (otomatis sesuai penyedia)</label><input id="kai-base" class="input" value="${esc(base)}" placeholder="https://alamat-anda/v1"${ro}>
    <div class="card-desc" style="margin-top:4px">Terisi otomatis. Ubah hanya bila memakai server sendiri. Akhiran /chat/completions atau /messages dibersihkan otomatis. <a href="#" onclick="kBaseAuto();return false">↺ Isi ulang otomatis</a></div></div>
-  <div class="field"><label class="label">API key${kKeyless(p)?' (opsional untuk penyedia ini)':''}</label><div style="display:flex;gap:6px"><input id="kai-key" class="input" type="password" autocomplete="new-password" oninput="kKeyIn(this.value)" placeholder="${key?esc('Tersimpan: '+kMask(key)+' · isi untuk mengganti'):'Tempel API key '+esc(P[1])}"${ro}><button type="button" class="btn btn-sm" onclick="var i=document.getElementById('kai-key');i.type=i.type==='password'?'text':'password'">👁</button></div></div>
+  <div class="field"><label class="label">API key${kKeyless(p)?' (opsional untuk penyedia ini)':''}</label><div style="display:flex;gap:6px"><input id="kai-key" class="input" type="password" autocomplete="new-password" oninput="kKeyIn(this.value)" placeholder="${key?(can?esc('Tersimpan: '+kMask(key)+' · isi untuk mengganti'):'Tersimpan (disembunyikan)'):'Tempel API key '+esc(P[1])}"${ro}><button type="button" class="btn btn-sm" onclick="var i=document.getElementById('kai-key');i.type=i.type==='password'?'text':'password'">👁</button></div></div>
   <div class="field"><label class="label">Model utama (tugas &amp; analisis)</label><input id="kai-m" class="input" list="kai-dl" value="${esc(cfg.aiModel||'')}" placeholder="${esc(P[3]||'ketik nama model')}"${ro}><select class="input" id="kai-ms" style="margin-top:6px" onchange="if(this.value)document.getElementById('kai-m').value=this.value"${ro}>${kOpts()}</select></div>
   <div class="field"><label class="label">Model cepat untuk chat Patur AI (opsional; kosong = otomatis)</label><input id="kai-f" class="input" list="kai-dl" value="${esc(cfg.aiModelChat||'')}" placeholder="kosong = otomatis"${ro}><select class="input" id="kai-fs" style="margin-top:6px" onchange="if(this.value)document.getElementById('kai-f').value=this.value"${ro}>${kOpts()}</select></div>
   <datalist id="kai-dl">${KAI.models.map(m=>'<option value="'+esc(m)+'">').join('')}</datalist>
@@ -4825,9 +4845,26 @@ window.loadKeysPage=async(test)=>{const el=document.getElementById('kpage');if(!
   const BASE={pollinations:'https://text.pollinations.ai/openai',anthropic:'https://api.anthropic.com/v1',openai:'https://api.openai.com/v1',openrouter:'https://openrouter.ai/api/v1',groq:'https://api.groq.com/openai/v1',gemini:'https://generativelanguage.googleapis.com/v1beta'};
   const MODEL_HINT={omniroute:'contoh: sesuai OmniRoute',custom:'sesuai penyedia',pollinations:'contoh: openai',anthropic:'contoh: claude-sonnet-5-5',gemini:'contoh: gemini-2.5-flash',openai:'contoh: gpt-4o-mini',openrouter:'contoh: openai/gpt-4o-mini',groq:'contoh: llama-3.3-70b-versatile'};
   const V={elevenlabs:{l:'Voice ID ElevenLabs',ph:'contoh: 21m00Tcm4TlvDq8ikWAM',v:c.eleven_voice},gcloud:{l:'Nama suara Google Cloud',ph:'contoh: id-ID-Standard-A',v:c.gcloud_voice},azure:{l:'Nama suara Azure',ph:'contoh: id-ID-ArdiNeural',v:c.azure_voice}}[ttsP]||{};
-  el.innerHTML=`${errMsg?'<div class="card-desc" style="color:#f59e0b;margin:0 0 10px">⚠️ '+esc(errMsg)+' Ini hanya memengaruhi pengaturan suara (TTS). Mesin AI di bawah bekerja langsung dari browser dan tetap berfungsi.</div>':''}
-  <div id="kai"></div>
+  el.innerHTML=`${errMsg?'<div class="card-desc" style="color:#f59e0b;margin:0 0 10px">⚠️ '+esc(errMsg)+'</div>':''}
   <div class="card" style="margin:10px 0">
+   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><b>🔑 Mesin AI (Patur AI)</b>${pill(ai.status)}</div>
+   <div class="card-desc" style="margin:4px 0 10px">Login: <b>${esc((window.auth&&window.auth.currentUser&&window.auth.currentUser.email)||'belum login')}</b> · ${d.isAdmin?'✅ admin, bisa mengubah':'🔒 bukan admin, hanya bisa melihat'}</div>
+   <p class="card-desc">Tempel API key apa saja: jenisnya terdeteksi otomatis (Claude, OpenAI, Gemini, OpenRouter, Groq, xAI, dll). Penyedia lain bisa dipilih manual, atau pakai Kustom dengan URL kompatibel OpenAI. Bila nama model salah, klik “Ambil daftar model dari server”. Sumber key: ${src(ai)}.</p>
+   <div class="field"><label class="label">Penyedia</label><select class="input" id="sel-ai" onchange="setProvider('ai',this.value)"${ro}>${AI_OPTS.map(([v,l])=>opt(v,l,aiP)).join('')}</select></div>
+   <div class="field"><label class="label">Base URL</label><input id="b-ai" class="input" value="${esc(c['base_'+aiP]||BASE[aiP]||'')}" placeholder="https://alamat-anda/v1"${ro}></div>
+   <div class="field"><label class="label">API key</label><input id="k-${aiP}" class="input" type="password" autocomplete="off" placeholder="${ai.configured?'Tersimpan di server (tidak ditampilkan). Isi untuk mengganti.':'Tempel API key '+esc(ai.label||aiP)}"${ro}></div>
+   <div class="field"><label class="label">Model utama (tugas &amp; analisis)</label><input id="m-main" class="input" list="mdl" value="${esc(c.ai_model||'')}" placeholder="${MODEL_HINT[aiP]||''}"${ro}></div>
+   <div class="field"><label class="label">Model cepat untuk chat Patur AI (opsional; kosong = otomatis)</label><input id="m-fast" class="input" list="mdl" value="${esc(c.ai_fast||'')}" placeholder="${MODEL_HINT[aiP]||''}"${ro}></div>
+   <datalist id="mdl"></datalist>
+   <div id="mstat" class="card-desc" style="margin-top:8px"></div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+     <button class="btn btn-sm" onclick="fetchModels()">📋 Ambil daftar model dari server</button>
+     ${d.isAdmin?`<button class="btn btn-prim btn-sm" onclick="saveAllAI()">💾 Simpan</button>`:''}
+     ${d.isAdmin&&ai.source==='admin'?`<button class="btn btn-sm" onclick="saveKey('${aiP}',true)">🗑 Hapus key</button>`:''}
+     <button class="btn btn-sm" onclick="loadKeysPage(true)">🧪 Tes koneksi</button>
+   </div>
+  </div>
+    <div class="card" style="margin:10px 0">
    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><b>🔊 Suara (TTS)</b>${pill(vo.status)}</div>
    <p class="card-desc">${ttsP==='browser'?'Gratis dan tanpa API key. Suara dibuat oleh browser setiap pengunjung, tanpa biaya.':'Penyedia suara dari server. Sumber key: '+src(vo)+'.'}</p>
    <div class="field"><label class="label">Penyedia suara</label><select class="input" onchange="setProvider('tts',this.value)"${ro}>${TTS_OPTS.map(([v,l])=>opt(v,l,ttsP)).join('')}</select></div>
@@ -4842,8 +4879,8 @@ window.loadKeysPage=async(test)=>{const el=document.getElementById('kpage');if(!
    </div>
   </div>
   <p class="card-desc">${d.isAdmin?'Anda admin: bisa mengubah semua pengaturan ini.':'Status saja. Hanya admin yang bisa mengubah.'}</p>`;
-  if(window.kRenderAI)kRenderAI();
- }catch(e){const net=(e instanceof TypeError);el.innerHTML='<div class="card-desc">'+(net?'Tidak bisa menghubungi worker di <b>'+esc(window.MARKET_API)+'</b>. Periksa: (1) URL worker benar dan sudah di-Deploy, (2) variabel ALLOWED_ORIGIN sesuai alamat website yang dibuka (jika membuka dari file lokal, kosongkan ALLOWED_ORIGIN atau isi *), (3) website dibuka dari alamat hosting, bukan dari C:/ langsung.':'Gagal memuat status: '+esc(e.message))+'</div>'}};
+  
+ }catch(e){const net=false;el.innerHTML='<div class="card-desc">'+(net?'Tidak bisa menghubungi worker di <b>'+esc(window.MARKET_API)+'</b>. Periksa: (1) URL worker benar dan sudah di-Deploy, (2) variabel ALLOWED_ORIGIN sesuai alamat website yang dibuka (jika membuka dari file lokal, kosongkan ALLOWED_ORIGIN atau isi *), (3) website dibuka dari alamat hosting, bukan dari C:/ langsung.':'Gagal memuat status: '+esc(e.message))+'</div>'}};
 window.setProvider=async(kind,val)=>{const u=window.auth&&window.auth.currentUser;if(!u)return;const body=kind==='ai'?{ai_provider:val}:{tts_provider:val};
  try{const tok=await u.getIdToken();const r=await fetch(window.MARKET_API+'/admin/cfg',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+tok},body:JSON.stringify(body)});const d=await r.json();if(!r.ok)throw new Error(d.error||('HTTP '+r.status));
   if(kind==='tts')window.TTS_PROVIDER=val;tt('Penyedia diganti','Penyedia '+(kind==='ai'?'AI':'suara')+' sekarang: '+val);loadKeysPage(true)}
@@ -4902,10 +4939,10 @@ window.saveAllAI=async()=>{const u=window.auth&&window.auth.currentUser;if(!u)re
   const r=await fetch(window.MARKET_API+'/admin/auto',{method:'POST',headers:{authorization:'Bearer '+tok,'content-type':'application/json'},body:JSON.stringify({provider:aiP,key,base,keepModel:!!mm})});
   const d=await r.json().catch(()=>({}));
   if(!r.ok)throw new Error(d.error||('HTTP '+r.status));
-  const msg='Otomatis dipilih: alamat '+d.base+' · model '+d.model+' · model cepat '+d.fast+' ('+d.count+' model tersedia). Status: '+d.status;
+  const msg='Penyedia tersimpan: '+d.provider+' · alamat '+d.base+' · model '+d.model+' · model cepat '+d.fast+' ('+d.count+' model tersedia). Status: '+d.status;
   tt('Mesin AI siap',msg);
-  if(st)st.textContent=msg;
-  loadKeysPage(true);
+  await loadKeysPage(true);
+  const st2=document.getElementById('mstat');if(st2)st2.textContent=msg;
  }catch(e){
   tt('Gagal menyimpan',String(e.message),'warn');
   if(st)st.textContent='Gagal: '+e.message;
@@ -4944,7 +4981,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function net(url,opt,base){if(/assemblyai\.com|deepgram\.com|speechmatics\.com|assemblyai/i.test(String(base)))throw new Error('Alamat ini adalah layanan transkripsi suara (speech-to-text), bukan layanan chat AI. Di Dashboard admin, Base URL dan API key Mesin AI harus dari penyedia chat (misalnya Anthropic, OpenAI, Gemini, OpenRouter, atau Groq). Kosongkan Base URL jika memakai penyedia otomatis.');try{return await fetch(url,opt)}catch(e){if(e&&e.name==='AbortError')throw e;let reach=false;try{await fetch(base,{mode:'no-cors',cache:'no-store'});reach=true}catch(x){}
  throw new Error(reach?'Server '+base+' menyala, tetapi browser memblokir permintaan (CORS). Pastikan URL berakhiran /v1 (bukan alamat halaman dashboard) dan CORS aktif di server.':'Tidak bisa menghubungi '+base+'. Cek koneksi internet, URL (umumnya berakhiran /v1), serta firewall atau ekstensi. Catatan: localhost di HP berarti HP itu sendiri.')}}
 function errOf(status,d,text){const m=String((d&&d.error&&(d.error.message||d.error))||text||'').replace(/\s+/g,' ').slice(0,220);
- if(status===401||status===403)return new Error('API key ditolak server (salah, kedaluwarsa, atau tanpa akses). Periksa di Dashboard (?fatur). '+m);
+ if(status===401||status===403)return new Error('API key ditolak server (salah, kedaluwarsa, atau tanpa akses). Periksa di menu API Key. '+m);
  if(status===404)return new Error('Model atau alamat API tidak ditemukan. Klik “Ambil daftar model” di Dashboard. '+m);
  if(status===429)return new Error('Batas pemakaian atau kuota AI tercapai (429). Coba lagi sebentar. '+m);
  if(status>=500)return new Error('Server AI sedang bermasalah ('+status+'). '+m);
@@ -4981,10 +5018,10 @@ async function viaProvider(msgs,sys,max,o){
  try{
   for(let att=0;att<4;att++){
    let r,base;
-   if(an){const k=keyOf();if(!k)throw new Error('API key AI belum diisi di Dashboard (?fatur).');base=nb(cfg.aiBase||'https://api.anthropic.com/v1');
+   if(an){const k=keyOf();if(!k)throw new Error('API key AI belum diisi. Isi di menu API Key → Mesin AI.');base=nb(cfg.aiBase||'https://api.anthropic.com/v1');
     const body={model:sel.m,max_tokens:max||2000,system:sys||'',messages:msgs};if(o.onDelta)body.stream=true;if(useWeb)body.tools=[{type:'web_search_20250305',name:'web_search',max_uses:3}];
     r=await net(base+'/messages',{method:'POST',signal:ctl.signal,headers:{'content-type':'application/json','x-api-key':k,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify(body)},base)}
-   else{base=nb(cfg.aiBase);if(!base)throw new Error('Base URL AI kosong (Dashboard ?fatur).');if(!sel.m)throw new Error('Nama model belum diisi di Dashboard (?fatur).');
+   else{base=nb(cfg.aiBase);if(!base)throw new Error('Base URL AI kosong. Isi di menu API Key → Mesin AI.');if(!sel.m)throw new Error('Nama model belum diisi di Dashboard (?fatur).');
     const h={'content-type':'application/json'};if(cfg.aiKey)h.Authorization='Bearer '+cfg.aiKey;
     const body={model:sel.m,messages:[{role:'system',content:sys||'Kamu asisten yang membantu.'}].concat(msgs)};body[tokKey]=max||2000;if(o.onDelta)body.stream=true;
     r=await net(base+'/chat/completions',{method:'POST',signal:ctl.signal,headers:h,body:JSON.stringify(body)},base)}
