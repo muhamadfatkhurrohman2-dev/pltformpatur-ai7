@@ -3,8 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%20width%3D%22100%25%22%20height%3D%22100%25%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22fo-g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2322d3ee%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%237c3aed%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2216%22%20fill%3D%22%230b1220%22/%3E%3Cpath%20d%3D%22M21%2049V17h23%22%20fill%3D%22none%22%20stroke%3D%22url%28%23fo-g%29%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Cpath%20d%3D%22M21%2032h17%22%20fill%3D%22none%22%20stroke%3D%22url%28%23fo-g%29%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22/%3E%3Ccircle%20cx%3D%2246%22%20cy%3D%2217%22%20r%3D%224%22%20fill%3D%22%2322d3ee%22/%3E%3Ccircle%20cx%3D%2238%22%20cy%3D%2232%22%20r%3D%223%22%20fill%3D%22%23a78bfa%22/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%20width%3D%22100%25%22%20height%3D%22100%25%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22fo%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%234f46e5%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2306b6d4%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2217%22%20fill%3D%22url%28%23fo%29%22/%3E%3Cpath%20d%3D%22M19%2049V16h27M19%2032h19%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Ccircle%20cx%3D%2244%22%20cy%3D%2245%22%20r%3D%226%22%20fill%3D%22%23a7f3d0%22/%3E%3C/svg%3E">
 <meta name="theme-color" content="#06080f">
+<meta property="og:type" content="website"><meta property="og:title" content="FaturOps"><meta property="og:description" content="Platform automasi dengan asisten dan tim AI"><meta property="og:image" content="/logo-faturops.png"><link rel="apple-touch-icon" href="/logo-faturops.png">
 <title>FaturOps — Platform Automasi</title>
 <style>
 /* ═══════════════════════════════════════════════════════════════
@@ -4078,6 +4079,7 @@ function plan(){const t=T(),tk=state.tasks.find(k=>!['done','rejected'].includes
   if(e.ho){if(!e.ho.w){e.say='📄 Menyerahkan "'+e.ho.txt+'" kepada '+e.ho.to.m.name;e.st=3;e.ho.w=t+3;e.ho.to.say='👍 Diterima, saya lanjutkan.';e.ho.to.st=3;return}if(t<e.ho.w)return;e.carry=null;go(e,seatOf(e));e.sit=true;e.ho=null;return}
   if(meetT>t){return}
   if(e.busy){if(!e.sit){go(e,seatOf(e));e.sit=true}if(e.st<=0&&!e.path.length){const sm=run&&run.steps[run.currentStep];e.say=sm&&sm.member===e.m.id?'⌨️ '+sm.name+'…':e.i===0&&tk?'🎬 Mengawasi '+tk.title.slice(0,18):'⌨️ '+(VERB[e.i]||'Bekerja');e.st=4}return}
+  if(!run&&meetT<t){if(!e.sit){go(e,seatOf(e));e.sit=true;e.cg=null}e.act=null;if(!e.path.length&&e.st<=0&&e.until<=t){e.say=rnd(['💤 Istirahat','☕ Santai sebentar','🪑 Duduk dulu']);e.st=3;e.until=t+6+Math.random()*10}return}
   if(e.until>t)return;
   if(e.i===13){go(e,{x:rnd(AN.cor)[0],y:CY},1.2);e.until=t+4;e.say='🛡️ Patroli keamanan';e.st=2.5;return}
   if(e.i===14){const r=rnd([rnd(AN.pan),rnd(AN.lng),rnd(AN.cor)]);go(e,{x:r[0],y:r[1]},1.2);e.until=t+5;e.say='🧹 Membersihkan area';e.st=3;e.act={k:'sweep'};return}
@@ -4181,7 +4183,7 @@ async function lib(k){const L=LIBS[k];if(L.ok())return L.ok();let last;for(const
 
 /* ───────── 3. Konverter Markdown → file ───────── */
 const slug=s=>(String(s||'dokumen').normalize('NFKD').replace(/[^\w\s-]/g,'').trim().replace(/\s+/g,'-').slice(0,60)||'dokumen');
-function saveBlob(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),8000)}
+function saveBlob(blob,name){const O='application/vnd.openxmlformats-officedocument.',M={pptx:O+'presentationml.presentation',docx:O+'wordprocessingml.document',xlsx:O+'spreadsheetml.sheet'}[String(name).split('.').pop()];if(M)blob=new Blob([blob],{type:M});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),8000)}
 const titleOf=(B,fb)=>{const h=B.find(b=>b.t==='h');return h?plain(h.text):(fb||'Dokumen')};
 
 function toTxt(md){return parseMd(md).map(b=>{
@@ -4267,7 +4269,8 @@ async function toPptx(md,title){const P=await lib('pptx'),B=parseMd(md),p=new P(
    s.addShape(p.ShapeType.rect,{x:0,y:0,w:W,h:1.25,fill:{color:NAVY}});s.addShape(p.ShapeType.rect,{x:0,y:1.25,w:W,h:.06,fill:{color:ACC}});
    s.addText(sl.title+(ci?' (lanjutan)':''),{x:.6,y:.15,w:W-1.2,h:.95,fontSize:sl.title.length>45?24:30,bold:true,color:'FFFFFF',fontFace:'Calibri',valign:'middle',fit:'shrink'});
    const hasT=ci===0&&sl.tables.length>0,bw=hasT&&its.length?5.6:W-1.2;
-   if(its.length){const fs=its.length>5?18:20;s.addText(its.map(it=>({text:it.t,options:{bullet:it.para?false:(it.num?{type:'number',startAt:it.num}:{code:'25CF'}),indentLevel:it.lvl,breakLine:true,paraSpaceAfter:9,color:'1E293B'}})),{x:.6,y:1.6,w:bw,h:H-2.4,fontSize:fs,fontFace:'Calibri',valign:'top',fit:'shrink'})}
+   const card=!hasT&&its.length>1&&its.length<5&&its.every(i=>i.t.length<130);if(card){const cw=(W-1.2-.3*(its.length-1))/its.length;its.forEach((it,k)=>{const x=.6+k*(cw+.3);s.addShape(p.ShapeType.roundRect,{x,y:1.9,w:cw,h:4,fill:{color:'FFFFFF'},line:{color:'DBE4F3',width:1},rectRadius:.12});s.addShape(p.ShapeType.ellipse,{x:x+.3,y:2.2,w:.7,h:.7,fill:{color:ACC}});s.addText(String(k+1),{x:x+.3,y:2.2,w:.7,h:.7,align:'center',valign:'middle',bold:true,color:'FFFFFF',fontSize:18});s.addText(it.t,{x:x+.2,y:3.1,w:cw-.4,h:2.6,fontSize:18,color:'1E293B',valign:'top',fit:'shrink'})})}
+   if(its.length&&!card){const fs=its.length>5?18:20;s.addText(its.map(it=>({text:it.t,options:{bullet:it.para?false:(it.num?{type:'number',startAt:it.num}:{code:'25CF'}),indentLevel:it.lvl,breakLine:true,paraSpaceAfter:9,color:'1E293B'}})),{x:.6,y:1.6,w:bw,h:H-2.4,fontSize:fs,fontFace:'Calibri',valign:'top',fit:'shrink'})}
    if(hasT){const rows=sl.tables[0],n=rows[0].length,tx=its.length?6.5:.6,tw=its.length?W-7.1:W-1.2;
     s.addTable(rows.slice(0,12).map((r,ri)=>r.map(c=>({text:plain(c),options:{bold:ri===0,color:ri===0?'FFFFFF':'1E293B',fill:{color:ri===0?'2B4A8B':(ri%2?'FFFFFF':'EEF3FB')},fontSize:rows.length>8?11:13,fontFace:'Calibri',valign:'middle'}}))),{x:tx,y:1.7,w:tw,colW:Array(n).fill(tw/n),border:{type:'solid',pt:.5,color:'CBD5E1'},margin:.06})}
    if(ci===0&&sl.notes.length)s.addNotes(sl.notes.join('\n'));
@@ -4288,6 +4291,7 @@ window.tgExport=async(text,type)=>{try{tt('Membuat file...','Mohon tunggu sebent
 
 /* ───────── 4. Jenis tugas ───────── */
 const ST={
+ analisis:['Analisis Data, Keuangan, Gambar & Produk','🔍',[['Membaca data','reza'],['Menganalisis','fajar'],['Menilai kualitas','galih']],'docx',''],
  gambar:['Gambar / Ilustrasi (AI)','🎨',[['Memahami deskripsi','patur'],['Membuat gambar','andi'],['Cek hasil','galih']],'txt',''],
  tanya:['Tanya Jawab & Penjelasan','💬',[['Memahami pertanyaan','patur'],['Mencari jawaban','andi'],['Cek kualitas','galih']],'txt','web'],
  artikel:['Artikel / Blog','✍️',[['Riset topik','andi'],['Menulis draf','andi'],['Menyunting','maya'],['Cek kualitas','galih']],'docx','web'],
@@ -4357,7 +4361,8 @@ const FR={
  xlsx:'Format keluaran: HANYA data tabular untuk Excel. Setiap sheet diawali baris "## Nama Sheet" lalu satu tabel Markdown (baris pertama = header kolom). Sel angka harus angka murni tanpa "Rp", tanpa titik ribuan, tanpa satuan (satuan taruh di header kolom). Pakai rumus Excel diawali "=" (contoh =SUM(B2:B10) atau =B2*C2) untuk total dan perhitungan, dengan referensi sel yang benar sesuai posisi baris dan kolom (header ada di baris 1 sheet). Tanpa penjelasan di luar tabel; catatan singkat boleh di sheet bernama "Catatan".',
  pptx:'Format keluaran: presentasi PowerPoint. Baris pertama "# Judul Presentasi", baris kedua subjudul (teks biasa). Lalu tiap slide diawali "## Judul Slide" diikuti 3 sampai 5 poin singkat ("- ...", maksimal 14 kata), boleh satu tabel Markdown kecil per slide, dan baris "Catatan: ..." berisi narasi pembicara. Total 8 sampai 12 slide: pembuka, isi, lalu kesimpulan atau ajakan bertindak.'};
 const SYS='Kamu tim ahli lintas bidang di studio konten Indonesia: penulis, analis, peneliti, perencana, dan desainer dokumen. Standar kerja: (1) pahami tujuan pengguna lalu langsung ke inti; (2) susun jawaban terstruktur dengan judul, poin, dan tabel bila membantu dibaca; (3) lengkap dan konkret: beri langkah, contoh, dan angka yang bisa langsung dipakai; (4) akurat: jangan mengarang angka, kutipan, nama, atau sumber, dan bila tidak yakin katakan terus terang; (5) bila informasi bisa berubah (harga, berita, aturan), sebutkan tanggal datanya; (6) tulis dalam Bahasa Indonesia yang jelas dan natural, tanpa basa-basi pembuka atau penutup; (7) di akhir setiap jawaban, tambahkan bagian ## Penjelasan singkat berisi 3 sampai 5 poin ringkas dan mudah dipahami oleh pembaca awam, yang merangkum inti jawaban dan langkah berikutnya.';
-const PR=j=>{const extra=j.type==='naskah'?'\nKarakter: Pipi (anak ayam ceria pemandu), Bolu (beruang polos lucu), Kiko (rubah kritis usil), Nana (gurita bijak). Tulis 8 sampai 12 baris dialog, tiap baris maksimal 90 karakter, persis dengan format "**Pipi:** dialog" (satu baris per dialog), ada pembuka dan penutup, tanpa penjelasan lain.':j.type==='csv'?'\nData di bawah adalah data pengguna. Analisis: ringkasan, pola, anomali, dan 3 sampai 5 rekomendasi. Hitung angka dengan teliti; statistik dasar sudah dihitung terpisah, jadi fokus pada wawasan.':'';
+const PR=j=>{if(j.type==='analisis')return `Analisis: "${j.title}".\n${j.img?'Ada gambar terlampir, amati dengan teliti.\n':''}Data:\n${(j.detail||'-').slice(0,40000)}\n\nSusun dalam Bahasa Indonesia dengan urutan: # Judul; ## Ringkasan (3-5 poin); ## Penilaian: tulis SANGAT BAGUS, BAGUS, CUKUP, atau KURANG, skor 0-100, dan alasannya; ## Analisis Rinci (untuk keuangan: pendapatan, biaya, laba, margin, arus kas, tren; tampilkan tabel dan rumus); ## Risiko dan Kelemahan; ## Rekomendasi. Hanya pakai angka dari data. Jika data kurang, sebutkan yang kurang dan jangan mengarang.`;
+const extra=j.type==='naskah'?'\nKarakter: Pipi (anak ayam ceria pemandu), Bolu (beruang polos lucu), Kiko (rubah kritis usil), Nana (gurita bijak). Tulis 8 sampai 12 baris dialog, tiap baris maksimal 90 karakter, persis dengan format "**Pipi:** dialog" (satu baris per dialog), ada pembuka dan penutup, tanpa penjelasan lain.':j.type==='csv'?'\nData di bawah adalah data pengguna. Analisis: ringkasan, pola, anomali, dan 3 sampai 5 rekomendasi. Hitung angka dengan teliti; statistik dasar sudah dihitung terpisah, jadi fokus pada wawasan.':'';
  return `Tugas: ${ST[j.type][0]}\nTopik / judul / pertanyaan: ${j.title}\nDetail dan data dari pengguna:\n${(j.detail||'').slice(0,30000)||'(tidak ada)'}${extra}\n\n${FR[j.fmt]}\n\nAturan: Bahasa Indonesia yang baik. Jangan membuka dengan basa-basi, jangan menutup dengan tawaran lanjutan, jangan membungkus seluruh jawaban dalam blok kode. Tanggal hari ini: ${new Date().toLocaleDateString('id-ID',{dateStyle:'full'})}.`};
 
 /* ───────── 5. Analisis CSV lokal ───────── */
@@ -4495,7 +4500,7 @@ async function work(j){
     else if(j.type==='pasar'){out=await analisisPasar(j)}
     else{
      const o=ST[j.type][4];
-     const ai=await tv().claude([{role:'user',content:PR(j)}],SYS,j.fmt==='txt'?4000:8000,{web:o==='web',tools:o,timeout:170000});
+     const ai=await tv().claude([{role:'user',content:PR(j)}],SYS,j.fmt==='txt'?4000:8000,{web:o==='web',tools:o,timeout:170000,img:window.__img&&__img[j.id]});
      out=String(ai||'').replace(/^\s*```(?:markdown|md)?\s*\n([\s\S]*?)\n```\s*$/,'$1').trim();
     }
     if(j.type==='csv'&&out)out=csvReport(j.detail).md+'\n\n---\n\n## Wawasan AI\n'+out.replace(/^#\s+.*\n/,'');
@@ -4511,10 +4516,12 @@ async function work(j){
 }
 let curFmt='docx';
 window.jbRun=async()=>{const t=$('jb-t').value,n=$('jb-n').value.trim();let d=$('jb-d').value;const f=$('jb-f').files[0];
- if(f){if(f.size>3e6)return tt('File terlalu besar','Maksimal 3 MB.','warn');try{d=(d?d+'\n':'')+await f.text()}catch(e){return tt('File tidak terbaca',e.message,'warn')}}
+ let img=null;
+ if(f){if(f.size>8e6)return tt('File terlalu besar','Maksimal 8 MB.','warn');try{if(/^image\//.test(f.type)){if(t!=='analisis')return tt('Gambar','Pilih jenis tugas Analisis.','warn');const b=await createImageBitmap(f),k=Math.min(1,1280/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);img=c.toDataURL('image/jpeg',.85).split(',')[1]}else if(/\.xlsx?$/i.test(f.name)){const X=await lib('xlsx'),w=X.read(await f.arrayBuffer());d+='\n'+w.SheetNames.map(n=>'['+n+']\n'+X.utils.sheet_to_csv(w.Sheets[n])).join('\n')}else d=(d?d+'\n':'')+await f.text()}catch(e){return tt('File tidak terbaca',e.message,'warn')}}
  if(!n)return tt('Judul belum diisi','Tuliskan judul, topik, atau pertanyaan.','warn');
  if(t==='csv'&&!csvParse(d))return tt('Data belum ada','Tempel data CSV (header + isi) atau unggah file.','warn');
  const j={id:'j'+Date.now().toString(36),type:t,fmt:curFmt,title:n,detail:d,steps:ST[t][2].map(([a,b])=>({name:a,member:b})),currentStep:0,status:'running',createdAt:Date.now(),rating:0,comments:[],result:''};
+ if(img){j.img=1;(window.__img=window.__img||{})[j.id]=img}
  state.jobs.unshift(j);save();$('jb-n').value='';$('jb-d').value='';$('jb-f').value='';tt('Tugas dimulai','AI sedang mengerjakan. Hasil muncul di bawah.','ok');work(j)};
 window.jbRetry=id=>{const j=state.jobs.find(x=>x.id===id);if(!j)return;work(j)};
 
@@ -4551,7 +4558,7 @@ const view=()=>`<div class="tk-wrap"><div class="card tk-form"><div class="card-
 <div class="field" style="margin-top:14px"><label class="label">Jenis tugas</label><select class="input" id="jb-t" onchange="jbType()">${Object.entries(ST).map(([k,v])=>`<option value="${k}">${v[1]} ${v[0]}</option>`).join('')}</select></div>
 <div class="field"><label class="label">Format hasil utama</label><div class="tk-fmt" id="jb-fmt">${Object.entries(FMT).map(([k,v])=>`<button type="button" class="tk-chip ${k===curFmt?'on':''}" data-k="${k}" onclick="jbFmt('${k}')">${v[2]} ${v[0]}<small>${v[1]}</small></button>`).join('')}</div></div>
 <div class="field"><label class="label">Judul / topik / pertanyaan</label><textarea class="input" id="jb-n" rows="2" placeholder=""></textarea></div>
-<div class="field" id="jb-dw"><label class="label">Detail tambahan (opsional)</label><textarea class="input" id="jb-d" rows="5" placeholder="Boleh isi detail, data, atau catatan. Untuk Analisis CSV: tempel data atau unggah file."></textarea><input type="file" id="jb-f" accept=".csv,.tsv,.txt,.md,.json" style="margin-top:8px;width:100%"></div>
+<div class="field" id="jb-dw"><label class="label">Detail tambahan (opsional)</label><textarea class="input" id="jb-d" rows="5" placeholder="Boleh isi detail, data, atau catatan. Untuk Analisis CSV: tempel data atau unggah file."></textarea><input type="file" id="jb-f" accept=".csv,.tsv,.txt,.md,.json,.xlsx,.xls,image/*" style="margin-top:8px;width:100%"></div>
 <button class="btn btn-primary btn-lg" style="width:100%" onclick="jbRun()">🚀 Jalankan Tugas</button>
 <p class="card-desc" id="jb-ai" style="margin-top:10px">${aiNote()}</p></div>
 <div class="card tk-list"><div class="card-title">Hasil Tugas</div><div id="jb-list" style="margin-top:12px"></div></div></div>`;
@@ -5035,6 +5042,7 @@ function modelFor(o){const an=(cfg.aiType||'anthropic')==='anthropic';
   return {m:main,implicit:false}}
  return {m:cfg.aiModel,implicit:false}}
 async function viaProvider(msgs,sys,max,o){
+ if(o.img)msgs=msgs.map((m,i)=>i===msgs.length-1?{role:m.role,content:[{type:'image',source:{type:'base64',media_type:'image/jpeg',data:o.img}},{type:'text',text:m.content}]}:m);
  const dc=window.AID&&AID.get();if(dc)return AID.chat(dc,msgs,sys,max,o);
  if(window.AI_API&&!provReady()){
   const sel0=modelFor(o),web0=!!o.web&&!noWeb;
@@ -5867,6 +5875,7 @@ async function call(c,path,body,signal){
  finally{clearTimeout(t)}}
 async function ask(c,model,msgs,sys,max,signal){
  if(c.kind==='anthropic'){const d=await call(c,'/messages',{model,max_tokens:max,system:sys||'',messages:msgs},signal);return (d.content||[]).map(x=>x.text||'').join('')}
+ msgs=msgs.map(m=>Array.isArray(m.content)?{role:m.role,content:m.content.map(x=>x.type==='image'?{type:'image_url',image_url:{url:'data:'+x.source.media_type+';base64,'+x.source.data}}:x)}:m);
  const body={model,messages:[{role:'system',content:sys||'Kamu asisten yang membantu.'}].concat(msgs),max_tokens:max};let d;
  try{d=await call(c,'/chat/completions',body,signal)}
  catch(e){if(!/max_completion_tokens/.test(e.message))throw e;delete body.max_tokens;body.max_completion_tokens=max;d=await call(c,'/chat/completions',body,signal)}
@@ -5932,11 +5941,24 @@ window.aidGo=()=>{const o=form(),c=get();if(c&&!o.key){o.key=c.key;if(!o.base&&o
 window.aidTest=()=>{const c=get();if(c)run({provider:c.kind,base:c.base,key:c.key,model:c.model,fast:c.fast})};
 window.aidDel=()=>{put(null);draft=null;msg='Key dihapus. Pengaturan bawaan situs digunakan kembali.';paint()};
 const old=window.viewKeys;
-window.viewKeys=()=>`<div class="card" id="aid-card" style="margin-bottom:12px">${inner()}</div>`+(window.elCard?elCard():'')+(old?'<details><summary class="card-desc">Pengaturan admin</summary>'+old()+'</details>':'');
+window.viewKeys=()=>`<div class="card" id="aid-card" style="margin-bottom:12px">${inner()}</div>`+(old?'<details><summary class="card-desc">Pengaturan admin</summary>'+old()+'</details>':'');
 /* cek berkala tiap 5 menit (hanya daftar model, hampir tanpa biaya) */
 setInterval(async()=>{const c=get();if(!c||busy||document.hidden||!$('aid-card'))return;
  try{await models(c);msg='Cek otomatis '+new Date().toLocaleTimeString('id-ID')+': tersambung.'}catch(e){msg='⚠️ Cek otomatis gagal: '+e.message}
  if(!document.activeElement||!/^aid-/.test(document.activeElement.id))paint()},300000);
+})();
+</script>
+<script>window.__FO='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="100%" height="100%"><defs><linearGradient id="fo" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#4f46e5"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs><rect width="64" height="64" rx="17" fill="url(#fo)"/><path d="M19 49V16h27M19 32h19" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="44" cy="45" r="6" fill="#a7f3d0"/></svg>';
+/* ── Logo FaturOps dan ikon menu ── */
+(function(){
+localStorage.removeItem('tg_el');
+let n=0;const tile=(a,b,p)=>{const id='lg'+(n++);return `<svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#${id})"/><g fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${p}</g></svg>`};
+const L={dashboard:['#6366f1','#22d3ee','<path d="M8 8h6v6H8zM18 8h6v6h-6zM8 18h6v6H8zM18 18h6v6h-6z"/>'],patur:['#7c3aed','#ec4899','<path d="M16 7l2.2 6.8L25 16l-6.8 2.2L16 25l-2.2-6.8L7 16l6.8-2.2z"/>'],office:['#0ea5e9','#2563eb','<path d="M9 25V9l9-3v19M18 13l6 2v10M7 25h19M12 12h3M12 16h3M12 20h3"/>'],tasks:['#059669','#34d399','<path d="M8 11l3 3 5-6M8 22l3 3 5-6M20 11h5M20 22h5"/>'],dub:['#f97316','#ef4444','<rect x="12.5" y="6" width="7" height="13" rx="3.5"/><path d="M9 16a7 7 0 0014 0M16 23v3"/>'],keys:['#d97706','#facc15','<circle cx="12" cy="20" r="5"/><path d="M15.5 16.5L25 7M21 11l3 3"/>']};
+try{NAV.forEach(g=>g.items.forEach(i=>{const k=L[i.id]?i.id:/tugas/i.test(i.label)?'tasks':null;if(k){i.icon=tile(...L[k]);return}const C=[['#0891b2','#38bdf8'],['#be185d','#fb7185'],['#4d7c0f','#a3e635'],['#4338ca','#818cf8'],['#0f766e','#2dd4bf']];
+ const g={team:'<circle cx="12" cy="12" r="3.5"/><path d="M6 24c0-8 12-8 12 0M21 10a3 3 0 010 6M22 18c3 1 4 3 4 6"/>',studio:'<path d="M7 13h18v12H7zM7 13l2-6 16 3-1 3M13 8l3 5"/>',review:'<path d="M8 17l5 5 11-12"/>',publish:'<path d="M26 7L7 15l7 3 3 7zM14 18l12-11"/>',req:'<path d="M16 8v16M8 16h16"/>',news:'<path d="M8 8h16v16H8zM12 13h8M12 17h8M12 21h5"/>',ig:'<rect x="8" y="8" width="16" height="16" rx="5"/><circle cx="16" cy="16" r="4"/>',temp:'<path d="M8 8h16v6H8zM8 18h7v6H8zM19 18h5v6h-5z"/>',libr:'<path d="M9 8v16M14 8v16M19 9l5 15"/>',anal:'<path d="M9 24V16M16 24V8M23 24v-11"/>',logs:'<path d="M9 10h14M9 16h14M9 22h9"/>',sett:'<circle cx="16" cy="16" r="4"/><path d="M16 7v4M16 21v4M7 16h4M21 16h4"/>'};
+ const key=Object.keys(g).find(x=>i.id.startsWith(x.slice(0,4)));if(key){const c=C[n%C.length];i.icon=tile(c[0],c[1],g[key])}}))}catch(e){}
+const el=document.querySelector('.brand-logo');if(el&&!el.querySelector('img')){el.innerHTML=window.__FO;el.style.background='none';el.style.boxShadow='none'}
+try{render()}catch(e){}
 })();
 </script>
 </body>
