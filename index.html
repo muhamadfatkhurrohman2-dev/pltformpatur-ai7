@@ -6123,7 +6123,8 @@ zhipu:['Zhipu GLM (Z.ai)','https://api.z.ai/api/paas/v4',['glm-4.6','glm-4.5','g
 minimax:['MiniMax','https://api.minimax.io/v1',['MiniMax-M2']],
 cohere:['Cohere','https://api.cohere.ai/compatibility/v1',['command-a-03-2025','command-r-plus']],
 deepinfra:['DeepInfra','https://api.deepinfra.com/v1/openai'],
-nebius:['Nebius AI Studio','https://api.studio.nebius.com/v1'],
+ciora:['Ciora AI','https://api.ciora.id/v1',['ciora-ai-free']],
+nebius:['Nebius AI Studio','https://api.tokenfactory.nebius.com/v1'],
 hyperbolic:['Hyperbolic','https://api.hyperbolic.xyz/v1'],
 novita:['Novita AI','https://api.novita.ai/v3/openai'],
 pollinations:['Pollinations (gratis)','https://text.pollinations.ai/openai',['openai-large','openai','mistral']],
@@ -6131,7 +6132,7 @@ ollama:['Ollama (lokal)','http://localhost:11434/v1'],
 lmstudio:['LM Studio (lokal)','http://localhost:1234/v1'],
 custom:['Kustom (kompatibel OpenAI)','']};
 const KEYLESS=['pollinations','omniroute','ollama','lmstudio'];
-const BAD=/embed|whisper|tts|audio|speech|transcri|image|dall|sora|veo|imagen|moderat|guard|rerank|realtime|live|search|ocr/i;
+const BAD=/detector|gliner|pii|clip|translate|calibration|decider|topic-control|safety|cosmos|reward|nemoguard|starcoder|embed|whisper|tts|audio|speech|transcri|image|dall|sora|veo|imagen|moderat|guard|rerank|realtime|live|search|ocr/i;
 const norm=u=>String(u||'').trim().replace(/\/+$/,'').replace(/\/(chat\/completions|models|messages)$/,'');
 const getLocal=()=>{try{const c=JSON.parse(localStorage.getItem(LS)||'null');return c&&c.base&&c.model?c:null}catch(e){return null}};
 const put=c=>{try{c?localStorage.setItem(LS,JSON.stringify(c)):localStorage.removeItem(LS);return true}catch(e){return false}};
@@ -6146,7 +6147,7 @@ function fromCfg(){const T=window.TGV,C=T&&T.cfg;if(!C)return null;
  if(!key&&!/pollinations|localhost|127\./i.test(base))return null;
  return {kind,base,key,model:mdl,fast:C.aiModelChat||'',alts:String(C.aiAlts||'').split(',').filter(Boolean),list:[],derived:true}}
 const get=()=>getLocal()||fromCfg();
-const guess=k=>/^sk-ant-/.test(k)?['anthropic']:/^sk-or-/.test(k)?['openrouter']:/^gsk_/.test(k)?['groq']:/^(AIza|AQ\.)/.test(k)?['gemini']:/^xai-/.test(k)?['xai']:/^csk-/.test(k)?['cerebras']:/^sk-(proj|svcacct)-/.test(k)?['openai']:/^sk-/.test(k)?['openai','deepseek']:[];
+const guess=k=>/^nvapi-/.test(k)?['nvidia']:/^pplx-/.test(k)?['perplexity']:/^hf_/.test(k)?['huggingface']:/^(ghp_|gho_|github_pat_)/.test(k)?['copilot']:/^fw_/.test(k)?['fireworks']:/^sk-ant-/.test(k)?['anthropic']:/^sk-or-/.test(k)?['openrouter']:/^gsk_/.test(k)?['groq']:/^(AIza|AQ\.)/.test(k)?['gemini']:/^xai-/.test(k)?['xai']:/^csk-/.test(k)?['cerebras']:/^sk-(proj|svcacct)-/.test(k)?['openai']:/^sk-/.test(k)?['openai','deepseek']:[];
 function head(c){const h={'content-type':'application/json'};if(c.kind==='anthropic')Object.assign(h,{'x-api-key':c.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'});else if(c.key)h.Authorization='Bearer '+c.key;return h}
 async function call(c,path,body,signal){
  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),body?90000:20000),stop=()=>ctl.abort();
@@ -6169,7 +6170,7 @@ async function ask(c,model,msgs,sys,max,signal){
 async function models(c){const d=await call(c,c.kind==='anthropic'?'/models?limit=1000':'/models');return (Array.isArray(d)?d:d.data||d.models||[]).map(m=>String(typeof m==='string'?m:m.id||m.name||'').replace(/^models\//,'')).filter(Boolean)}
 
 /* ── Urutan model: skor keluarga + versi, dari yang terbaik ke yang terendah ── */
-const FAM=[[/mythos|fable/i,100],[/muse-wonder/i,98],[/muse-spark/i,88],[/kimi|moonshot/i,82],[/glm-[45]/i,80],[/sonar-(?:reasoning-)?pro/i,78],[/sonar/i,60],[/minimax/i,76],[/opus/i,93],[/gpt-5[\w.]*-pro|o3-pro|o1-pro/i,96],[/gpt-5/i,92],[/\bo3\b|\bo4\b/i,88],[/gemini-[\d.]+-pro|gemini-(?:pro|ultra)/i,90],[/grok-4|grok-3(?!-mini)/i,88],[/sonnet/i,85],[/deepseek-(?:r1|reasoner)|deepseek-v[34]/i,84],[/gpt-4\.1(?!-(?:mini|nano))|gpt-4o(?!-mini)|gpt-4-turbo/i,80],[/mistral-large|mistral-medium|command-r-plus/i,76],[/llama.*(?:405b|70b)|llama-4|qwen.*(?:max|235b|72b|plus)/i,75],[/deepseek-chat/i,72],[/gemini.*flash(?!-lite)/i,68],[/haiku/i,55],[/gpt-oss/i,74],[/(?:^|[^a-z])mini|small|flash-lite|nano|8b|instant|lite/i,45]];
+const FAM=[[/mythos|fable/i,100],[/nemotron.*ultra/i,90],[/nemotron.*super/i,80],[/nemotron/i,60],[/qwen\d.*\d+b/i,72],[/step-\d/i,70],[/inkling|laguna/i,60],[/gemma/i,50],[/muse-wonder/i,98],[/muse-spark/i,88],[/kimi|moonshot/i,82],[/glm-[45]/i,80],[/sonar-(?:reasoning-)?pro/i,78],[/sonar/i,60],[/minimax/i,76],[/opus/i,93],[/gpt-5[\w.]*-pro|o3-pro|o1-pro/i,96],[/gpt-5/i,92],[/\bo3\b|\bo4\b/i,88],[/gemini-[\d.]+-pro|gemini-(?:pro|ultra)/i,90],[/grok-4|grok-3(?!-mini)/i,88],[/sonnet/i,85],[/deepseek-(?:r1|reasoner)|deepseek-v[34]/i,84],[/gpt-4\.1(?!-(?:mini|nano))|gpt-4o(?!-mini)|gpt-4-turbo/i,80],[/mistral-large|mistral-medium|command-r-plus/i,76],[/llama.*(?:405b|70b)|llama-4|qwen.*(?:max|235b|72b|plus)/i,75],[/deepseek-chat/i,72],[/gemini.*flash(?!-lite)/i,68],[/haiku/i,55],[/gpt-oss/i,74],[/(?:^|[^a-z])mini|small|flash-lite|nano|8b|instant|lite/i,45]];
 const FASTRX=/haiku|(?:^|[^a-z])mini|flash|small|8b|instant|nano|lite/i;
 const ver=m=>{const s=String(m).replace(/\d{8}/g,'').replace(/-\d{4}-\d{2}-\d{2}/g,'').replace(/\d+b\b/gi,'');const x=s.match(/(?:^|[^\d.])(\d{1,2})(?:[.-](\d{1,2}))?(?!\d)/);return x?Math.min(10,parseFloat(x[1]+(x[2]?'.'+x[2]:''))):0};
 const score=m=>{let s=30;for(const [r,v] of FAM)if(r.test(m)){s=v;break}if(/(?:^|[^a-z])mini|nano|lite|small|8b|instant/i.test(m)&&s>60)s-=35;if(/nano/i.test(m))s-=10;if(/preview|exp|beta|alpha/i.test(m))s-=1;return s+ver(m)*4};
