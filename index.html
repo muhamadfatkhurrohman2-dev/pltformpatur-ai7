@@ -3580,7 +3580,7 @@ const Aud={c:null,muted:false,rec:false,timer:null,
 init(){if(this.c)return;const c=this.c=new(window.AudioContext||window.webkitAudioContext)();
  this.master=c.createGain();this.master.gain.value=.8;this.spk=c.createGain();
  this.master.connect(this.spk);this.spk.connect(c.destination);
- this.dest=c.crpZEAWYtiB6bJ16NuLbGCc6CZ6jJdKfb63();this.master.connect(this.dest);
+ this.dest=c.crpZELkorMwhkkpShF5PvT8YnqRCupnLTNG();this.master.connect(this.dest);
  const b=this.noise=c.createBuffer(1,c.sampleRate,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;},
 setSpk(){if(this.spk)this.spk.gain.value=(this.muted||this.rec)?0:1;},
 tone(f,t,dur,type='sine',g=.15,f2){const c=this.c,o=c.createOscillator(),v=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);
@@ -6117,7 +6117,8 @@ llama:['Meta Llama API','https://api.llama.com/compat/v1',['Llama-4-Maverick-17B
 cloudflare:['Cloudflare Workers AI','https://api.cloudflare.com/client/v4/accounts/ACCOUNT_ID/ai/v1',['@cf/openai/gpt-oss-120b','@cf/meta/llama-3.3-70b-instruct-fp8-fast','@cf/qwen/qwen3-30b-a3b-fp8','@cf/meta/llama-3.1-8b-instruct']],
 perplexity:['Perplexity','https://api.perplexity.ai',['sonar-pro','sonar-reasoning-pro','sonar-reasoning','sonar']],
 copilot:['GitHub Copilot (GitHub Models)','https://models.github.ai/inference',['openai/gpt-4.1','openai/gpt-4o','openai/gpt-4.1-mini','openai/gpt-4o-mini']],
-qwen:['Alibaba Qwen','https://dashscope-intl.aliyuncs.com/compatible-mode/v1',['qwen3-max','qwen-plus','qwen-turbo']],
+qwen:['Qwen AI (Alibaba, internasional)','https://dashscope-intl.aliyuncs.com/compatible-mode/v1',['qwen3-max','qwen-plus','qwen-turbo']],
+qwencn:['Qwen AI (Alibaba, China)','https://dashscope.aliyuncs.com/compatible-mode/v1',['qwen3-max','qwen-plus','qwen-turbo']],
 zhipu:['Zhipu GLM (Z.ai)','https://api.z.ai/api/paas/v4',['glm-4.6','glm-4.5','glm-4.5-air']],
 minimax:['MiniMax','https://api.minimax.io/v1',['MiniMax-M2']],
 cohere:['Cohere','https://api.cohere.ai/compatibility/v1',['command-a-03-2025','command-r-plus']],
