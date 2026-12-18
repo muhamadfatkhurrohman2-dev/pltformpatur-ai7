@@ -4643,6 +4643,10 @@ const jsonOf=t=>{const m=String(t||'').match(/\{[\s\S]*\}/);if(!m)return null;tr
 
 /* ───────── 4. Jenis tugas ───────── */
 const ST={
+ skripsi:['Skripsi','🎓',[['Menyusun kerangka bab','andi'],['Menulis Bab I–III','andi'],['Menulis Bab IV–V & daftar pustaka','maya'],['Cek kualitas','galih']],'docx',''],
+ makalah:['Makalah Ilmiah','📝',[['Menyusun kerangka','andi'],['Menulis isi makalah','andi'],['Menyunting & abstrak','maya'],['Cek kualitas','galih']],'docx',''],
+ jurnal:['Journal','📰',[['Menyusun kerangka','andi'],['Menulis naskah jurnal','andi'],['Menyunting & abstrak','maya'],['Cek kualitas','galih']],'docx',''],
+ proposal:['Proposal','📋',[['Menyusun kerangka','andi'],['Menulis proposal','andi'],['Menyunting','maya'],['Cek kualitas','galih']],'docx',''],
  cv_analisis:['Analisis CV','🧑‍💼',[['Membaca CV','reza'],['Menilai standar ATS','fajar'],['Menyusun perbaikan','maya'],['Cek kualitas','galih']],'docx',''],
  cv_template:['Buat CV','📇',[['Membaca data','reza'],['Menyusun isi CV','maya'],['Menata template','nurul'],['Cek kualitas','galih']],'docx',''],
  kompres:['Kompres File','🗜️',[['Membaca file','reza'],['Mengecilkan ukuran','nurul'],['Memeriksa hasil','galih']],'zip',''],
@@ -4708,7 +4712,7 @@ async function rencanaHarian(j){
 }
 const FILE_ICON=(lbl,c)=>`<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-4px"><path d="M5 2h9l5 5v15H5z" fill="#fff" stroke="${c}" stroke-width="1.4" stroke-linejoin="round"/><path d="M14 2v5h5" fill="none" stroke="${c}" stroke-width="1.4"/><rect x="2" y="11" width="14" height="8" rx="2" fill="${c}"/><text x="9" y="17.2" font-size="6" font-family="Segoe UI,Arial,sans-serif" font-weight="700" fill="#fff" text-anchor="middle">${lbl}</text></svg>`;
 const FMT={txt:['Teks','.txt',FILE_ICON('TXT','#64748b')],docx:['Word','.docx',FILE_ICON('W','#2b579a')],xlsx:['Excel','.xlsx',FILE_ICON('X','#217346')],pptx:['PowerPoint','.pptx',FILE_ICON('P','#d24726')],pdf:['PDF','.pdf',FILE_ICON('PDF','#dc2626')],zip:['ZIP','.zip',FILE_ICON('ZIP','#7c3aed')]};
-const HINT={kompres:'Opsional: nama proyek (boleh dikosongkan)',cv_analisis:'Contoh: Posisi target: Akuntan Pajak di perusahaan manufaktur',cv_template:'Contoh: Posisi target: Staf Pemasaran Digital',analisis:'Contoh: Analisis laporan keuangan toko kopi kuartal 3',tanya:'Contoh: Jelaskan perbedaan saham dan reksa dana untuk pemula',artikel:'Contoh: Manfaat tidur cukup bagi produktivitas',laporan:'Contoh: Laporan kegiatan bulanan toko kopi Mei 2026',presentasi:'Contoh: Strategi pemasaran digital untuk UMKM',tabel:'Contoh: Anggaran bulanan keluarga dengan total otomatis',kalender:'Contoh: Toko kopi susu di Bandung',caption:'Contoh: Promo kopi susu gula aren',riset:'Contoh: Tren energi surya di Indonesia',ide:'Contoh: Channel edukasi keuangan untuk remaja',naskah:'Contoh: Kenapa kita harus sikat gigi',csv:'Contoh: Penjualan harian bulan Mei'};
+const HINT={skripsi:'Contoh: Judul skripsi: Pengaruh kualitas layanan terhadap kepuasan pelanggan',makalah:'Contoh: Judul makalah: Strategi pemasaran digital UMKM kuliner',jurnal:'Contoh: Judul naskah jurnal: Dampak literasi keuangan terhadap perilaku menabung',proposal:'Contoh: Judul proposal: Rancangan usaha katering sehat di Semarang',kompres:'Opsional: nama proyek (boleh dikosongkan)',cv_analisis:'Contoh: Posisi target: Akuntan Pajak di perusahaan manufaktur',cv_template:'Contoh: Posisi target: Staf Pemasaran Digital',analisis:'Contoh: Analisis laporan keuangan toko kopi kuartal 3',tanya:'Contoh: Jelaskan perbedaan saham dan reksa dana untuk pemula',artikel:'Contoh: Manfaat tidur cukup bagi produktivitas',laporan:'Contoh: Laporan kegiatan bulanan toko kopi Mei 2026',presentasi:'Contoh: Strategi pemasaran digital untuk UMKM',tabel:'Contoh: Anggaran bulanan keluarga dengan total otomatis',kalender:'Contoh: Toko kopi susu di Bandung',caption:'Contoh: Promo kopi susu gula aren',riset:'Contoh: Tren energi surya di Indonesia',ide:'Contoh: Channel edukasi keuangan untuk remaja',naskah:'Contoh: Kenapa kita harus sikat gigi',csv:'Contoh: Penjualan harian bulan Mei'};
 const FR={
  txt:'Format keluaran: teks rapi yang mudah dibaca (boleh Markdown ringan: judul #, daftar -, **tebal**).',
  docx:'Format keluaran: dokumen Word profesional dalam Markdown: satu judul utama (#); ## Ringkasan Eksekutif (kesimpulan dan 3 sampai 5 poin utama); bagian isi bertema (##) dengan sub-bagian (###), paragraf analisis yang utuh (bukan sekadar daftar), tabel Markdown untuk perbandingan atau angka, dan contoh konkret; ## Rekomendasi dan Langkah Berikutnya; ## Penjelasan singkat.',
@@ -4841,6 +4845,29 @@ Object.keys(TUGAS_BARU).forEach(k=>{
 const tv=()=>window.TGV;
 const hasAI=()=>!!(tv()&&tv().hasAI());
 function setAgent(j,i,busy){const s=j.steps[i];if(!s)return;const ag=(state.agents||[]).find(a=>a.id===s.member);if(ag)ag.status=busy?'busy':'idle';if(busy&&typeof logEvent==='function')try{logEvent(s.member,'▶ '+s.name+': '+j.title,'run')}catch(e){}}
+const TPL_DOCS={
+skripsi:`TEMPLATE SKRIPSI WAJIB DIIKUTI PERSIS. Tulis dalam Bahasa Indonesia dengan urutan dan penomoran berikut:
+Halaman Sampul Depan; Halaman Judul; Halaman Persetujuan; Halaman Persembahan; Abstraksi; Kata Pengantar; Daftar Isi; Daftar Tabel; Daftar Gambar; Daftar Lampiran.
+BAB I PENDAHULUAN: 1.1 Latar Belakang Masalah; 1.2 Rumusan Masalah; 1.3 Batasan Masalah; 1.4 Tujuan Penelitian; 1.5 Manfaat Penelitian.
+BAB II KAJIAN PUSTAKA: 2.1 Tinjauan Teori (2.1.1 Variabel Y; 2.1.2 Variabel Y1; 2.1.3 Variabel X1; 2.1.4 Variabel X2; dan seterusnya sesuai variabel); 2.2 Penelitian Terdahulu; 2.3 Hubungan Antar Variabel; 2.4 Model Empiris; 2.5 Hipotesis.
+BAB III METODE PENELITIAN: 3.1 Objek dan Subjek Penelitian; 3.2 Variabel Penelitian; 3.3 Definisi Operasional Variabel; 3.4 Instrumen atau Alat Pengumpulan Data; 3.5 Populasi dan Sampel; 3.6 Teknik Analisis.
+BAB IV ANALISIS DAN PEMBAHASAN: 4.1 Analisis Deskriptif; 4.2 Analisis Statistik; 4.3 Pembahasan.
+BAB V SIMPULAN: 5.1 Simpulan; 5.2 Keterbatasan; 5.3 Implikasi (5.3.1 Implikasi Praktis; 5.3.2 Implikasi Teoritis).
+DAFTAR PUSTAKA; LAMPIRAN.
+Gunakan # untuk judul utama, ## untuk BAB, ### untuk sub-bab. Judul BAB ditulis KAPITAL.`,
+makalah:`TEMPLATE MAKALAH ILMIAH WAJIB DIIKUTI PERSIS. Struktur:
+Judul Penelitian; identitas (mata kuliah, kelas, kelompok, nama, NIM, nama kampus dan fakultas, tahun).
+ABSTRACT (bahasa Inggris): satu paragraf, maksimal 150 kata, memuat pokok permasalahan, tujuan, metode, hasil, dan kesimpulan; tanpa acuan, tanpa singkatan, tanpa footnote; bukan berbentuk pertanyaan, dugaan, atau rumus; bukan salinan kalimat dari isi naskah. Keywords: minimal 3.
+ABSTRAK (bahasa Indonesia): satu paragraf, maksimal 200 kata, aturan sama dengan abstract. Kata Kunci: minimal 3.
+PENDAHULUAN: latar belakang masalah yang melatarbelakangi kajian.
+TINJAUAN PUSTAKA: landasan teori ilmiah yang berkaitan dengan topik. Setiap sumber yang dikutip wajib ada di daftar pustaka. Daftar pustaka minimal 10 rujukan dengan 80% berasal dari jurnal ilmiah (primer).
+METODE PENELITIAN: teknik pengumpulan data, sumber data, cara analisis data, dan rumus ilmiah yang dipakai bila ada.
+HASIL DAN PEMBAHASAN.
+KESIMPULAN.
+SARAN (jika ada).
+DAFTAR PUSTAKA.
+Gunakan # untuk judul utama dan ## untuk setiap judul bagian (PENDAHULUAN, TINJAUAN PUSTAKA, dst.). Judul bagian ditulis KAPITAL.`
+};
 async function work(j){
  const steps=j.steps.length;
  j.status='running';j.currentStep=0;j.err='';j.note='';j.thought=0;j.audited=0;save();paint();setAgent(j,0,true);
@@ -4858,7 +4885,7 @@ async function work(j){
     else if(j.type==='rencana'){out=await rencanaHarian(j)}
     else if(j.type==='pasar'){out=await analisisPasar(j)}
     else{
-     const o=ST[j.type][4],im=window.__img&&__img[j.id];let req=PR(j),notes='';
+     const o=ST[j.type][4],im=window.__img&&__img[j.id];let req=PR(j),notes='';if(TPL_DOCS[j.type])req+='\n\n=== TEMPLATE WAJIB ===\n'+TPL_DOCS[j.type];
      if(THINK.includes(j.type)){j.note='🧠 Menganalisis dan menyusun rencana kerja…';paint();
       try{notes=await thinkPass(j,req,o,im)}catch(e){notes=''}
       if(notes){req+='\n\n=== CATATAN KERJA (hasil analisis, perhitungan, dan kerangka; jadikan landasan, perbaiki bila menemukan kesalahan, dan JANGAN menyalin catatan ini apa adanya) ===\n'+notes;j.thought=1}
@@ -6756,10 +6783,16 @@ window.cmCopy=c=>{(navigator.clipboard?navigator.clipboard.writeText(c):Promise.
 window.cmShare=c=>{const g=S.cur&&S.groups.find(x=>x.id===c),txt=`Gabung grup "${g?g.name:'Komunitas'}" di ${document.title.split(' — ')[0]} dengan kode: ${c}`;
  if(navigator.share)navigator.share({text:txt}).catch(()=>{});else cmCopy(c)};
 window.cmInfo=()=>{const c=S.cur;if(!c||c.type!=='group')return;const g=S.groups.find(x=>x.id===c.id)||c.data||{},u=U(),own=u&&g.ownerUid===u.uid;
- modal(`<div class="nm-h"><b>${E(g.emoji||'👥')} ${E(g.name||'Grup')}</b><p>${E(g.desc||'Tanpa deskripsi')}</p></div><div class="nm-list"><div class="card-desc">Kode undangan</div><div class="cm-code">${E(c.id)}</div><div class="card-desc">${(g.members||[]).length} anggota · dibuat oleh ${E(g.ownerName||'-')}${own?' (Anda)':''}</div></div><div class="nm-f"><button class="btn btn-red" onclick="cmLeave()">🚪 Keluar grup</button><button class="btn" onclick="cmCopy('${E(c.id)}')">📋 Salin kode</button><button class="btn btn-primary" onclick="cmShare('${E(c.id)}')">📤 Bagikan</button></div>`)};
+ modal(`<div class="nm-h"><b>${E(g.emoji||'👥')} ${E(g.name||'Grup')}</b><p>${E(g.desc||'Tanpa deskripsi')}</p></div><div class="nm-list"><div class="card-desc">Kode undangan</div><div class="cm-code">${E(c.id)}</div><div class="card-desc">${(g.members||[]).length} anggota · dibuat oleh ${E(g.ownerName||'-')}${own?' (Anda)':''}</div></div><div class="nm-f">${own?'<button class="btn btn-red" onclick="cmDelete()">🗑️ Hapus grup</button>':'<button class="btn btn-red" onclick="cmLeave()">🚪 Keluar grup</button>'}<button class="btn" onclick="cmCopy('${E(c.id)}')">📋 Salin kode</button><button class="btn btn-primary" onclick="cmShare('${E(c.id)}')">📤 Bagikan</button></div>`)};
 window.cmLeave=async()=>{const c=S.cur,u=U();if(!c||c.type!=='group'||!u)return;if(!confirm('Keluar dari grup ini? Anda bisa bergabung lagi dengan kode yang sama.'))return;
  try{const f=await fs();await f.m.updateDoc(f.m.doc(f.db,'community_groups',c.id),{members:f.m.arrayRemove(u.uid)});closeM();cmBack();T('Anda keluar dari grup','','ok')}
  catch(e){T('Gagal keluar',errText(e),'warn')}};
+window.cmDelete=async()=>{const c=S.cur,u=U();if(!c||c.type!=='group'||!u)return;
+ const g=S.groups.find(x=>x.id===c.id)||c.data||{};
+ if(g.ownerUid!==u.uid){T('Tidak diizinkan','Hanya pembuat grup yang bisa menghapus grup ini.','warn');return}
+ if(!confirm('Hapus grup "'+(g.name||'ini')+'" secara permanen? Semua anggota akan kehilangan akses.'))return;
+ try{const f=await fs();await f.m.deleteDoc(f.m.doc(f.db,'community_groups',c.id));closeM();cmBack();T('Grup dihapus','','ok')}
+ catch(e){const t=errText(e);if(t==='RULES'){closeM();S.err='RULES';paintAll()}else T('Gagal menghapus grup',t,'warn')}};
 window.cmProfile=()=>{modal(`<div class="nm-h"><b>👤 Nama tampilan</b><p>Nama ini muncul di pesan Anda di Komunitas.</p></div><div class="nm-list"><input class="input" id="cm-pn" maxlength="24" value="${E(myName())}"></div><div class="nm-f"><button class="btn" onclick="cmClose()">Batal</button><button class="btn btn-primary" onclick="cmSaveName()">Simpan</button></div>`);
  const i=$('cm-pn');if(i){i.addEventListener('keydown',e=>{if(e.key==='Enter')cmSaveName()});i.select()}};
 window.cmSaveName=()=>{const v=(($('cm-pn')||{}).value||'').trim();try{if(v)localStorage.setItem('tg_cm_name',v);else localStorage.removeItem('tg_cm_name')}catch(e){}closeM();T('Nama tersimpan',myName(),'ok')};
