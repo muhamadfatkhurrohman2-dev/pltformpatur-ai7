@@ -585,6 +585,7 @@ body{overscroll-behavior:none}
 .pa-m.a .pa-b{border-top-left-radius:5px}
 .pa-ac{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.pa-ac button{font-size:11.5px;padding:4px 9px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid var(--border);color:var(--dim)}.pa-ac button:hover{color:var(--text);border-color:var(--accent)}
 .pa-err{color:var(--red2)}
+.pa-tmr{margin-top:6px;font-size:11.5px;color:var(--dim);font-variant-numeric:tabular-nums}
 .pa-dots{display:inline-flex;gap:4px;padding:6px 2px}.pa-dots i{width:7px;height:7px;border-radius:50%;background:var(--dim);animation:paD 1.1s infinite}.pa-dots i:nth-child(2){animation-delay:.18s}.pa-dots i:nth-child(3){animation-delay:.36s}
 @keyframes paD{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-4px)}}
 .pa-empty{margin:auto;text-align:center;padding:20px;max-width:520px}.pa-hero{font-size:54px}.pa-empty h3{font-size:22px;margin:8px 0}.pa-empty p{color:var(--dim);margin-bottom:16px}
@@ -753,10 +754,10 @@ body{overscroll-behavior:none}
 #lg button{cursor:pointer}
 #lg button.main{background:#3b6fe0;border-color:#3b6fe0;color:#fff}
 #lg button.link{background:none;border:0;padding:4px;text-decoration:underline}
-#lg-out{position:fixed;right:12px;bottom:12px;z-index:9999;padding:8px 14px;border-radius:20px;border:0;background:#26304f;color:#fff;cursor:pointer}
+#lg-out{position:fixed;right:12px;bottom:12px;z-index:9999;width:38px;height:38px;padding:0;font-size:18px;line-height:1;border-radius:50%;border:0;background:#26304f;color:#fff;cursor:pointer}
 #lg-out[hidden]{display:none}
 </style>
-<div id="lg" hidden><div class="box">
+<div id="lg"><div class="box">
 <h2>Masuk dulu, ya</h2>
 <button id="lg-google" style="display:flex;align-items:center;justify-content:center;gap:10px"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true" style="flex:none"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.5l6.8-6.8C35.9 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.4 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4 7.1-10 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.5-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.3 0-11.6-4.2-13.5-9.9l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg><span>Lanjutkan dengan Google</span></button>
 <input id="lg-email" type="email" placeholder="Email" autocomplete="email">
@@ -766,7 +767,7 @@ body{overscroll-behavior:none}
 <button id="lg-reset" class="link">Lupa password?</button>
 <div id="lg-msg" role="alert">Memuat...</div>
 </div></div>
-<button id="lg-out" hidden title="Keluar" aria-label="Keluar">⏻</button>
+<button id="lg-out" hidden aria-label="Keluar" title="Keluar">⎋</button>
 
 
 <!-- ONBOARDING -->
@@ -4349,7 +4350,6 @@ const LIBS={
  exceljs:{u:['https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js','https://unpkg.com/exceljs@4.4.0/dist/exceljs.min.js'],ok:()=>window.ExcelJS},
  xlsx:{u:['https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js','https://unpkg.com/xlsx@0.18.5/dist/xlsx.full.min.js'],ok:()=>window.XLSX},
  jszip:{u:['https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js','https://unpkg.com/jszip@3.10.1/dist/jszip.min.js'],ok:()=>window.JSZip},
- jspdf:{u:['https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js','https://unpkg.com/jspdf@2.5.1/dist/jspdf.umd.min.js'],ok:()=>window.jspdf&&window.jspdf.jsPDF},
  pdfmake:{u:['https://cdn.jsdelivr.net/npm/pdfmake@0.2.7/build/pdfmake.min.js','https://unpkg.com/pdfmake@0.2.7/build/pdfmake.min.js'],ok:()=>window.pdfMake},
  mammoth:{u:['https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js','https://unpkg.com/mammoth@1.6.0/mammoth.browser.min.js'],ok:()=>window.mammoth},
  pdfjs:{u:['https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js','https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.min.js'],w:'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js',ok:()=>window.pdfjsLib},
@@ -4648,7 +4648,6 @@ const jsonOf=t=>{const m=String(t||'').match(/\{[\s\S]*\}/);if(!m)return null;tr
 const ST={
  skripsi:['Skripsi','🎓',[['Menyusun kerangka sesuai template','patur'],['Menulis Bab I sampai V','andi'],['Menata template Word','nurul'],['Cek kualitas','galih']],'docx','web'],
  kp:['Laporan Kerja Praktik','🏢',[['Menyusun kerangka sesuai template','patur'],['Menulis Bab I sampai VI','andi'],['Menata template Word','nurul'],['Cek kualitas','galih']],'docx','web'],
- mediasi:['Laporan Mediasi','🤝',[['Menyusun kronologi dan para pihak','andi'],['Menulis proses dan kesepakatan','andi'],['Menata template Word','nurul'],['Cek kualitas','galih']],'docx','web'],
  makalah:['Makalah Ilmiah','📑',[['Riset sumber','andi'],['Menulis sesuai template','andi'],['Menata template Word','nurul'],['Cek kualitas','galih']],'docx','web'],
  jurnal:['Jurnal','📰',[['Riset sumber','andi'],['Menulis naskah jurnal','andi'],['Menata template Word','nurul'],['Cek kualitas','galih']],'docx','web'],
  proposal:['Proposal Kegiatan','💼',[['Riset','andi'],['Menulis sesuai template','andi'],['Menata template Word','nurul'],['Cek kualitas','galih']],'docx','web'],
@@ -4724,7 +4723,7 @@ const FR={
 const SYS="Kamu tim ahli lintas bidang untuk pengguna Indonesia: analis senior, peneliti, penulis profesional, konsultan, dan desainer dokumen. Hasil kerjamu setara konsultan kelas dunia: tajam, terstruktur, detail, dan siap pakai tanpa perlu diedit.\n\nCARA BERPIKIR (lakukan sebelum menulis): (1) Tentukan tujuan nyata pengguna, audiens, dan keputusan yang akan diambil dari hasil ini. (2) Pecah persoalan menjadi bagian kecil, kerjakan satu per satu, lalu sambungkan menjadi kesimpulan. (3) Untuk angka: tulis rumus, masukkan nilai, hitung langkah demi langkah, lalu hitung ulang dengan cara berbeda sampai hasilnya sama. (4) Uji kesimpulanmu sendiri: cari satu alasan terkuat mengapa kesimpulan itu bisa salah, periksa, lalu perbaiki. (5) Bedakan FAKTA (dari data atau sumber), INFERENSI (hasil penalaran), dan ASUMSI, dan beri tahu pembaca mana yang mana.\n\nSTANDAR HASIL: (a) kesimpulan atau jawaban inti di awal, lalu alasan, bukti, dan langkah; (b) detail dan konkret: sertakan contoh nyata, angka, rumus, tabel perbandingan, daftar periksa, dan langkah yang bisa langsung dikerjakan; (c) akurat: jangan mengarang angka, kutipan, nama, atau sumber; bila data kurang, katakan apa yang kurang dan cara melengkapinya; (d) informasi yang bisa berubah (harga, berita, aturan) wajib disertai tanggal datanya; (e) bahasa Indonesia profesional, jelas, dan natural, tanpa basa-basi pembuka atau penutup; (f) struktur rapi dengan judul, sub-judul, dan poin yang konsisten; (g) di akhir setiap jawaban tambahkan bagian ## Penjelasan singkat berisi 3 sampai 5 poin ringkas yang mudah dipahami pembaca awam, merangkum inti jawaban dan langkah berikutnya.";
 const PR=j=>{const DT=(j.detail||'-').slice(0,70000),IM=j.img?'Ada gambar terlampir, amati dengan teliti.\n':'';
  if(j.type==='cv_analisis')return `Analisis CV profesional. Posisi target atau tujuan dari pengguna: "${j.title}".\n${IM}Isi CV:\n${DT}\n\nNilai dengan standar rekrutmen internasional (ATS-friendly; poin pencapaian ala Google XYZ: "Mencapai X, diukur dengan Y, dengan melakukan Z"). Urutan jawaban: # Analisis CV; ## Ringkasan Eksekutif (verdict: SANGAT BAGUS, BAGUS, CUKUP, atau KURANG, skor 0-100, dan alasan singkat); ## Skor per Aspek (tabel Markdown: Aspek | Skor | Catatan, skor angka murni 0-100; aspek: Format dan ATS, Ringkasan Profil, Pengalaman dan Pencapaian, Keahlian, Pendidikan dan Sertifikasi, Bahasa dan Tata Tulis, Kesesuaian dengan Posisi Target, Kelengkapan Kontak); ## Kekuatan; ## Kelemahan dan Risiko (sebut bukti dari isi CV); ## Perbaikan Prioritas (urut dampak, beri contoh kalimat sebelum dan sesudah); ## Kata Kunci ATS yang Kurang; ## Pertanyaan Wawancara yang Mungkin Muncul. Bila ada lebih dari satu CV, nilai tiap CV lalu tambahkan ## Perbandingan dan Peringkat (tabel). Jangan mengarang pengalaman, angka, atau kontak. Skor harus konsisten dengan temuan.`;
- if(j.type==='cv_template')return `${(j.detail&&j.detail.trim())?'Ubah data berikut menjadi CV':'Tidak ada data dari pengguna: buat contoh CV yang siap diisi untuk "'+(j.title||'CV')+'" dengan placeholder dalam kurung siku (mis. [Nama Anda], [Nama Perusahaan], [Tahun]), dan jangan mengarang nama atau angka nyata. Susun menjadi CV'} profesional standar internasional (ATS-friendly). Kembalikan HANYA JSON valid tanpa teks lain dengan skema: {"lang":"id atau en","name":"","title":"","contact":["email","telepon","kota","tautan"],"summary":"2-3 kalimat","experience":[{"role":"","org":"","period":"","points":["kata kerja aktif + hasil"]}],"education":[{"degree":"","org":"","period":"","note":""}],"skills":[""],"languages":[""],"certs":[""],"projects":[{"name":"","desc":""}]}. Aturan: hanya pakai fakta dari data; JANGAN mengarang angka, jabatan, perusahaan, atau kontak; yang tidak ada dikosongkan. Maksimal 4 poin per pengalaman, urut dari terbaru, kalimat ringkas. Posisi target: ${j.title}. Sesuaikan ringkasan, urutan, dan kata kunci dengan posisi dan industri target. Bahasa mengikuti data (bawaan Indonesia).\n${IM}Data:\n${DT}`;
+ if(j.type==='cv_template')return `Ubah data berikut menjadi CV profesional standar internasional (ATS-friendly). Kembalikan HANYA JSON valid tanpa teks lain dengan skema: {"lang":"id atau en","name":"","title":"","contact":["email","telepon","kota","tautan"],"summary":"2-3 kalimat","experience":[{"role":"","org":"","period":"","points":["kata kerja aktif + hasil"]}],"education":[{"degree":"","org":"","period":"","note":""}],"skills":[""],"languages":[""],"certs":[""],"projects":[{"name":"","desc":""}]}. Aturan: ${(j.detail||'').trim()?'hanya pakai fakta dari data; JANGAN mengarang angka, jabatan, perusahaan, atau kontak; yang tidak ada dikosongkan.':'pengguna belum memberi data pribadi, jadi susun CV contoh lengkap dan siap diisi untuk posisi target: nama "[Nama Lengkap]", kontak berupa placeholder seperti [email], [nomor telepon], [kota]; ringkasan, keahlian, dan poin pengalaman khas posisi tersebut ditulis dengan kata kerja aktif; nama perusahaan, periode, dan nama institusi pakai placeholder [..]; JANGAN mengarang angka capaian, nama perusahaan, atau kontak nyata.'} Maksimal 4 poin per pengalaman, urut dari terbaru, kalimat ringkas. Posisi target: ${j.title}. Sesuaikan ringkasan, urutan, dan kata kunci dengan posisi dan industri target. Bahasa mengikuti data (bawaan Indonesia).\n${IM}Data:\n${DT}`;
  if(j.type==='analisis')return `Analisis: "${j.title}".\n${IM}Data:\n${DT}${j.stats?'\n\nStatistik yang dihitung otomatis oleh program (akurat, utamakan angka ini):\n'+j.stats:''}\n\nSusun dalam Bahasa Indonesia dengan urutan: # Judul; ## Ringkasan (3-5 poin, kesimpulan di awal); ## Penilaian (tulis SANGAT BAGUS, BAGUS, CUKUP, atau KURANG, skor 0-100, dan alasan yang bisa dibuktikan dari data); ## Analisis Rinci (keuangan: pendapatan, biaya, laba kotor dan bersih, margin, arus kas, rasio likuiditas dan profitabilitas, tren dan anomali, dengan rumus yang ditunjukkan; produk: kualitas, kelebihan, kekurangan, harga, target pasar; gambar: yang terlihat nyata, bukan tebakan); sertakan tabel Markdown dengan angka murni (kolom pertama label) agar bisa dijadikan diagram; ## Risiko dan Kelemahan; ## Asumsi dan Keterbatasan Data; ## Rekomendasi Bertahap. Hanya pakai angka dari data. Jika data kurang, sebutkan yang kurang dan jangan mengarang.`;
 const extra=j.type==='tanya'?'\nStruktur jawaban: ## Jawaban Inti (1 sampai 3 kalimat); ## Penjelasan Rinci (penalaran bernomor; sertakan rumus dan perhitungan bila ada angka); ## Contoh atau Studi Kasus; ## Risiko, Asumsi, dan Tingkat Keyakinan; ## Langkah Berikutnya. Untuk pertanyaan sederhana cukup singkat, tetapi tetap tepat dan lengkap.':j.type==='naskah'?'\nKarakter: Pipi (anak ayam ceria pemandu), Bolu (beruang polos lucu), Kiko (rubah kritis usil), Nana (gurita bijak). Tulis 8 sampai 12 baris dialog, tiap baris maksimal 90 karakter, persis dengan format "**Pipi:** dialog" (satu baris per dialog), ada pembuka dan penutup, tanpa penjelasan lain.':j.type==='csv'?'\nData di bawah adalah data pengguna. Analisis: ringkasan, pola, anomali, dan 3 sampai 5 rekomendasi. Hitung angka dengan teliti; statistik dasar sudah dihitung terpisah, jadi fokus pada wawasan.':'';
  return `Tugas: ${ST[j.type][0]}\nTopik / judul / pertanyaan: ${j.title}\nDetail dan data dari pengguna:\n${(j.detail||'').slice(0,30000)||'(tidak ada)'}${extra}\n\n${FR[j.fmt]}\n\nAturan: Bahasa Indonesia yang baik. Jangan membuka dengan basa-basi, jangan menutup dengan tawaran lanjutan, jangan membungkus seluruh jawaban dalam blok kode. Tanggal hari ini: ${new Date().toLocaleDateString('id-ID',{dateStyle:'full'})}.`};
@@ -4922,7 +4921,7 @@ const dl=async(id,type)=>{const j=mine(id);if(!j)return;
    tt('Gambar diunduh',name+'.'+ext+' tersimpan.');
   }catch(e){tt('Gagal mengunduh gambar',String(e.message),'warn')}
   return}
- try{tt('Membuat '+FMT[type][0]+'...','Mohon tunggu sebentar.');if(j.tpl==null)j.tpl=pickTpl(j.title);if(type==='zip'||j.type==='kompres')await kpDownload(j);else if(type==='docx'&&DOCT[j.type])saveBlob(await docBlob(j.type,j.result,j.meta,j.title),slug(j.title)+'.docx');else if(type==='docx'&&j.cvJson)saveBlob(await toCvDocx(j.cvJson,j.cvTpl),slug(j.title)+'.docx');else if(type==='pdf'&&DOCT[j.type])await docPrintPdf(j.type,j.result,j.meta,j.title);else if(type==='pdf'&&j.cvJson)saveBlob(await toCvPdf(j.cvJson,j.cvTpl),slug(j.title)+'.pdf');else await exportAs(j.result,type,j.title,type==='xlsx'?j.dataMd:'',j.tpl);tt('File siap','Unduhan '+FMT[type][1]+' dimulai.')}catch(e){tt('Gagal membuat file',e.message,'warn')}};
+ try{tt('Membuat '+FMT[type][0]+'...','Mohon tunggu sebentar.');if(j.tpl==null)j.tpl=pickTpl(j.title);if(type==='zip'||j.type==='kompres')await kpDownload(j);else if(type==='docx'&&DOCT[j.type])saveBlob(await docBlob(j.type,j.result,j.meta,j.title),slug(j.title)+'.docx');else if(type==='pdf'&&DOCT[j.type])saveBlob(await docPdf(j.type,j.result,j.meta,j.title),slug(j.title)+'.pdf');else if(type==='docx'&&j.cvJson)saveBlob(await toCvDocx(j.cvJson,j.cvTpl),slug(j.title)+'.docx');else if(type==='pdf'&&j.cvJson)saveBlob(await toCvPdf(j.cvJson,j.cvTpl),slug(j.title)+'.pdf');else await exportAs(j.result,type,j.title,type==='xlsx'?j.dataMd:'',j.tpl);tt('File siap','Unduhan '+FMT[type][1]+' dimulai.')}catch(e){tt('Gagal membuat file',e.message,'warn')}};
 window.jbDl=(id,type)=>{const j=mine(id);dl(id,type||j.fmt||'txt')};
 window.jbDel=id=>{state.jobs=state.jobs.filter(j=>j.id!==id);save();paint()};
 function paint(){const l=$('jb-list');if(!l)return;state.jobs=(state.jobs||[]).filter(j=>ST[j.type]);
@@ -4974,24 +4973,20 @@ const YR=String(new Date().getFullYear());
 const DOCT={
  skripsi:{name:'Skripsi',icon:'🎓',font:'Times New Roman',sz:24,line:360,indent:720,h1align:'center',
   margin:{top:2268,right:1701,bottom:1701,left:2268},front:/MOTTO|PERSEMBAHAN|ABSTRAKSI|KATA PENGANTAR/i,
-  fields:[['nama','Nama mahasiswa',''],['nim','N.I.M.',''],['prodi','Program studi','Manajemen S1'],['kampus','Universitas',''],['kota','Kota','Kebumen'],['tahun','Tahun',YR],['dosen','Dosen pembimbing (beserta gelar)',''],['nidn','NIDN pembimbing','']],
+  fields:[['nama','Nama mahasiswa',''],['nim','N.I.M.',''],['prodi','Program studi','Manajemen S1'],['kampus','Universitas',''],['kota','Kota','Kebumen'],['tahun','Tahun',YR],['dosen','Dosen pembimbing (beserta gelar)',''],['nidn','NIDN pembimbing',''],['mediasi','Variabel mediasi (uji Sobel)','otomatis','sel',['otomatis','ya','tidak']]],
   hint:'Contoh: Pengaruh kualitas pelayanan terhadap kepuasan pelanggan pada toko kopi di Kebumen'},
+ kp:{name:'Laporan Kerja Praktik',icon:'🏢',font:'Times New Roman',sz:24,line:360,indent:720,h1align:'center',hang:true,
+  margin:{top:1701,right:1701,bottom:1701,left:2268},front:/KATA PENGANTAR/i,
+  fields:[['nama','Nama mahasiswa',''],['nim','NIM',''],['prodi','Program studi','Manajemen'],['program','Program','Sarjana','sel',['Sarjana','Diploma']],['kampus','Universitas','Universitas Patur Kebumen'],['kota','Kota','Kebumen'],['tahun','Tahun',YR],['instansi','Nama instansi tempat KP',''],['jabatan','Penempatan / jabatan selama KP',''],['waktu','Waktu pelaksanaan KP (tanggal mulai sampai selesai)',''],['lapangan','Pembimbing lapangan',''],['dosen','Dosen pembimbing (beserta gelar)',''],['nidn','NIDN dosen pembimbing',''],['kaprodi','Ketua program studi (beserta gelar)',''],['nidnk','NIDN ketua program studi','']],
+  hint:'Contoh: Pengelolaan arsip digital pada Dinas Komunikasi dan Informatika Kabupaten Kebumen'},
  makalah:{name:'Makalah Ilmiah',icon:'📑',font:'Cambria',sz:24,line:276,indent:0,h1align:'left',
   margin:{top:851,right:851,bottom:851,left:851},front:/^ABSTRACT|^ABSTRAK/i,
   fields:[['matkul','Mata kuliah',''],['kelas','Kelas',''],['kelompok','Kelompok',''],['anggota','Anggota (satu per baris: Nama | NIM)','','area'],['kampus','Nama kampus dan fakultas',''],['kota','Kota','Kebumen'],['tahun','Tahun',YR]],
   hint:'Contoh: Dampak media sosial terhadap motivasi belajar mahasiswa'},
- jurnal:{name:'Jurnal',icon:'📰',font:'Times New Roman',sz:22,line:252,indent:0,h1align:'left',
-  margin:{top:1701,right:1701,bottom:1701,left:1701},front:null,
-  fields:[['penulis','Penulis (pisahkan dengan koma)',''],['afiliasi','Afiliasi / institusi, alamat',''],['email','E-mail (pisahkan dengan koma)','']],
-  hint:'Contoh: Penerapan algoritma K-Means untuk segmentasi pelanggan UMKM'},
- kp:{name:'Laporan Kerja Praktik',icon:'🏢',font:'Times New Roman',sz:24,line:360,indent:720,h1align:'center',
-  margin:{top:1701,right:1701,bottom:1701,left:2268},front:/KATA PENGANTAR/i,
-  fields:[['judul','Judul laporan',''],['nama','Nama mahasiswa',''],['nim','NIM',''],['prodi','Program studi',''],['kampus','Universitas','Universitas Patur Kebumen'],['instansi','Nama instansi tempat kerja praktik',''],['alamat','Alamat instansi',''],['kota','Kota','Kebumen'],['tahun','Tahun',YR],['dosen','Dosen pembimbing (beserta gelar)',''],['nidn','NIDN pembimbing',''],['kaprodi','Ketua program studi (beserta gelar)',''],['nidnk','NIDN ketua program studi',''],['pembLap','Pembimbing lapangan',''],['mulai','Tanggal mulai',''],['selesai','Tanggal selesai','']],
-  hint:'Contoh: Analisis sistem persediaan obat di apotek Kebumen'},
- mediasi:{name:'Laporan Mediasi',icon:'🤝',font:'Times New Roman',sz:24,line:360,indent:720,h1align:'center',
-  margin:{top:1701,right:1701,bottom:1701,left:2268},front:/KATA PENGANTAR/i,
-  fields:[['judul','Judul laporan',''],['nama','Nama mahasiswa',''],['nim','NIM',''],['prodi','Program studi',''],['kampus','Universitas','Universitas Patur Kebumen'],['kota','Kota','Kebumen'],['tahun','Tahun',YR],['dosen','Dosen pembimbing (beserta gelar)',''],['nidn','NIDN pembimbing',''],['pihak','Pihak yang bersengketa (pisahkan dengan koma)',''],['lokasi','Tempat mediasi',''],['mediator','Nama mediator',''],['tanggal','Tanggal mediasi','']],
-  hint:'Contoh: Mediasi sengketa jual beli kendaraan bekas antara pembeli dan penjual'},
+ jurnal:{name:'Jurnal',icon:'📰',font:'Book Antiqua',sz:22,line:240,indent:567,h1align:'left',refHang:567,hdrDist:567,
+  margin:{top:2268,right:1701,bottom:1701,left:2268},front:null,
+  fields:[['penulis','Penulis (pisahkan dengan koma, maksimal 4)',''],['email','E-mail penulis (urut sama, pisahkan dengan koma)',''],['prodiuniv','Program studi dan universitas',''],['alamat','Alamat lengkap institusi, kota, provinsi, kode pos',''],['negara','Negara','Indonesia'],['mediasi','Variabel mediasi (uji Sobel)','otomatis','sel',['otomatis','ya','tidak']],['bahasa','Bahasa isi artikel','Inggris','sel',['Inggris','Indonesia']],['objek','Objek penelitian (mis. Shopee)',''],['variabel','Variabel: X1, X2, mediasi Z, dependen Y (opsional)','','area'],['sampel','Jumlah responden / sampel (opsional)',''],['jurnal','Nama jurnal (kepala halaman)','Jurnal Ekonomika, Bisnis dan Teknologi (EBISTEK)'],['vol','Volume, nomor, tahun','Volume x, Issue x, (20xx)'],['issn','ISSN','ISSN: 2721-4435 (Print)']],
+  hint:'Contoh: Pengaruh kualitas layanan dan promosi terhadap loyalitas pengguna Shopee melalui kepercayaan'},
  proposal:{name:'Proposal Kegiatan',icon:'💼',font:'Times New Roman',sz:24,line:360,indent:0,h1align:'center',
   margin:{top:1340,right:1680,bottom:1134,left:1440},front:/KATA PENGANTAR/i,
   fields:[['kegiatan','Nama kegiatan',''],['prodi','Nama program studi',''],['fakultas','Fakultas',''],['kampus','Universitas',''],['kota','Kota','Kebumen'],['tahun','Tahun',YR],['ketua','Ketua pelaksana',''],['nim','NIM ketua pelaksana',''],['hp','HP / e-mail',''],['waktu','Waktu kegiatan',''],['lokasi','Lokasi kegiatan',''],['biaya','Biaya yang diperlukan (Rp)',''],['danaU','Sumber dana universitas (Rp)',''],['danaL','Sumber dana lain (Rp)',''],['kaprodi','Ketua program studi',''],['dekan','Dekan','']],
@@ -5005,6 +5000,51 @@ const SK_BAB=[
  {id:'b3',h:'BAB III | METODE PENELITIAN',label:'BAB III Metode Penelitian',subs:['3.1. Objek dan Subjek Penelitian','3.2. Variabel Penelitian','3.3. Definisi Operasional Variabel (tabel: Variabel | Definisi | Indikator | Skala)','3.4. Instrumen atau Alat Pengumpulan Data','3.5. Data dan Teknik Pengumpulan Data','3.6. Populasi dan Sampel','3.7. Teknik Analisis'],note:'Sebutkan rumus yang dipakai (misalnya rumus Slovin atau uji regresi) dengan notasi yang jelas.'},
  {id:'b4',h:'BAB IV | ANALISIS DAN PEMBAHASAN',label:'BAB IV Analisis dan Pembahasan',subs:['4.1. Analisis Deskriptif','4.2. Analisis Statistik','4.3. Pembahasan'],note:'JANGAN mengarang data responden atau hasil uji. Bila pengguna tidak memberi data, tulis kerangka analisis lengkap dengan tabel kosong berisi tanda [isi dengan hasil olah data] dan jelaskan cara membaca tiap hasil uji.'},
  {id:'b5',h:'BAB V | SIMPULAN',label:'BAB V Simpulan',subs:['5.1. Simpulan','5.2. Keterbatasan','5.3. Implikasi (dengan sub-bagian 5.3.1. Implikasi Praktis dan 5.3.2. Implikasi Teoritis)'],note:'Simpulan menjawab rumusan masalah satu per satu. Jangan menambahkan temuan yang tidak ada di Bab IV.'}];
+/* ── mediasi: berlaku untuk skripsi dan jurnal ── */
+const isMed=j=>{const m=(j&&j.meta&&j.meta.mediasi)||'otomatis';if(m==='ya')return true;if(m==='tidak')return false;return /mediasi|memediasi|dimediasi|intervening|variabel perantara|melalui/i.test(String(j&&j.title||'')+' '+String(j&&j.detail||'').slice(0,3000))};
+const MED_RULE=' VARIABEL MEDIASI AKTIF: penelitian memakai variabel mediasi (Z). Tulis Model 1 (X terhadap Y), Model 2 (X terhadap Z), dan Model 3 (X dan Z terhadap Y) dengan persamaan Y = α + β₁X₁ + β₂X₂ + e, Z = α + β₃X₁ + β₄X₂ + e, Y = α + β₁X₁ + β₂X₂ + β₃Z + e; hipotesis pengaruh langsung dan pengaruh tidak langsung (X→Z→Y); serta Uji Mediasi (Sobel Test) dengan tabel Jalur Mediasi | Sobel Z | P-Value | Jenis Mediasi | Kesimpulan.';
+const skBabFor=med=>!med?SK_BAB:SK_BAB.map(b=>{
+ if(b.id==='b2')return Object.assign({},b,{subs:b.subs.map(s=>/^2\.3\./.test(s)?'2.3. Hubungan Antar Variabel (termasuk peran variabel mediasi Z terhadap hubungan X dan Y)':s),note:b.note+' Sertakan definisi variabel mediasi dan hipotesis pengaruh langsung serta tidak langsung (melalui mediasi).'});
+ if(b.id==='b3')return Object.assign({},b,{subs:b.subs.map(s=>/^3\.7\./.test(s)?'3.7. Teknik Analisis (uji validitas, reliabilitas, asumsi klasik, regresi linear berganda Model 1 pengaruh X terhadap Y, Model 2 pengaruh X terhadap Z, Model 3 pengaruh X dan Z terhadap Y, uji t, uji F, koefisien determinasi, dan uji mediasi Sobel; tulis persamaan dengan notasi α, β, e)':s),note:b.note+MED_RULE});
+ if(b.id==='b4')return Object.assign({},b,{subs:b.subs.map(s=>/^4\.2\./.test(s)?'4.2. Analisis Statistik (uji validitas, reliabilitas, asumsi klasik, regresi Model 1 sampai 3, uji t, uji F, R², dan 4.2.x Uji Mediasi (Sobel Test) dengan tabel Jalur Mediasi | Sobel Z | P-Value | Jenis Mediasi | Kesimpulan)':s),note:b.note+MED_RULE});
+ return b});
+/* ── Laporan Kerja Praktik: bab mengikuti Template_Laporan_KP ── */
+const KP_BAB=[
+ {id:'b1',h:'BAB I | PENDAHULUAN',label:'BAB I Pendahuluan',subs:['1.1 Latar Belakang','1.2 Rumusan Masalah','1.3 Batasan Masalah','1.4 Tujuan Kerja Praktik','1.5 Manfaat Kerja Praktik','1.6 Waktu, Tempat, dan Metode Pelaksanaan','1.7 Sistematika Penulisan'],note:'1.1 Latar Belakang tujuh paragraf berurutan: (1) gambaran umum objek atau bidang kerja praktik, (2) permasalahan di lapangan dengan data atau fakta, (3) upaya yang sudah dilakukan, (4) peran penulis selama kerja praktik, (5) kajian terdahulu dan celahnya, (6) tujuan laporan, (7) nilai tambah laporan. 1.2 sampai 1.4 berupa kalimat pengantar lalu daftar bernomor; rumusan masalah berbentuk pertanyaan. 1.5 memuat manfaat bagi instansi, akademis, dan diri sendiri (bernomor). 1.6 memuat waktu, tanggal, durasi, tempat, lalu metode (observasi, wawancara, dokumentasi, studi pustaka) bernomor. 1.7 satu paragraf lalu "Tabel 1.2 Sistematika Penulisan Laporan" (kolom Bab | Isi, enam baris untuk Bab I sampai VI).'},
+ {id:'b2',h:'BAB II | LANDASAN TEORI',label:'BAB II Landasan Teori',subs:['2.1 [Judul teori 1]','2.2 [Judul teori 2]','2.3 [Judul teori 3]','2.4 [Judul teori 4]','2.5 [Judul teori 5]','2.6 [Judul teori 6]'],note:'Mulai dengan satu paragraf pengantar bab. Pilih 5 sampai 9 teori atau konsep yang benar-benar dipakai dalam kegiatan kerja praktik, ganti [Judul teori n] dengan judul sebenarnya. Tiap subbab berisi definisi dengan kutipan APA (Penulis, Tahun) lalu satu paragraf kaitan dengan kegiatan kerja praktik. Boleh ada "Tabel 2.1 ..." bila membandingkan konsep.'},
+ {id:'b3',h:'BAB III | GAMBARAN UMUM OBJEK',label:'BAB III Gambaran Umum Objek',subs:['3.1 Deskripsi [Nama Instansi]','3.1.1 Sejarah Berdirinya [Nama Instansi]','3.1.2 Visi dan Misi [Nama Instansi]','3.2 Struktur Organisasi','3.3 [Nama Objek atau Unit Kerja]','3.4 Lokasi Kantor [Nama Instansi]','3.5 Lingkup Penugasan sebagai [Jabatan]','3.6 Jadwal Pelaksanaan Kerja Praktik'],note:'Ganti semua tanda [..] dengan nama sebenarnya. Pengantar bab satu paragraf. 3.1 deskripsi dan dasar hukum. 3.1.1 sejarah, 3.1.2 visi dan misi (daftar bernomor). 3.2 struktur organisasi lalu baris "[Sisipkan gambar di sini]" dan keterangan "Gambar 3.1 Struktur Organisasi ...". 3.3 pengertian dan fungsi unit kerja utama lalu "Tabel 3.1 ..." (No | kolom) dan baris "Sumber: ...". 3.4 alamat lengkap lalu tabel Keterangan | Uraian. 3.5 daftar bernomor tugas (6 sampai 8). 3.6 jadwal lalu "Tabel 3.2 Tahapan Pelaksanaan Kerja Praktik" (Minggu | Kegiatan | Keterangan) dan baris "Sumber: diolah penulis, tahun". Data instansi harus nyata: cari di web, bila tidak ditemukan tulis [isi ...].'},
+ {id:'b4',h:'BAB IV | PEMBAHASAN',label:'BAB IV Pembahasan',subs:['4.1 Deskripsi Kegiatan Kerja Praktik','4.2 Kaitan Kegiatan dengan Mata Kuliah','4.3 [Judul pembahasan utama]','4.4 [Judul pembahasan utama]','4.4.1 [Judul kegiatan 1]','4.4.2 [Judul kegiatan 2]','4.4.3 [Judul kegiatan 3]','4.4.4 [Judul kegiatan 4]','4.5 Tantangan, Kendala, dan Solusi'],note:'Pengantar bab satu paragraf. 4.1 adaptasi dan pembagian tugas. 4.2 keterkaitan dengan mata kuliah lalu "Tabel 4.1 ..." (Mata Kuliah | Keterkaitan). 4.3 dan 4.4 adalah pembahasan utama sesuai kegiatan sebenarnya (ganti judulnya), masing-masing boleh diikuti "[Sisipkan gambar di sini]" dan "Gambar 4.1 ..." serta "Tabel 4.2 ..." (No | Kegiatan | Tujuan | Hasil). 4.4.1 dan seterusnya (tambah hingga 8 bila perlu) berisi langkah, alat atau sistem, dan hasil tiap kegiatan. 4.5 lalu "Tabel 4.3 Kendala dan Solusi selama Kerja Praktik" (No | Kendala | Solusi) dan baris "Sumber: diolah penulis, tahun".'},
+ {id:'b5',h:'BAB V | PENUTUP',label:'BAB V Penutup',subs:['5.1 Simpulan','5.2 Saran'],note:'5.1 daftar bernomor, satu simpulan untuk tiap rumusan masalah pada Bab I. 5.2 kalimat pengantar lalu 3 sampai 4 saran bernomor (untuk instansi, calon peserta, kampus, atau peneliti selanjutnya).'},
+ {id:'b6',h:'BAB VI | REFLEKSI DIRI',label:'BAB VI Refleksi Diri',subs:['6.1 [Judul refleksi 1]','6.2 [Judul refleksi 2]','6.3 [Judul refleksi 3]'],note:'Pengantar refleksi satu paragraf. Tiga subbab dengan judul bermakna: wawasan atau pengetahuan baru, pembelajaran dari orang-orang yang ditemui, dan cara berinteraksi serta pengendalian diri. Tulis dengan sudut pandang orang pertama yang jujur.'}];
+function kpPrompt(j,part,ctx){const m=j.meta||{};
+ const base=`Judul laporan kerja praktik: "${j.title}"\nProgram studi: ${m.prodi||'-'}\nInstansi: ${m.instansi||'-'}\nPenempatan: ${m.jabatan||'-'}\nWaktu pelaksanaan: ${m.waktu||'-'}\nPembimbing lapangan: ${m.lapangan||'-'}\nData dan keterangan dari pengguna:\n${(j.detail||'-').slice(0,12000)}\n`;
+ const prior=ctx?`\nRINGKASAN BAGIAN SEBELUMNYA (jaga konsistensi nama instansi, rumusan masalah, tujuan, dan kegiatan):\n${ctx}\n`:'';
+ if(part==='depan')return base+`\nTulis ISI Kata Pengantar laporan kerja praktik tanpa judul dan tanpa penutup tanggal atau tanda tangan (sudah dibuat otomatis). Urutan: paragraf 1 syukur kepada Tuhan YME dan ringkasan kegiatan (instansi, lama pelaksanaan, tujuan laporan); paragraf 2 ringkas proses pelaksanaan dan penyusunan laporan; paragraf 3 kalimat pengantar ucapan terima kasih; lalu daftar bernomor ucapan terima kasih kepada: 1) orang tua atau keluarga, 2) dosen pembimbing ${m.dosen||'[nama dosen pembimbing]'}, 3) pimpinan instansi, 4) pembimbing lapangan ${m.lapangan||''} dan pegawai instansi, 5) pihak lain yang memberi motivasi, 6) teman atau sahabat. Bentuk bantuan tiap pihak ditulis konkret.`;
+ if(part==='pustaka')return base+prior+`\nTulis DAFTAR PUSTAKA laporan ini dengan gaya APA, urut abjad, satu rujukan per baris diawali "- ". Minimal 15 rujukan yang benar-benar dikutip pada Bab I sampai Bab IV, utamakan jurnal ilmiah dan buku, serta dokumen resmi instansi bila ada. Cari lewat web dan cantumkan hanya yang ditemukan. Tanpa judul bagian dan tanpa penjelasan.`;
+ const P=KP_BAB.find(b=>b.id===part);
+ return base+prior+`\nTulis ${P.label} laporan kerja praktik. Jangan menulis judul BAB. Gunakan persis struktur berikut (subbab dua angka memakai "## ", subbab tiga angka memakai "### ", tulis nomor dan judulnya apa adanya):\n${P.subs.map(s=>'- '+s).join('\n')}\n\n${P.note}\nPanjang bab sekitar 1.200 sampai 2.200 kata. Paragraf utuh berbahasa baku dengan kutipan APA (Penulis, Tahun) bila memakai sumber. Jangan menyebut data, angka, nama pegawai, atau kejadian yang tidak diberikan pengguna atau tidak ditemukan di web; gunakan [isi ...] sebagai tempat isian.`}
+/* ── Jurnal: struktur mengikuti Template_Jurnal_Shopee ── */
+const JR_OUT=med=>`Struktur WAJIB (judul bagian persis seperti ini, bahasa Inggris, memakai "# "; sub-bagian memakai "## " dan "### "):
+TITLE: (judul artikel)
+# ABSTRACT (150 sampai 250 kata) lalu baris "Keywords: a; b; c; d; e"
+# INTRODUCTION (enam paragraf: konteks, pentingnya variabel, gap lapangan dengan data, gap penelitian, novelty, tujuan penelitian)
+# LITERATURE REVIEW → ## Theoretical Foundation, ## tiap variabel (X1, X2${med?', mediasi Z':''}, Y), ## Hypothesis Development (### sub-judul, paragraf, lalu baris "H1: ...")
+# RESEARCH FRAMEWORK → [Sisipkan gambar di sini], keterangan gambar, Explanation (X1, X2${med?', Z':''}, Y), daftar hipotesis
+# METHODOLOGY → ## Population and Sample
+# ANALYTICAL TECHNIQUE → ## Validity Test, ## Reliability Test, ## Classical Assumption Tests, ## Regression Analysis${med?' (Model 1, Model 2, Model 3, mediasi)':''}
+# RESULTS OF ANALYSIS → ## Descriptive Statistics, ## Validity Test, ## Reliability Test, ## Classical Assumption Tests, ## Multiple Linear Regression Analysis (t-test, F-test, R²)${med?', ## Mediation Test (Sobel Test)':''}
+# DISCUSSION → ### tiap hipotesis
+# CONCLUSIONS, ## Theoretical Implications, ## Practical Implications, ## Research Limitations, ## Recommendations for Future Research
+# REFERENCES`;
+function jrPrompt(j,part,ctx){const m=j.meta||{},med=isMed(j),en=(m.bahasa||'Inggris')!=='Indonesia';
+ const base=`Judul / topik artikel: "${j.title}"\nObjek penelitian: ${m.objek||'-'}\nVariabel: ${m.variabel||'(tentukan dari judul: X1, X2'+(med?', mediasi Z':'')+', dependen Y)'}\nJumlah sampel: ${m.sampel||'-'}\nVariabel mediasi: ${med?'YA':'TIDAK'}\nData dan keterangan dari pengguna:\n${(j.detail||'-').slice(0,12000)}\n`;
+ const lang=en?'Tulis isi artikel dalam bahasa Inggris akademik yang baik.':'Tulis isi artikel dalam bahasa Indonesia baku, tetapi judul bagian TETAP bahasa Inggris persis seperti diminta.';
+ const prior=ctx?`\nRINGKASAN BAGIAN SEBELUMNYA (jaga konsistensi nama variabel, hipotesis, dan jumlah sampel):\n${ctx}\n`:'';
+ const rule=` ${lang} Artikel ilmiah kuantitatif untuk jurnal. JANGAN mengarang angka hasil uji. Bila pengguna tidak memberi data, semua tabel hasil diisi tempat isian [isi] dan paragraf interpretasi ditulis dengan nilai [isi]; bila data ada, hitung dan tulis hasil sebenarnya. Keterangan tabel ditulis tepat di atas tabel dengan format "Table 3: Judul"; keterangan gambar "Figure 1. Judul" di bawah gambar. ${med?MED_RULE:' Tidak ada variabel mediasi: lewati model mediasi, uji Sobel, dan jalur tidak langsung; hanya pengaruh langsung X terhadap Y.'}`;
+ if(part==='a')return base+prior+`\nTulis BAGIAN 1 artikel. Mulai dengan satu baris "${en?'TITLE':'JUDUL'}: <judul artikel>" lalu sajikan dengan struktur WAJIB (tiap judul memakai "# "):\n# ABSTRACT\n(150 sampai 250 kata: latar belakang, tujuan, metode, hasil utama, simpulan; bila belum ada hasil, nyatakan sebagai hasil yang diharapkan secara hati-hati)\nKeywords: lima kata kunci dipisah titik koma\n# INTRODUCTION\n(enam paragraf: 1 perkembangan topik dan konteks objek, 2 pentingnya variabel bagi perilaku konsumen dengan rujukan penelitian terdahulu, 3 kesenjangan di lapangan dengan data atau fakta nyata dari web, 4 kesenjangan penelitian terdahulu dan alasan penelitian ini penting, 5 ringkasan gap dan novelty, 6 tujuan penelitian)\n# LITERATURE REVIEW\n## Theoretical Foundation\n(empat paragraf teori: definisi, asumsi, relevansi)\n${'## [nama variabel]'} untuk setiap variabel (bebas${med?', mediasi':''}, dependen) berisi definisi menurut sumber\n## Hypothesis Development\n(paragraf kerangka berpikir; lalu untuk setiap hubungan: "### sub-judul", paragraf alasan teoretis dengan rujukan, dan baris "H1: ..." dst.${med?' Sertakan hipotesis pengaruh langsung dan hipotesis mediasi (X→Z→Y).':''})\n# RESEARCH FRAMEWORK\n[Sisipkan gambar di sini]\nFigure 1. Research Framework\nExplanation\nX1 : ...\nX2 : ...${med?'\nZ : ...':''}\nY : ...\nHypotheses\nH1: ... (semua hipotesis)\n${rule}`;
+ if(part==='b')return base+prior+`\nTulis BAGIAN 2 artikel (tanpa mengulang bagian sebelumnya) dengan struktur WAJIB:\n# METHODOLOGY\n## Population and Sample\n(1. Population: populasi dan alasan pemilihan; 2. Sample: teknik sampling dan perhitungan jumlah sampel dengan rujukan pedoman)\n# ANALYTICAL TECHNIQUE\n(paragraf pengantar teknik analisis dan alat bantu seperti SPSS)\n## Validity Test\n(tujuan dan metode, perbandingan r hitung dengan r tabel)\n## Reliability Test\n(Cronbach's Alpha, batas 0,60)\n## Classical Assumption Tests\n(pengantar, lalu daftar bernomor: normalitas Kolmogorov-Smirnov sig > 0,05; multikolinearitas Tolerance > 0,10 dan VIF < 10; heteroskedastisitas Glejser sig > 0,05)\n## Regression Analysis\n(prosedur dan model)\nModel 1 (Effect on Loyalty):\nY = α + β₁X₁ + β₂X₂ + e\n${med?'Model 2 (Effect on Trust):\nZ = α + β₃X₁ + β₄X₂ + e\nModel 3 (mediating effect on loyalty):\nY = α + β₁X₁ + β₂X₂ + β₃Z + e\n(lalu keterangan notasi: Y, Z, X₁, X₂, α, β, e dengan nama variabel sebenarnya)\n## Mediation Test (Sobel Test)\n(tujuan, rumus Sobel z = ab / √(b²sa² + a²sb²), kriteria mediasi penuh, parsial, atau tidak ada)':'(lalu keterangan notasi dengan nama variabel sebenarnya, serta uji t, uji F, dan koefisien determinasi R²)'}\nGanti nama "Loyalty" dan "Trust" dengan variabel sebenarnya.\n${rule}`;
+ if(part==='c')return base+prior+`\nTulis BAGIAN 3 artikel dengan struktur WAJIB:\n# RESULTS OF ANALYSIS\n## Descriptive Statistics\n(karakteristik responden dan deskripsi variabel) lalu "Table 2: ..." berupa tabel\n## Validity Test\n"Table 3: ..." kolom Variable | Indicator | R-count | R-table (N=${m.sampel||'[N]'}, α=5%) | Description dengan satu baris tiap indikator, lalu interpretasi\n## Reliability Test\nUntuk tiap variabel sub-judul "### nama variabel" dan "Table 4.1: ..." dst. kolom Cronbach's Alpha | N of Items, lalu interpretasi\n## Classical Assumption Tests\n### Normality Test (Table 5: One-Sample Kolmogorov-Smirnov Test)\n### Multicollinearity Test (Table 6: Collinearity Statistics: Tolerance dan VIF tiap variabel)\n### Heteroscedasticity Test (Table 7: Glejser, kolom Variable | B | Std. Error | Beta | t | Sig.)\n## Multiple Linear Regression Analysis\n### Partial t-Test (Table 8.1${med?' dan 8.2':''}: Coefficients, kolom Variable | B | Std. Error | Beta | t | Sig.)\n### Simultaneous F-Test (Table 9.1${med?' dan 9.2':''}: ANOVA, kolom Model | Sum of Squares | df | Mean Square | F | Sig.; df1 dan df2 dihitung dari jumlah variabel dan sampel)\n### Coefficient of Determination / R² (Table 10: Model Summary, kolom Model | R | R Square | Adjusted R Square | Std. Error)\n${med?'## Mediation Test (Sobel Test)\n(Table 11: nilai a, b, sa, sb tiap jalur; Table 12: perhitungan Sobel; Table 13: Jalur Mediasi | Sobel Z | P-Value | Jenis Mediasi | Kesimpulan; lalu interpretasi tiap jalur)':''}\nSetiap tabel diikuti satu paragraf interpretasi yang merujuk nama tabel.\n${rule}`;
+ return base+prior+`\nTulis BAGIAN 4 artikel dengan struktur WAJIB:\n# DISCUSSION\n(satu sub-judul "### ..." per hipotesis; tiap sub-bagian menafsirkan hasil, mengaitkan dengan teori dan penelitian terdahulu bersumber nyata; bila hasil belum ada tulis pembahasan kerangka dengan [isi])\n# CONCLUSIONS\n(simpulan yang menjawab tujuan penelitian)\n## Theoretical Implications\n## Practical Implications\n## Research Limitations\n## Recommendations for Future Research\n# REFERENCES\n(gaya APA: Penulis, I. (Tahun). Judul. Nama Jurnal, Volume(Nomor), halaman. Minimal 20 rujukan dari jurnal ilmiah, utamakan 10 tahun terakhir, urut abjad, satu rujukan per baris diawali "- ". Cari lewat web dan cantumkan hanya yang benar-benar ditemukan.)\n${rule}`}
 const DOC_SPEC={
  makalah:{tokens:7000,out:`Struktur WAJIB (judul bagian persis seperti ini, tiap judul memakai "# "; sub-judul memakai "## "):
 # ABSTRACT
@@ -5027,30 +5067,8 @@ Kata Kunci: tiga sampai lima kata kunci
 (satu paragraf)
 # DAFTAR PUSTAKA
 (gaya APA, minimal 10 rujukan, 80% dari jurnal ilmiah, satu rujukan per baris diawali "- ", urut abjad)`},
- jurnal:{tokens:7500,out:`Struktur WAJIB. Dua baris pertama harus persis:
-JUDUL: (judul bahasa Indonesia, maksimal 12 kata)
-TITLE: (judul bahasa Inggris, maksimal 10 kata)
-Lalu bagian-bagian berikut (judul bagian persis, memakai "# "; sub-bagian bernomor memakai "## "):
-# ABSTRAK
-(maksimal 200 kata: alasan memilih topik, metode, ringkasan hasil, ditutup komentar pentingnya hasil)
-Kata kunci: 3 sampai 5 kata kunci
-# ABSTRACT
-(terjemahan Inggris, maksimal 200 kata)
-Keywords: 3 sampai 5 keywords
-# 1. PENDAHULUAN
-(latar belakang, isu terkait, ulasan penelitian relevan sebelumnya)
-# 2. METODE PENELITIAN
-(analisis, arsitektur, metode, implementasi; boleh sub-bagian ## 2.1 dan ## 2.1.1)
-# 3. HASIL DAN PEMBAHASAN
-(uraian teoritik kualitatif dan kuantitatif; hasil dalam tabel atau grafik; beri judul tabel "Tabel 1. ..." dan gambar "Gambar 1. ...")
-# 4. KESIMPULAN
-(poin bernomor)
-# 5. SARAN
-(hanya untuk penelitian lanjut)
-# UCAPAN TERIMA KASIH
-(singkat)
-# DAFTAR PUSTAKA
-(acuan dalam teks memakai [1], [2] sesuai urutan MUNCUL pertama kali, bukan abjad; tiap rujukan satu paragraf terpisah diawali [n], format: Penulis, tahun, judul, nama jurnal/penerbit, volume, halaman; minimal 10 rujukan)`},
+ kp:{tokens:7000,out:'Struktur WAJIB (tiap judul memakai "# "):\n# KATA PENGANTAR\n'+KP_BAB.map(b=>'# '+b.h.replace(' | ',' ')+'\n'+b.subs.join('\n')).join('\n')+'\n# DAFTAR PUSTAKA\n# LAMPIRAN DOKUMENTASI KEGIATAN'},
+ jurnal:{tokens:7500,out:JR_OUT(true)},
  proposal:{tokens:7000,out:`Struktur WAJIB (judul persis seperti ini, tiap judul memakai "# "):
 # KATA PENGANTAR
 (syukur, maksud proposal, terima kasih kepada pihak terkait, harapan)
@@ -5071,82 +5089,7 @@ Keywords: 3 sampai 5 keywords
 # RANCANGAN PENDANAAN
 (tabel RAB: No | Uraian | Volume | Satuan | Harga Satuan | Jumlah; hitung ulang semua jumlah dan total dengan teliti, angka murni dengan titik ribuan, lalu rangkum sumber dana)
 # PENUTUP
-(penutup proposal)`},
- kp:{tokens:7000,out:`Struktur WAJIB (judul persis seperti ini; BAB memakai "# ", sub-bagian memakai "## ", sub-sub-bagian memakai "### "):
-# KATA PENGANTAR
-(ucapan syukur, ringkasan kerja praktik, ucapan terima kasih kepada orang tua, dosen pembimbing, pimpinan instansi, pembimbing lapangan, dan pihak lain yang membantu)
-# BAB I PENDAHULUAN
-## 1.1 Latar Belakang
-(gambaran objek atau bidang kerja praktik, permasalahan di lapangan dengan data atau fakta pendukung, upaya yang sudah dilakukan, peran mahasiswa, kajian terdahulu dan celah penelitian)
-## 1.2 Rumusan Masalah
-(kalimat pengantar lalu daftar bernomor berupa pertanyaan)
-## 1.3 Batasan Masalah
-(fokus bahasan, cakupan, dan lokasi pelaksanaan)
-## 1.4 Tujuan Kerja Praktik
-(sesuai rumusan masalah)
-## 1.5 Manfaat Kerja Praktik
-(manfaat bagi mahasiswa, instansi, dan program studi)
-## 1.6 Waktu, Tempat, dan Metode Pelaksanaan
-(tanggal mulai dan selesai, alamat instansi, metode pelaksanaan)
-## 1.7 Sistematika Penulisan
-(uraian singkat isi tiap bab)
-# BAB II LANDASAN TEORI
-(teori yang dipakai untuk menganalisis masalah; tiap teori dalam sub-bagian ## 2.1, 2.2, dan seterusnya dengan kutipan gaya APA)
-# BAB III GAMBARAN UMUM OBJEK
-## 3.1 Deskripsi Instansi
-### 3.1.1 Sejarah Berdirinya Instansi
-### 3.1.2 Visi dan Misi Instansi
-## 3.2 Struktur Organisasi
-## 3.3 Objek atau Unit Kerja
-## 3.4 Lokasi Kantor
-## 3.5 Lingkup Penugasan
-## 3.6 Jadwal Pelaksanaan Kerja Praktik
-(tabel: No | Tanggal | Kegiatan)
-# BAB IV PEMBAHASAN
-## 4.1 Deskripsi Kegiatan Kerja Praktik
-## 4.2 Kaitan Kegiatan dengan Mata Kuliah
-## 4.3 Pembahasan Utama
-## 4.4 Pembahasan Kegiatan
-### 4.4.1 Kegiatan Pertama (satu sub-bagian per kegiatan nyata yang dikerjakan)
-## 4.5 Tantangan, Kendala, dan Solusi
-(tabel: No | Kendala | Solusi)
-# BAB V PENUTUP
-## 5.1 Simpulan
-(poin bernomor yang menjawab rumusan masalah)
-## 5.2 Saran
-# BAB VI REFLEKSI DIRI
-## 6.1 Pembelajaran yang Didapat
-## 6.2 Kompetensi yang Dikembangkan
-## 6.3 Rencana Pengembangan Diri
-# DAFTAR PUSTAKA
-(gaya APA, urut abjad, satu rujukan per baris diawali "- ")`},
- mediasi:{tokens:7000,out:`Struktur WAJIB (judul persis seperti ini; judul bagian memakai "# ", sub-judul memakai "## "):
-# KATA PENGANTAR
-(ucapan syukur dan maksud laporan mediasi)
-# PENDAHULUAN
-## 1.1 Latar Belakang Sengketa
-(pokok sengketa, pihak yang terlibat, dan alasan mediasi dilakukan)
-## 1.2 Rumusan Masalah
-## 1.3 Tujuan Mediasi
-# LANDASAN TEORI DAN HUKUM
-(konsep mediasi, peran mediator, asas sukarela dan kerahasiaan; dasar hukum yang relevan, misalnya PERMA No. 1 Tahun 2016 bila mediasi dilakukan di pengadilan; beri [PERLU VERIFIKASI] bila tidak yakin)
-# IDENTIFIKASI PARA PIHAK
-(tabel: Pihak | Peran | Kepentingan)
-# KRONOLOGI SENGKETA
-(urut waktu; tabel: Tanggal | Peristiwa)
-# PROSES MEDIASI
-## Tahap Pra-Mediasi
-## Sesi Pertemuan Bersama
-## Sesi Pribadi bila ada
-# HASIL MEDIASI DAN KESEPAKATAN
-(kesepakatan dalam daftar bernomor; bila belum tercapai kesepakatan, tulis status yang sebenarnya)
-# ANALISIS DAN PEMBAHASAN
-(kekuatan posisi tiap pihak, faktor pendukung dan penghambat kesepakatan, dan kesesuaian dengan teori mediasi)
-# PENUTUP
-## Simpulan
-## Saran
-# DAFTAR PUSTAKA
-(gaya APA, urut abjad, satu rujukan per baris diawali "- ". Jika kronologi atau hasil mediasi tidak diberikan pengguna, tulis tempat isian seperti [isi kronologi], jangan mengarang kesepakatan.)`}};
+(penutup proposal)`}};
 
 /* ── aturan umum agar dokumen akademik jujur dan siap pakai ── */
 const DOC_RULES=' ATURAN DOKUMEN AKADEMIK (WAJIB): (1) Bahasa Indonesia baku, kalimat utuh, paragraf berisi (bukan sekadar poin) kecuali bagian yang memang berupa daftar. (2) DILARANG mengarang referensi, DOI, nama peneliti, data responden, atau hasil uji. Cari sumber nyata lewat web; rujukan yang tidak bisa diverifikasi harus diberi tanda [PERLU VERIFIKASI] atau dihilangkan. (3) Bila data penelitian tidak diberikan pengguna, tulis kerangka dan tempat isian seperti [isi dengan hasil olah data], jangan menciptakan angka. (4) Ikuti judul bagian persis seperti yang diminta, jangan menambah atau menghapus bagian. (5) Keterangan tabel ditulis satu baris tepat di atas tabel dengan format "Tabel 1.1 Judul" dan keterangan gambar di bawah gambar dengan format "Gambar 1.1 Judul". (6) Jangan membuka dengan basa-basi, jangan menutup dengan tawaran, jangan membungkus jawaban dalam blok kode.';
@@ -5160,7 +5103,7 @@ function skPrompt(j,part,ctx){
  const prior=ctx?`\nRINGKASAN BAGIAN SEBELUMNYA (jaga konsistensi variabel, rumusan masalah, dan hipotesis):\n${ctx}\n`:'';
  if(part==='depan')return base+`\nTulis bagian awal skripsi dengan struktur WAJIB berikut (tiap judul memakai "# "):\n# HALAMAN MOTTO\n(satu kutipan singkat yang relevan dengan penelitian atau belajar, beserta nama sumber yang benar; bila tidak yakin sumbernya, tulis kalimat motto sendiri tanpa menyebut tokoh)\n# HALAMAN PERSEMBAHAN\n(dua sampai empat kalimat persembahan, boleh memakai [nama] sebagai tempat isian)\n# ABSTRAKSI\n(satu paragraf maksimal 250 kata: latar belakang, tujuan, metode, hasil, simpulan; bila belum ada hasil tulis bahwa hasil akan diisi setelah analisis; lalu baris "Kata Kunci: ..." berisi 3 sampai 5 kata)\n# KATA PENGANTAR\n(memuat berurutan: syukur kepada Tuhan YME atas terselesaikannya skripsi, tujuan umum penyusunan, isi skripsi secara singkat, ucapan terima kasih kepada pihak yang membantu (dosen pembimbing: ${(j.meta&&j.meta.dosen)||'[nama dosen pembimbing]'}, keluarga, kampus, teman), dan harapan peneliti)`;
  if(part==='pustaka')return base+prior+`\nTulis DAFTAR PUSTAKA untuk skripsi ini dengan gaya APA, urut abjad nama penulis, satu rujukan per baris diawali "- ". Minimal 20 rujukan, 80% dari jurnal ilmiah bereputasi (utamakan 10 tahun terakhir). Gunakan pencarian web untuk menemukan sumber yang nyata dan cantumkan hanya yang benar-benar ditemukan. Tanpa judul bagian dan tanpa penjelasan.`;
- const P=SK_BAB.find(b=>b.id===part);
+ const P=skBabFor(isMed(j)).find(b=>b.id===part);
  return base+prior+`\nTulis ${P.label}. Jangan menulis judul BAB. Gunakan persis judul bagian berikut (bagian memakai "## ", sub-bagian memakai "### "):\n${P.subs.map(s=>'- '+s).join('\n')}\n\n${P.note}\nPanjang bab: sekitar 1.200 sampai 2.000 kata, paragraf utuh dengan kutipan gaya APA (Penulis, Tahun) yang bersumber dari web.`}
 function plainPrompt(kind,j){
  const S=DOC_SPEC[kind],K=DOCT[kind];
@@ -5172,12 +5115,15 @@ function skCtx(parts){const all=parts.join('\n');const t=[];
 
 /* ── kerangka lokal (dipakai bila AI belum tersedia) ── */
 function skeleton(kind,j){const T=j.title||'[Judul]';
- if(kind==='kp'||kind==='mediasi')return DOC_SPEC[kind].out.split('\n').filter(l=>/^#{1,3} /.test(l)).map(l=>l+'\n[Tulis isi bagian ini]\n').join('\n');
  if(kind==='skripsi'){let o=`# HALAMAN MOTTO\n[Tulis motto Anda di sini]\n\n# HALAMAN PERSEMBAHAN\n[Tulis persembahan Anda di sini]\n\n# ABSTRAKSI\n[Ringkasan penelitian: latar belakang, tujuan, metode, hasil, simpulan]\n\nKata Kunci: [kata kunci 1], [kata kunci 2], [kata kunci 3]\n\n# KATA PENGANTAR\n1. Pernyataan syukur kepada Tuhan YME atas terselesaikannya skripsi.\n2. Tujuan umum penyusunan skripsi.\n3. Isi skripsi secara singkat.\n4. Ucapan terima kasih kepada pihak yang membantu.\n5. Harapan peneliti atas hasil penelitian.\n\n`;
   SK_BAB.forEach(b=>{o+=`# ${b.h}\n\n`+b.subs.map(s=>{const t=s.replace(/\s*\(.*$/,'');return (/^\d\.\d\.\d/.test(t)?'### ':'## ')+t+'\n[Tulis isi bagian ini]\n'}).join('\n')+'\n'});
   return o+`# DAFTAR PUSTAKA\n- [Penulis, A. (Tahun). Judul. Nama Jurnal, volume(nomor), halaman.]\n`}
  if(kind==='makalah')return `# ABSTRACT\n[English abstract, maximum 150 words]\n\nKeywords: [keyword 1], [keyword 2], [keyword 3]\n\n# ABSTRAK\n[Abstrak bahasa Indonesia, maksimal 200 kata]\n\nKata Kunci: [kata kunci 1], [kata kunci 2], [kata kunci 3]\n\n# PENDAHULUAN\n[Pokok permasalahan yang melatarbelakangi kajian tentang ${T}]\n\n# TINJAUAN PUSTAKA\n[Landasan teori ilmiah]\n\n# METODE PENELITIAN\n[Teknik pengumpulan data, sumber data, cara analisis data]\n\n# HASIL DAN PEMBAHASAN\n[Hasil yang sudah diolah dan pembahasan]\n\n# KESIMPULAN\n[Ikhtisar penelitian]\n\n# SARAN\n[Saran, jika ada]\n\n# DAFTAR PUSTAKA\n- [Minimal 10 rujukan, gaya APA, 80% jurnal ilmiah]\n`;
- if(kind==='jurnal')return `JUDUL: ${T}\nTITLE: [English title, max 10 words]\n\n# ABSTRAK\n[Maksimal 200 kata]\n\nKata kunci: [kata kunci 1], [kata kunci 2], [kata kunci 3]\n\n# ABSTRACT\n[Maximum 200 words]\n\nKeywords: [keyword 1], [keyword 2], [keyword 3]\n\n# 1. PENDAHULUAN\n[Latar belakang, isu terkait, penelitian terdahulu]\n\n# 2. METODE PENELITIAN\n[Analisis, arsitektur, metode, implementasi]\n\n# 3. HASIL DAN PEMBAHASAN\n[Hasil dan pembahasan]\n\n# 4. KESIMPULAN\n1. [Poin kesimpulan]\n\n# 5. SARAN\n[Saran untuk penelitian lanjut]\n\n# UCAPAN TERIMA KASIH\n[Ucapan terima kasih]\n\n# DAFTAR PUSTAKA\n\n[1] [Penulis, tahun, judul, nama jurnal, volume, halaman.]\n`;
+ if(kind==='kp'){let o=`# KATA PENGANTAR\n[Syukur kepada Tuhan YME, ringkasan kegiatan kerja praktik di ${(j.meta&&j.meta.instansi)||'[instansi]'}, ucapan terima kasih kepada orang tua, dosen pembimbing, pimpinan dan pembimbing lapangan, serta pihak lain]\n\n`;
+  KP_BAB.forEach(b=>{o+=`# ${b.h}\n\n`+b.subs.map(s=>(/^\d+\.\d+\.\d+/.test(s)?'### ':'## ')+s+'\n[Tulis isi bagian ini]\n').join('\n')+'\n'});
+  return o+`# DAFTAR PUSTAKA\n- [Penulis, A. (Tahun). Judul. Penerbit.]\n\n# LAMPIRAN DOKUMENTASI KEGIATAN\n\n[Sisipkan gambar di sini]\n\nGambar L.1 [Judul gambar]\n`}
+ if(kind==='jurnal'){const med=isMed({title:T,meta:j.meta,detail:''}),tb=(c,r)=>'| '+c.join(' | ')+' |\n|'+c.map(()=>'---').join('|')+'|\n| '+r.join(' | ')+' |\n';
+  return `TITLE: ${T}\n\n# ABSTRACT\n[Abstract 150-250 words: background, objective, method, results, conclusion]\n\nKeywords: [keyword 1]; [keyword 2]; [keyword 3]; [keyword 4]; [keyword 5]\n\n# INTRODUCTION\n[Six paragraphs: context, importance of the variables, field gap with data, research gap, novelty, research objective]\n\n# LITERATURE REVIEW\n\n## Theoretical Foundation\n[Theory, definition, and relevance]\n\n## [Variable X1]\n[Definition and indicators]\n\n## [Variable X2]\n[Definition and indicators]\n\n${med?'## [Mediating variable Z]\n[Definition and indicators]\n\n':''}## [Dependent variable Y]\n[Definition and indicators]\n\n## Hypothesis Development\n\n### [Relationship 1]\n[Theoretical reasoning with references]\n\nH1: [Hypothesis 1]\n\n# RESEARCH FRAMEWORK\n\n[Sisipkan gambar di sini]\n\nFigure 1. Research Framework\n\nExplanation\n\nX1 : [Variable X1]\n\nX2 : [Variable X2]\n\n${med?'Z : [Mediating variable]\n\n':''}Y : [Dependent variable]\n\n# METHODOLOGY\n\n## Population and Sample\n[Population, sampling technique, and sample size]\n\n# ANALYTICAL TECHNIQUE\n\n## Validity Test\n[Method and criteria]\n\n## Reliability Test\n[Cronbach's Alpha, minimum 0.60]\n\n## Classical Assumption Tests\n[Normality, multicollinearity, heteroscedasticity]\n\n## Regression Analysis\n\nModel 1:\n\nY = α + β₁X₁ + β₂X₂ + e\n\n${med?'Model 2:\n\nZ = α + β₃X₁ + β₄X₂ + e\n\nModel 3:\n\nY = α + β₁X₁ + β₂X₂ + β₃Z + e\n\n## Mediation Test (Sobel Test)\n[Sobel formula and criteria]\n\n':''}# RESULTS OF ANALYSIS\n\n## Descriptive Statistics\n\nTable 2: Descriptive Statistics\n\n${tb(['Variable','N','Min','Max','Mean','Std. Dev'],['[isi]','[isi]','[isi]','[isi]','[isi]','[isi]'])}\n## Validity Test\n\nTable 3: Validity Test\n\n${tb(['Variable','Indicator','R-count','R-table','Description'],['[isi]','[isi]','[isi]','[isi]','[isi]'])}\n## Reliability Test\n\nTable 4: Reliability Test\n\n${tb(["Cronbach's Alpha",'N of Items'],['[isi]','[isi]'])}\n## Classical Assumption Tests\n\n### Normality Test\n[Interpretation]\n\n### Multicollinearity Test\n\nTable 6: Collinearity Statistics\n\n${tb(['Variable','Tolerance','VIF'],['[isi]','[isi]','[isi]'])}\n### Heteroscedasticity Test\n[Interpretation]\n\n## Multiple Linear Regression Analysis\n\n### Partial t-Test\n\nTable 8: Coefficients\n\n${tb(['Variable','B','Std. Error','Beta','t','Sig.'],['[isi]','[isi]','[isi]','[isi]','[isi]','[isi]'])}\n### Simultaneous F-Test\n[Interpretation]\n\n### Coefficient of Determination\n[Interpretation]\n\n${med?'## Mediation Test (Sobel Test)\n\nTable 13: Sobel Test\n\n'+tb(['Path','Sobel Z','P-Value','Type of Mediation','Conclusion'],['[isi]','[isi]','[isi]','[isi]','[isi]'])+'\n':''}# DISCUSSION\n\n### [Hypothesis 1]\n[Interpretation, theory, and previous studies]\n\n# CONCLUSIONS\n[Conclusion]\n\n## Theoretical Implications\n[Text]\n\n## Practical Implications\n[Text]\n\n## Research Limitations\n[Text]\n\n## Recommendations for Future Research\n[Text]\n\n# REFERENCES\n\n- [Surname, I. (Year). Title. Journal, Volume(Number), pages.]\n`}
  return `# KATA PENGANTAR\n[Syukur, maksud proposal, terima kasih, harapan]\n\n# LATAR BELAKANG\n[Latar belakang dan pentingnya kegiatan ${T}, maksimal 2 lembar]\n\n# TUJUAN KEGIATAN\n1. [Tujuan 1]\n\n# MANFAAT KEGIATAN\n[Manfaat bagi organisasi dan universitas]\n\n# TANGGAL DAN TEMPAT KEGIATAN\n[Tanggal mulai dan berakhir, tempat]\n\n# RANCANGAN BENTUK DAN RANGKAIAN KEGIATAN\n| Waktu | Kegiatan | Penanggung Jawab |\n|---|---|---|\n| [08.00] | [Pembukaan] | [Nama] |\n\n# TARGET DAN LUARAN\n[Target dan luaran]\n\n# PESERTA\n[Jumlah dan asal peserta]\n\n# RANCANGAN PENDANAAN\n| No | Uraian | Volume | Satuan | Harga Satuan | Jumlah |\n|---|---|---|---|---|---|\n| 1 | [Uraian] | [0] | [unit] | [0] | [0] |\n\n# PENUTUP\n[Penutup proposal]\n`}
 
 /* ── deteksi permintaan dokumen dari obrolan ── */
@@ -5186,12 +5132,11 @@ function docDetect(t){t=String(t||'');if(t.length<6)return null;
  const L=t.toLowerCase(),mk=MAKE_RX.test(L);
  if(/skripsi|tugas akhir|\bta\b(?=.*(bab|mahasiswa|kampus))/.test(L)&&(mk||/bab\s*[ivx1-5]/.test(L)))return 'skripsi';
  if(/(naskah publikasi|artikel ilmiah|jurnal ilmiah|jurnal penelitian|paper jurnal|\bjournal\b|menulis jurnal|membuat jurnal|buat jurnal|buatkan jurnal|template jurnal)/.test(L)&&mk)return 'jurnal';
+ if(/(laporan\s+(kp|kerja prakt[ie]k|pkl|magang|praktik kerja)|kerja prakt[ie]k|\bpkl\b|laporan\s+magang)/.test(L)&&mk)return 'kp';
  if(/(makalah|karya ilmiah|karya tulis)/.test(L)&&mk)return 'makalah';
- if(/kerja praktik|laporan kp\b/.test(L)&&mk)return 'kp';
- if(/mediasi/.test(L)&&mk)return 'mediasi';
  if(/proposal/.test(L)&&mk&&!/proposal (bisnis|usaha|penawaran)/.test(L))return 'proposal';
  return null}
-const DOC_NOTE={kp:'Laporan kerja praktik: Persetujuan, Kata Pengantar, Daftar Isi, Bab I sampai Bab VI, Daftar Pustaka.',mediasi:'Laporan mediasi: Pendahuluan, landasan hukum, identifikasi para pihak, kronologi, proses mediasi, kesepakatan, analisis, penutup, Daftar Pustaka.',skripsi:'Skripsi 5 bab (Pendahuluan, Kajian Pustaka, Metode Penelitian, Analisis dan Pembahasan, Simpulan) lengkap dengan halaman depan dan Daftar Pustaka APA.',makalah:'Makalah penelitian: Abstract, Abstrak, Pendahuluan, Tinjauan Pustaka, Metode Penelitian, Hasil dan Pembahasan, Kesimpulan, Saran, Daftar Pustaka APA.',jurnal:'Naskah jurnal: judul dua bahasa, Abstrak dan Abstract, 1 Pendahuluan sampai 5 Saran, Ucapan Terima Kasih, Daftar Pustaka bernomor [1] urut kemunculan.',proposal:'Proposal kegiatan: Kata Pengantar, Latar Belakang, Tujuan, Manfaat, Tanggal dan Tempat, Rancangan Kegiatan, Target dan Luaran, Peserta, Rancangan Pendanaan, Penutup.'};
+const DOC_NOTE={kp:'Laporan Kerja Praktik 6 bab: Kata Pengantar, Bab I Pendahuluan, II Landasan Teori, III Gambaran Umum Objek, IV Pembahasan, V Penutup, VI Refleksi Diri, Daftar Pustaka APA, Lampiran dokumentasi.',skripsi:'Skripsi 5 bab (Pendahuluan, Kajian Pustaka, Metode Penelitian, Analisis dan Pembahasan, Simpulan) lengkap dengan halaman depan dan Daftar Pustaka APA.',makalah:'Makalah penelitian: Abstract, Abstrak, Pendahuluan, Tinjauan Pustaka, Metode Penelitian, Hasil dan Pembahasan, Kesimpulan, Saran, Daftar Pustaka APA.',jurnal:'Artikel jurnal kuantitatif (format EBISTEK): Abstract, Introduction, Literature Review (hipotesis), Research Framework, Methodology, Analytical Technique, Results of Analysis (tabel uji), Discussion, Conclusions, References APA; model mediasi dan uji Sobel bila ada variabel mediasi.',proposal:'Proposal kegiatan: Kata Pengantar, Latar Belakang, Tujuan, Manfaat, Tanggal dan Tempat, Rancangan Kegiatan, Target dan Luaran, Peserta, Rancangan Pendanaan, Penutup.'};
 function chatGuide(kind){const K=DOCT[kind];
  const outline=kind==='skripsi'?'Halaman depan: Sampul, Judul, Persetujuan, Pengesahan Ujian, Bebas Plagiarisme, Motto, Persembahan, Abstraksi, Kata Pengantar, Daftar Isi/Tabel/Gambar/Lampiran.\n'+SK_BAB.map(b=>b.h.replace(' | ',' ')+': '+b.subs.map(s=>s.replace(/\s*\(.*$/,'')).join('; ')).join('\n')+'\nDaftar Pustaka (APA), Lampiran.':DOC_SPEC[kind].out;
  return `\n\nPERMINTAAN DOKUMEN AKADEMIK TERDETEKSI: ${K.name.toUpperCase()}. Jawab dengan MENGIKUTI TEMPLATE RESMI ${K.name} berikut (font ${K.font} ${K.sz/2}, ${DOC_NOTE[kind]}):\n${outline}\n\nCara menjawab di obrolan: (1) satu kalimat pembuka yang menyebut judul/topik hasil tafsirmu dan asumsi bila ada; (2) kerangka lengkap persis mengikuti template di atas (pakai "# " untuk judul bagian dan "## " untuk sub-bagian); (3) isi tiap bagian secukupnya (kalimat pokok dan arahan konkret), untuk skripsi tulis kerangka seluruh bab dan draf Bab I yang utuh; (4) akhiri dengan satu kalimat bahwa dokumen Word lengkap bisa dibuat lewat tombol di bawah jawaban atau menu Pusat Tugas. ${DOC_RULES}`}
@@ -5201,256 +5146,292 @@ const dmKey=k=>'tg_docmeta_'+k;
 function docMetaLoad(kind){let s={};try{s=JSON.parse(localStorage.getItem(dmKey(kind))||'{}')}catch(e){}return s}
 function docMetaSave(kind,m){try{localStorage.setItem(dmKey(kind),JSON.stringify(m))}catch(e){}}
 function docFieldsHtml(kind){const K=DOCT[kind],s=docMetaLoad(kind);
- return `<details class="field" open style="margin:0 0 12px"><summary class="label" style="cursor:pointer">📝 Identitas dokumen (dipakai di sampul, halaman pengesahan, dan tanda tangan)</summary><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:8px">`+K.fields.map(([id,label,def,ty])=>{const v=s[id]!==undefined?s[id]:def;return `<div><label class="label" style="font-size:12px">${E(label)}</label>${ty==='area'?`<textarea class="input" id="jd-${id}" rows="3" oninput="jdSave('${kind}')">${E(v)}</textarea>`:`<input class="input" id="jd-${id}" value="${E(v)}" oninput="jdSave('${kind}')">`}</div>`}).join('')+`</div><p class="card-desc" style="margin-top:6px">Kolom yang dikosongkan tampil sebagai [tanda kurung] di dokumen agar mudah diisi di Word. Data tersimpan di perangkat ini.</p></details>`}
+ return `<details class="field" open style="margin:0 0 12px"><summary class="label" style="cursor:pointer">📝 Identitas dokumen</summary><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:8px">`+K.fields.map(([id,label,def,ty,opt])=>{const v=s[id]!==undefined?s[id]:def;return `<div><label class="label" style="font-size:12px">${E(label)}</label>${ty==='area'?`<textarea class="input" id="jd-${id}" rows="3" oninput="jdSave('${kind}')">${E(v)}</textarea>`:ty==='sel'?`<select class="input" id="jd-${id}" onchange="jdSave('${kind}')">${(opt||[]).map(o=>`<option${o===v?' selected':''}>${E(o)}</option>`).join('')}</select>`:`<input class="input" id="jd-${id}" value="${E(v)}" oninput="jdSave('${kind}')">`}</div>`}).join('')+`</div></details>`}
 function docMetaRead(kind){const m={};DOCT[kind].fields.forEach(([id])=>{const e=document.getElementById('jd-'+id);if(e)m[id]=e.value.trim()});return m}
 window.jdSave=kind=>{docMetaSave(kind,docMetaRead(kind))};
 
-/* ═══════════ Pembuat Word mengikuti template ═══════════ */
+/* ═══════════ MESIN DOKUMEN: satu susunan dipakai bersama oleh Word dan PDF ═══════════ */
 const normMd=md=>String(md||'').replace(/\r/g,'').replace(/\n(?=\[\d+\]\s)/g,'\n\n').replace(/^\s*```(?:markdown|md)?\s*\n([\s\S]*?)\n```\s*$/,'$1');
-const fmtRp=s=>String(s||'').trim();
-async function docBlob(kind,md,meta,title){
- const D=await lib('docx'),K=DOCT[kind],F=K.font,SZ=K.sz,m=meta||{};
- const val=(k)=>{const v=String(m[k]||'').trim();if(v)return v;const f=K.fields.find(x=>x[0]===k);return '['+(f?f[1]:k)+']'};
+/* ── model: daftar bagian, tiap bagian berisi simpul netral (tanpa library) ── */
+const RR=(t,o)=>[Object.assign({t:String(t==null?'':t)},o||{})];
+const RI=(md)=>inline(md).map(r=>({t:r.t,b:r.b,i:r.i,c:r.c}));
+const NP=(r,o)=>Object.assign({k:'p',r:typeof r==='string'?RR(r):r,al:'c'},o||{});
+const roman=n=>{const m=[[10,'x'],[9,'ix'],[5,'v'],[4,'iv'],[1,'i']];let s='';for(const [v,c] of m)while(n>=v){s+=c;n-=v}return s};
+const PDF_FONT={'Times New Roman':'Tinos','Cambria':'Caladea','Book Antiqua':'Caladea'};
+function docModel(kind,md,meta,title){
+ const K=DOCT[kind],m=meta||{},SZ=K.sz;
+ const val=k=>{const v=String(m[k]||'').trim();if(v)return v;const f=K.fields.find(x=>x[0]===k);return '['+(f?f[1]:k)+']'};
  md=normMd(md);
  let jId='',jEn='';
  if(kind==='jurnal'){md=md.replace(/^\s*JUDUL\s*:\s*(.+)$/mi,(a,b)=>{jId=b.trim();return ''}).replace(/^\s*TITLE\s*:\s*(.+)$/mi,(a,b)=>{jEn=b.trim();return ''})}
- const TT=(kind==='jurnal'?jId:'')||title||'[Judul]';
+ const TT=(kind==='jurnal'?(jEn||jId):'')||title||'[Judul]';
  const B=parseMd(md);
- const AL=D.AlignmentType;
- const rsx=(txt,o)=>{o=o||{};return inline(txt).map(r=>new D.TextRun({text:r.t,bold:!!r.b||o.bold,italics:!!r.i||o.italics,font:r.c?'Consolas':F,size:o.size||SZ,allCaps:o.caps,color:o.color}))};
- const run=(t,o)=>new D.TextRun(Object.assign({text:t,font:F,size:SZ},o||{}));
- const P=(t,o)=>{o=o||{};return new D.Paragraph({alignment:o.al||AL.CENTER,spacing:{lineRule:D.LineRuleType.AUTO,before:o.before||0,after:o.after===undefined?120:o.after,line:o.line||240},keepNext:o.keepNext,pageBreakBefore:o.pb,indent:o.indent,children:Array.isArray(t)?t:[run(t,{bold:o.bold,italics:o.italics,size:o.size,allCaps:o.caps})]})};
- const NB={style:D.BorderStyle.NONE,size:0,color:'FFFFFF'},NBS={top:NB,bottom:NB,left:NB,right:NB,insideHorizontal:NB,insideVertical:NB};
- const cellNB=(kids,w)=>new D.TableCell({borders:{top:NB,bottom:NB,left:NB,right:NB},width:{size:w,type:D.WidthType.PERCENTAGE},margins:{top:40,bottom:40,left:80,right:80},children:kids});
- const kv=(rows,wk)=>new D.Table({width:{size:100,type:D.WidthType.PERCENTAGE},borders:NBS,rows:rows.map(([a,b])=>new D.TableRow({children:[cellNB([P(a,{al:AL.LEFT,after:40,line:276})],wk||30),cellNB([P(':',{al:AL.LEFT,after:40})],4),cellNB([P(b,{al:AL.LEFT,after:40,line:276})],100-(wk||30)-4)]}))});
- const logo=()=>P('[ LOGO KAMPUS ]',{before:360,after:360,size:SZ-4,italics:true});
- const sign=(cols)=>new D.Table({width:{size:100,type:D.WidthType.PERCENTAGE},borders:NBS,rows:[new D.TableRow({cantSplit:true,children:cols.map(c=>cellNB(c.map((t,i)=>P(t,{al:AL.CENTER,after:0,line:276})),Math.floor(100/cols.length)))})]});
- const blank=n=>Array.from({length:n},()=>P(' ',{after:0}));
- const H1=(t,o)=>{o=o||{};const parts=String(t).split(/\s*\|\s*/);const ch=[];parts.forEach((p,i)=>{if(i)ch.push(new D.TextRun({break:1,text:'',font:F}));ch.push(new D.TextRun({text:p,bold:true,font:F,size:o.size||SZ,allCaps:true}))});
-  return new D.Paragraph({heading:D.HeadingLevel.HEADING_1,alignment:o.al||(K.h1align==='center'?AL.CENTER:AL.LEFT),pageBreakBefore:!!o.pb,keepNext:true,spacing:{lineRule:D.LineRuleType.AUTO,before:o.pb?0:240,after:200,line:276},children:ch})};
- const tableOf=(b)=>{const n=b.rows[0].length,bd={style:D.BorderStyle.SINGLE,size:4,color:'000000'},bs={top:bd,bottom:bd,left:bd,right:bd};
-  const small=Math.max(18,SZ-4);
-  return new D.Table({width:{size:100,type:D.WidthType.PERCENTAGE},rows:b.rows.map((r,ri)=>new D.TableRow({tableHeader:ri===0,cantSplit:true,children:r.map(c=>new D.TableCell({borders:bs,width:{size:Math.floor(100/n),type:D.WidthType.PERCENTAGE},margins:{top:40,bottom:40,left:80,right:80},shading:ri===0?{type:D.ShadingType.CLEAR,fill:'D9D9D9'}:undefined,children:[new D.Paragraph({alignment:ri===0?AL.CENTER:AL.LEFT,spacing:{lineRule:D.LineRuleType.AUTO,after:0,line:240},children:rsx(c,{bold:ri===0,size:small})})]}))}))})};
- /* render satu daftar blok → anak dokumen */
- const bodyKids=(blocks)=>{const kids=[];let reg='';
-  const lineSp=K.line,ind=K.indent;
+ const P=(t,o)=>NP(t,o);
+ const logo=()=>P('[ LOGO KAMPUS ]',{bef:360,aft:360,sz:SZ-4,i:true});
+ const kv=(rows,wk)=>({k:'kv',rows,wk:wk||30});
+ const grid=(rows,w)=>({k:'grid',rows,w});
+ const blank=n=>Array.from({length:n},()=>P(' ',{aft:0}));
+ const H1=(t,o)=>{o=o||{};return {k:'h',n:1,lines:String(t).split(/\s*\|\s*/),al:o.al||(K.h1align==='center'?'c':'l'),pb:!!o.pb,toc:o.toc!==false,bef:o.pb?0:240,aft:200}};
+ const TOC=(label,mode)=>[H1(label,{pb:true,toc:false}),{k:'toc',mode,lv:3}];
+ const nodes=(blocks)=>{const out=[];let reg='';
+  const ln=K.line,ind=K.indent,jr=kind==='jurnal',kp=kind==='kp';
   for(const b of blocks){
    if(b.t==='h'&&b.n===1){const T=plain(b.text);reg=T.toUpperCase();
-    const brk=kind==='skripsi'||kind==='kp'||(kind==='proposal'&&/KATA PENGANTAR|LATAR BELAKANG/i.test(T));
-    if(kind==='jurnal'||kind==='makalah'){kids.push(new D.Paragraph({heading:D.HeadingLevel.HEADING_1,alignment:AL.LEFT,keepNext:true,spacing:{lineRule:D.LineRuleType.AUTO,before:240,after:120,line:276},children:[new D.TextRun({text:T,bold:true,font:F,size:SZ,allCaps:true})]}))}
-    else kids.push(H1(T,{pb:brk}));continue}
-   if(b.t==='h'){const lv=Math.min(b.n,4);kids.push(new D.Paragraph({heading:[null,null,D.HeadingLevel.HEADING_2,D.HeadingLevel.HEADING_3,D.HeadingLevel.HEADING_4][lv],alignment:AL.LEFT,keepNext:true,spacing:{lineRule:D.LineRuleType.AUTO,before:200,after:100,line:276},children:rsx(b.text,{bold:true,italics:lv>=4})}));continue}
-   const isRef=/DAFTAR PUSTAKA|DAFTAR RUJUKAN/.test(reg),isEn=/^ABSTRACT$/.test(reg);
+    if(jr||kind==='makalah'){out.push({k:'h',n:1,lines:[T],al:'l',pb:false,toc:false,bef:240,aft:jr?100:120,caps:true,inl:true});continue}
+    const brk=kind==='skripsi'||kp||(kind==='proposal'&&/KATA PENGANTAR|LATAR BELAKANG/i.test(T));
+    out.push(H1(T,{pb:brk}));continue}
+   if(b.t==='h'){const lv=Math.min(b.n,4),T=plain(b.text),mm=/^(\d+(?:\.\d+)*)\.?\s+(.+)$/.exec(T);
+    out.push({k:'h',n:lv,r:RI(b.text),num:K.hang&&mm?mm[1]:'',ttl:K.hang&&mm?mm[2]:'',bef:jr?120:(lv===2?240:160),aft:jr?60:(lv===2?120:100),ln:jr?(lv===2?360:240):276,it:lv>=4,toc:!jr||lv<=3,al:'l',sz:SZ});continue}
+   const isRef=/DAFTAR PUSTAKA|DAFTAR RUJUKAN|^REFERENCES$/.test(reg),isEn=/^ABSTRACT$/.test(reg);
    if(b.t==='p'){const t=plain(b.text);
-    if(/^(Tabel|Table)\s+[\dIVX]+[.\d]*/i.test(t)){kids.push(new D.Paragraph({style:'CapTabel',alignment:AL.CENTER,keepNext:true,spacing:{lineRule:D.LineRuleType.AUTO,before:160,after:80,line:240},children:rsx(b.text,{bold:true,size:SZ-2})}));continue}
-    if(/^(Gambar|Figure)\s+[\dIVX]+[.\d]*/i.test(t)){kids.push(new D.Paragraph({style:'CapGambar',alignment:AL.CENTER,spacing:{lineRule:D.LineRuleType.AUTO,before:80,after:160,line:240},children:rsx(b.text,{bold:true,size:SZ-2})}));continue}
-    if(/^\[\d+\]/.test(t)||isRef){kids.push(new D.Paragraph({alignment:AL.JUSTIFIED,indent:{left:720,hanging:720},spacing:{lineRule:D.LineRuleType.AUTO,after:120,line:240},children:rsx(b.text,{size:kind==='jurnal'?20:SZ})}));continue}
-    if(/^(Kata [Kk]unci|Keywords?)\b/.test(t)){kids.push(new D.Paragraph({alignment:AL.JUSTIFIED,spacing:{lineRule:D.LineRuleType.AUTO,after:160,line:lineSp},children:rsx(b.text,{italics:isEn||/^Keywords?/i.test(t),size:kind==='jurnal'?SZ:SZ})}));continue}
-    kids.push(new D.Paragraph({alignment:AL.JUSTIFIED,indent:ind?{firstLine:ind}:undefined,spacing:{lineRule:D.LineRuleType.AUTO,after:kind==='skripsi'?0:120,line:lineSp},children:rsx(b.text,{italics:isEn||(kind==='jurnal'&&/^ABSTRAK/.test(reg)&&true),size:SZ})}));continue}
-   if(b.t==='li'){if(isRef){kids.push(new D.Paragraph({alignment:AL.JUSTIFIED,indent:{left:720,hanging:720},spacing:{lineRule:D.LineRuleType.AUTO,after:120,line:240},children:rsx(b.text)}))}
-    else kids.push(new D.Paragraph({alignment:AL.JUSTIFIED,bullet:{level:b.lvl},spacing:{lineRule:D.LineRuleType.AUTO,after:60,line:lineSp},children:rsx(b.text)}));continue}
-   if(b.t==='ol'){kids.push(new D.Paragraph({alignment:AL.JUSTIFIED,indent:{left:567+b.lvl*360,hanging:397},spacing:{lineRule:D.LineRuleType.AUTO,after:60,line:lineSp},children:[run(b.n+'.  '),...rsx(b.text)]}));continue}
-   if(b.t==='quote'){kids.push(new D.Paragraph({indent:{left:567},spacing:{lineRule:D.LineRuleType.AUTO,after:100},children:rsx(b.text,{italics:true})}));continue}
-   if(b.t==='code'){b.text.split('\n').forEach(ln=>kids.push(new D.Paragraph({spacing:{lineRule:D.LineRuleType.AUTO,after:0},children:[new D.TextRun({text:ln||' ',font:'Consolas',size:19})]})));continue}
-   if(b.t==='hr'){continue}
-   if(b.t==='table'){kids.push(tableOf(b));kids.push(P(' ',{after:120}));continue}}
-  return kids};
+    if(/^\[Sisipkan gambar[^\]]*\]$/i.test(t)){out.push({k:'fig',text:'[Sisipkan gambar di sini]'});continue}
+    if(/^(Tabel|Table)\s+[\dIVX]+[.\d]*/i.test(t)){out.push({k:'p',st:'tabel',r:RI(b.text),al:'c',b:true,sz:SZ-2,bef:160,aft:80,ln:240,keep:true});continue}
+    if(/^(Gambar|Figure)\s+[\dIVXL]+[.\d]*/i.test(t)){out.push({k:'p',st:'gambar',r:RI(b.text),al:'c',b:true,sz:SZ-2,bef:80,aft:160,ln:240});continue}
+    if(/^\[\d+\]/.test(t)||isRef){out.push({k:'ref',r:RI(b.text),sz:SZ,hang:K.refHang||720,ln:240,aft:120});continue}
+    if(/^(Kata [Kk]unci|Keywords?)\b/.test(t)){const mm=/^((?:Kata [Kk]unci|Keywords?)\s*:?)\s*(.*)$/s.exec(plain(b.text));
+     out.push({k:'p',r:jr&&mm?[{t:mm[1]+' ',b:true,i:true},...RI(mm[2]).map(x=>Object.assign(x,{i:true}))]:RI(b.text),al:'j',aft:160,ln:ln,i:!jr&&isEn});continue}
+    if(jr&&/^(H\d+\s*:|[XYZ]\d?\s*:|Model \d|Where:|With the notation|Explanation|Y =|Z =|X\d?\s*=)/.test(t)){out.push({k:'p',r:RI(b.text),al:'l',aft:40,ln:240,ind:{l:284},sz:SZ,b:/^(H\d+\s*:|Model \d)/.test(t)});continue}
+    out.push({k:'p',r:RI(b.text),al:'j',ind:ind?{f:ind}:undefined,aft:kind==='skripsi'?0:(kp?120:(jr?100:120)),ln:ln,sz:SZ,i:isEn||(jr&&/^ABSTRACT$/.test(reg)&&!/^(Keywords?)/.test(t))});continue}
+   if(b.t==='li'){if(isRef){out.push({k:'ref',r:RI(b.text),sz:SZ,hang:K.refHang||720,ln:240,aft:120})}
+    else out.push({k:'li',r:RI(b.text),lvl:b.lvl,ln:ln,aft:60});continue}
+   if(b.t==='ol'){out.push({k:'ol',n:b.n,r:RI(b.text),lvl:b.lvl,ln:ln,aft:60});continue}
+   if(b.t==='quote'){out.push({k:'q',r:RI(b.text)});continue}
+   if(b.t==='code'){out.push({k:'code',lines:b.text.split('\n')});continue}
+   if(b.t==='hr')continue;
+   if(b.t==='table'){out.push({k:'tbl',rows:b.rows,sz:Math.max(18,SZ-(jr?4:4))});out.push({k:'sp',aft:120})}}
+  return out};
  const split=(blocks)=>{const fr=[],bd=[];let cur=bd;for(const b of blocks){if(b.t==='h'&&b.n===1&&K.front)cur=K.front.test(plain(b.text))?fr:bd;cur.push(b)}return {fr,bd}};
- const {fr:frB,bd:bdB}=split(B);const capT=B.some(b=>b.t==='p'&&/^(Tabel|Table)\s/i.test(plain(b.text)));const capG=B.some(b=>b.t==='p'&&/^(Gambar|Figure)\s/i.test(plain(b.text)));
- const footer=()=>new D.Footer({children:[new D.Paragraph({alignment:AL.CENTER,children:[new D.TextRun({children:[D.PageNumber.CURRENT],font:F,size:SZ-4})]})]});
- const page=(extra)=>Object.assign({size:{width:11906,height:16838},margin:Object.assign({header:709,footer:709},K.margin)},extra||{});
- const sec=(kids,opts)=>Object.assign({properties:{page:page(opts&&opts.page)},children:kids},opts&&opts.footer?{footers:{default:footer()}}:{});
- const tocKids=(label,o)=>[H1(label,{pb:true}),new D.TableOfContents(label,Object.assign({hyperlink:true},o))];
- const sections=[];
+ const {fr:frB,bd:bdB}=split(B);
+ const S=[];const sec=(nodes,o)=>S.push(Object.assign({nodes,footer:false,num:null,header:null},o||{}));
+ const dateLine=()=>val('kota')+', ................ '+val('tahun');
+ const signBlock=(lines)=>grid([[[P(' ')],lines]],[50,50]);
  /* ===== SKRIPSI ===== */
  if(kind==='skripsi'){
-  const T=String(TT).toUpperCase(),instLines=[val('kampus'),'PROGRAM STUDI '+val('prodi').toUpperCase(),String(val('kota')).toUpperCase(),val('tahun')];
-  const idBlock=()=>[P('Disusun Oleh :',{before:240,after:200,bold:true}),kv([['Nama Mahasiswa',val('nama')],['N.I.M.',val('nim')],['Program Studi',val('prodi')]],34)];
-  const inst=()=>instLines.map((t,i)=>P(i===0?t.toUpperCase():t,{bold:true,size:28,after:60}));
-  const cover=[P(T,{bold:true,size:28,after:360,line:276}),P('SKRIPSI',{bold:true,size:28,after:200}),logo(),...idBlock(),P(' ',{before:600,after:0}),...inst()];
-  sections.push(sec(cover,{page:{}}));
-  const judul=[P(T,{bold:true,size:28,after:300,line:276,pb:true}),P('SKRIPSI',{bold:true,size:28,after:200}),P('Ditulis dan diajukan untuk memenuhi salah satu syarat guna memperoleh gelar Sarjana Strata-1 di Program Studi '+val('prodi'),{after:120,line:276}),logo(),...idBlock(),P(' ',{before:400,after:0}),...inst()];
-  const setuju=[H1('HALAMAN PERSETUJUAN',{pb:true}),P(T,{bold:true,after:300,line:276}),P('Disusun oleh',{after:120}),kv([['Nama',val('nama')],['N.I.M.',val('nim')],['Program Studi',val('prodi')]],30),P(' ',{after:300}),
-   new D.Table({width:{size:100,type:D.WidthType.PERCENTAGE},borders:NBS,rows:[new D.TableRow({children:[cellNB([P(' ')],50),cellNB([P(val('kota')+', ................ '+val('tahun'),{al:AL.LEFT,after:0}),P('Telah disetujui oleh',{al:AL.LEFT,after:0}),P('Dosen Pembimbing,',{al:AL.LEFT,after:0}),...blank(4),P(val('dosen'),{al:AL.LEFT,after:0,bold:true}),P('NIDN '+val('nidn'),{al:AL.LEFT,after:0})],50)]})]})];
-  const sah=[H1('HALAMAN PENGESAHAN UJIAN',{pb:true}),P(T,{bold:true,after:200,line:276}),P('Skripsi ini telah dipertahankan di hadapan Tim Penguji Program Studi '+val('prodi')+' '+val('kampus')+' pada tanggal ................ dan dinyatakan lulus.',{al:AL.JUSTIFIED,after:240,line:360,indent:{firstLine:720}}),
-   new D.Table({width:{size:100,type:D.WidthType.PERCENTAGE},borders:NBS,rows:[['Ketua Penguji','Penguji I','Penguji II'].map(x=>x)].map(r=>new D.TableRow({cantSplit:true,children:r.map(t=>cellNB([P(t+',',{after:0}),...blank(4),P('(............................)',{after:0})],33))}))}),P(' ',{after:240}),
-   P('Mengetahui,',{after:0}),P('Ketua Program Studi '+val('prodi'),{after:0}),...blank(4),P('(............................)',{after:0})];
-  const plag=[H1('HALAMAN BEBAS PLAGIARISME',{pb:true}),P('Dengan ini saya menyatakan bahwa dalam skripsi ini tidak terdapat karya yang pernah diajukan orang lain untuk memperoleh gelar kesarjanaan di suatu perguruan tinggi, dan sepanjang pengetahuan saya juga tidak terdapat karya atau pendapat yang pernah ditulis atau diterbitkan oleh orang lain, kecuali secara tertulis diacu dalam naskah ini dan disebutkan dalam referensi. Apabila kemudian hari terbukti bahwa pernyataan ini tidak benar, saya sanggup menerima hukuman/sanksi apapun sesuai peraturan yang berlaku.',{al:AL.JUSTIFIED,after:360,line:360,indent:{firstLine:720}}),
-   new D.Table({width:{size:100,type:D.WidthType.PERCENTAGE},borders:NBS,rows:[new D.TableRow({children:[cellNB([P(' ')],50),cellNB([P(val('kota')+', ................ '+val('tahun'),{al:AL.LEFT,after:0}),P('Penulis,',{al:AL.LEFT,after:0}),...blank(4),P(val('nama'),{al:AL.LEFT,after:0,bold:true}),P(val('nim'),{al:AL.LEFT,after:0})],50)]})]})];
-  const lamp=[H1('DAFTAR LAMPIRAN',{pb:true}),P('Lampiran 1. [Kuesioner / pedoman wawancara]',{al:AL.LEFT,after:60}),P('Lampiran 2. [Data mentah penelitian]',{al:AL.LEFT,after:60}),P('Lampiran 3. [Hasil olah data]',{al:AL.LEFT,after:60})];
-  const front=[...judul,...setuju,...sah,...plag,...bodyKids(frB),...tocKids('DAFTAR ISI',{headingStyleRange:'1-3'}),...(capT?tocKids('DAFTAR TABEL',{stylesWithLevels:[new D.StyleLevel('Caption Tabel',1)]}):[]),...(capG?tocKids('DAFTAR GAMBAR',{stylesWithLevels:[new D.StyleLevel('Caption Gambar',1)]}):[]),...lamp];
-  sections.push(sec(front,{footer:true,page:{pageNumbers:{start:2,formatType:D.NumberFormat.LOWER_ROMAN}}}));
+  const T=String(TT).toUpperCase(),inst=[val('kampus'),'PROGRAM STUDI '+val('prodi').toUpperCase(),String(val('kota')).toUpperCase(),val('tahun')];
+  const idBlock=()=>[P('Disusun Oleh :',{bef:240,aft:200,b:true}),kv([['Nama Mahasiswa',val('nama')],['N.I.M.',val('nim')],['Program Studi',val('prodi')]],34)];
+  const instN=()=>inst.map((t,i)=>P(i===0?t.toUpperCase():t,{b:true,sz:28,aft:60}));
+  sec([P(T,{b:true,sz:28,aft:360,ln:276}),P('SKRIPSI',{b:true,sz:28,aft:200}),logo(),...idBlock(),P(' ',{bef:600,aft:0}),...instN()]);
+  const judul=[P(T,{b:true,sz:28,aft:300,ln:276}),P('SKRIPSI',{b:true,sz:28,aft:200}),P('Ditulis dan diajukan untuk memenuhi salah satu syarat guna memperoleh gelar Sarjana Strata-1 di Program Studi '+val('prodi'),{aft:120,ln:276}),logo(),...idBlock(),P(' ',{bef:400,aft:0}),...instN()];
+  const setuju=[H1('HALAMAN PERSETUJUAN',{pb:true}),P(T,{b:true,aft:300,ln:276}),P('Disusun oleh',{aft:120}),kv([['Nama',val('nama')],['N.I.M.',val('nim')],['Program Studi',val('prodi')]],30),P(' ',{aft:300}),
+   signBlock([P(dateLine(),{al:'l',aft:0}),P('Telah disetujui oleh',{al:'l',aft:0}),P('Dosen Pembimbing,',{al:'l',aft:0}),...blank(4),P(val('dosen'),{al:'l',aft:0,b:true}),P('NIDN '+val('nidn'),{al:'l',aft:0})])];
+  const sah=[H1('HALAMAN PENGESAHAN UJIAN',{pb:true}),P(T,{b:true,aft:200,ln:276}),P('Skripsi ini telah dipertahankan di hadapan Tim Penguji Program Studi '+val('prodi')+' '+val('kampus')+' pada tanggal ................ dan dinyatakan lulus.',{al:'j',aft:240,ln:360,ind:{f:720}}),
+   grid([['Ketua Penguji','Penguji I','Penguji II'].map(t=>[P(t+',',{aft:0}),...blank(4),P('(............................)',{aft:0})])],[34,33,33]),P(' ',{aft:240}),
+   P('Mengetahui,',{aft:0}),P('Ketua Program Studi '+val('prodi'),{aft:0}),...blank(4),P('(............................)',{aft:0})];
+  const plag=[H1('HALAMAN BEBAS PLAGIARISME',{pb:true}),P('Dengan ini saya menyatakan bahwa dalam skripsi ini tidak terdapat karya yang pernah diajukan orang lain untuk memperoleh gelar kesarjanaan di suatu perguruan tinggi, dan sepanjang pengetahuan saya juga tidak terdapat karya atau pendapat yang pernah ditulis atau diterbitkan oleh orang lain, kecuali secara tertulis diacu dalam naskah ini dan disebutkan dalam referensi. Apabila kemudian hari terbukti bahwa pernyataan ini tidak benar, saya sanggup menerima hukuman/sanksi apapun sesuai peraturan yang berlaku.',{al:'j',aft:360,ln:360,ind:{f:720}}),
+   signBlock([P(dateLine(),{al:'l',aft:0}),P('Penulis,',{al:'l',aft:0}),...blank(4),P(val('nama'),{al:'l',aft:0,b:true}),P(val('nim'),{al:'l',aft:0})])];
+  const lamp=[H1('DAFTAR LAMPIRAN',{pb:true,toc:false}),P('Lampiran 1. [Kuesioner / pedoman wawancara]',{al:'l',aft:60}),P('Lampiran 2. [Data mentah penelitian]',{al:'l',aft:60}),P('Lampiran 3. [Hasil olah data]',{al:'l',aft:60})];
+  sec([...judul,...setuju,...sah,...plag,...nodes(frB),...TOC('DAFTAR ISI','h'),...TOC('DAFTAR TABEL','tabel'),...TOC('DAFTAR GAMBAR','gambar'),...lamp],{footer:true,num:{start:2,fmt:'r'}});
   const hasLamp=bdB.some(b=>b.t==='h'&&b.n===1&&/^LAMPIRAN/i.test(plain(b.text)));
-  const body=[...bodyKids(bdB)];if(!hasLamp)body.push(H1('LAMPIRAN',{pb:true}),P('[Lampirkan kuesioner, data mentah, dan hasil olah data di sini]',{al:AL.LEFT,italics:true}));
-  sections.push(sec(body,{footer:true,page:{pageNumbers:{start:1,formatType:D.NumberFormat.DECIMAL}}}))}
+  const body=nodes(bdB);if(!hasLamp)body.push(H1('LAMPIRAN',{pb:true}),P('[Lampirkan kuesioner, data mentah, dan hasil olah data di sini]',{al:'l',i:true}));
+  sec(body,{footer:true,num:{start:1,fmt:'d'}})}
+ /* ===== LAPORAN KERJA PRAKTIK (mengikuti Template_Laporan_KP) ===== */
+ else if(kind==='kp'){
+  const prodi=val('prodi'),T=String(TT).toUpperCase();
+  sec([P('LAPORAN KERJA PRAKTIK',{b:true,sz:28,aft:240,ln:360}),P(T,{b:true,sz:26,aft:360,ln:360}),P('Diajukan Sebagai Salah Satu Syarat',{b:true,aft:0,ln:360}),P('Untuk Menyelesaikan Kerja Praktik',{b:true,aft:0,ln:360}),P('Pada Program Studi '+prodi,{b:true,aft:0,ln:360}),
+   P('[ LOGO KAMPUS ]',{bef:600,aft:600,i:true,sz:SZ-4,ln:360}),P('Disusun oleh:',{aft:120,ln:360}),P('Nama : '+val('nama'),{b:true,aft:0,ln:360}),P('NIM : '+val('nim'),{b:true,aft:0,ln:360}),
+   P('PROGRAM STUDI '+String(m.program&&/diploma/i.test(m.program)?'D3':'S1')+' '+prodi.toUpperCase(),{b:true,sz:28,bef:1300,aft:0,ln:360}),P(String(val('kampus')).toUpperCase(),{b:true,sz:28,aft:0,ln:360}),P(val('tahun'),{b:true,sz:28,aft:0,ln:360})]);
+  const setuju=[H1('PERSETUJUAN LAPORAN KERJA PRAKTIK',{pb:false,bef:0}),
+   kv([['Judul',TT],['Nama',val('nama')],['NIM',val('nim')],['Program Studi',prodi],['Program',val('program')],['Pembimbing',val('dosen')]],22),
+   P('Telah disetujui dan diterima oleh pembimbing.',{bef:360,aft:360,ln:360}),
+   grid([[[P('Mengetahui,',{aft:0}),P('Ketua Program Studi '+prodi+',',{aft:0}),...blank(4),P(val('kaprodi'),{aft:0,b:true,u:true}),P('NIDN. '+val('nidnk'),{aft:0})],
+          [P(dateLine().replace(/\.{5,}/,'...'),{aft:0}),P('Dosen Pembimbing,',{aft:0}),...blank(5),P(val('dosen'),{aft:0,b:true,u:true}),P('NIDN. '+val('nidn'),{aft:0})]]],[50,50])];
+  const closing=[P(val('kota')+', '+'................ '+val('tahun'),{al:'l',ind:{l:4535},bef:240,aft:0,ln:360}),P('Saya,',{al:'l',ind:{l:4535},aft:0,ln:360}),...blank(3),P(val('nama'),{al:'l',ind:{l:4535},aft:0,b:true,ln:360})];
+  const kataP=nodes(frB);
+  sec([...setuju,...kataP.map(x=>x),...closing],{footer:true,num:{start:1,fmt:'r'}});
+  const hasLamp=bdB.some(b=>b.t==='h'&&b.n===1&&/^LAMPIRAN/i.test(plain(b.text)));
+  const body=nodes(bdB);
+  if(!hasLamp){body.push(H1('LAMPIRAN DOKUMENTASI KEGIATAN',{pb:true}),P('[Lampirkan dokumentasi kegiatan di sini]',{al:'j',aft:120,ln:360}),{k:'fig',text:'[Sisipkan gambar di sini]'},NP('Gambar L.1 [Judul gambar]',{st:'gambar',b:true,sz:SZ-2,bef:80,aft:160,ln:240}))}
+  /* front section: persetujuan + kata pengantar; lalu daftar isi/tabel/gambar */
+  S[1].nodes.push(...TOC('DAFTAR ISI','h'),...TOC('DAFTAR TABEL','tabel'),...TOC('DAFTAR GAMBAR','gambar'));
+  sec(body,{footer:true,num:{start:1,fmt:'d'}})}
  /* ===== MAKALAH ===== */
  else if(kind==='makalah'){
   const names=String(m.anggota||'').split(/\n/).map(x=>x.trim()).filter(Boolean).map(x=>x.split(/\s*\|\s*/));
   const rows=[['MATA KULIAH',val('matkul')],['KELAS',val('kelas')],['KELOMPOK',val('kelompok')]];
-  const cover=[P('MAKALAH PENELITIAN',{bold:true,size:28,after:200}),P(String(TT).toUpperCase(),{bold:true,size:40,after:360,line:276}),logo(),kv(rows,28),P(' ',{after:120}),
-   new D.Table({width:{size:100,type:D.WidthType.PERCENTAGE},borders:NBS,rows:[new D.TableRow({children:[cellNB([P('NO',{bold:true,al:AL.LEFT,after:40})],10),cellNB([P('NAMA',{bold:true,al:AL.LEFT,after:40})],60),cellNB([P('NIM',{bold:true,al:AL.LEFT,after:40})],30)]}),...(names.length?names:[['[Nama anggota]','[NIM]']]).map((n,i)=>new D.TableRow({children:[cellNB([P(String(i+1)+'.',{al:AL.LEFT,after:40})],10),cellNB([P(n[0]||'',{al:AL.LEFT,after:40})],60),cellNB([P(n[1]||'',{al:AL.LEFT,after:40})],30)]}))]}),
-   P(' ',{before:900,after:0}),P(String(val('kampus')).toUpperCase(),{bold:true,size:28,after:60}),P(String(val('kota')).toUpperCase(),{bold:true,size:28,after:60}),P(val('tahun'),{bold:true,size:28,after:60})];
-  sections.push(sec(cover,{page:{}}));
-  const fk=bodyKids(frB).map(x=>x);
-  if(fk.length)sections.push(sec(fk,{footer:true,page:{pageNumbers:{start:2,formatType:D.NumberFormat.LOWER_ROMAN}}}));
-  sections.push(sec(bodyKids(bdB),{footer:true,page:{pageNumbers:{start:1,formatType:D.NumberFormat.DECIMAL}}}))}
- /* ===== JURNAL ===== */
+  const nm=(names.length?names:[['[Nama anggota]','[NIM]']]);
+  sec([P('MAKALAH PENELITIAN',{b:true,sz:28,aft:200}),P(String(TT).toUpperCase(),{b:true,sz:40,aft:360,ln:276}),logo(),kv(rows,28),P(' ',{aft:120}),
+   grid([[[P('NO',{b:true,al:'l',aft:40}),...nm.map((n,i)=>P((i+1)+'.',{al:'l',aft:40}))],[P('NAMA',{b:true,al:'l',aft:40}),...nm.map(n=>P(n[0]||'',{al:'l',aft:40}))],[P('NIM',{b:true,al:'l',aft:40}),...nm.map(n=>P(n[1]||'',{al:'l',aft:40}))]]],[10,60,30]),
+   P(' ',{bef:900,aft:0}),P(String(val('kampus')).toUpperCase(),{b:true,sz:28,aft:60}),P(String(val('kota')).toUpperCase(),{b:true,sz:28,aft:60}),P(val('tahun'),{b:true,sz:28,aft:60})]);
+  const fk=nodes(frB);if(fk.length)sec(fk,{footer:true,num:{start:2,fmt:'r'}});
+  sec(nodes(bdB),{footer:true,num:{start:1,fmt:'d'}})}
+ /* ===== JURNAL (mengikuti Template_Jurnal_Shopee) ===== */
  else if(kind==='jurnal'){
-  const au=String(m.penulis||'').split(/\s*,\s*/).filter(Boolean),em=String(m.email||'').split(/\s*,\s*/).filter(Boolean);
-  const head=[P(TT,{bold:true,size:36,after:120,line:276}),P(jEn||'[English title, max 10 words]',{bold:true,italics:true,size:28,after:200,line:276}),
-   P(au.length?au.map((a,i)=>a+(au.length>1?String(i+1):'')).join(', '):'[Penulis]',{bold:true,size:24,after:80}),
-   P(String(val('afiliasi')),{size:20,after:80,line:240}),P('e-mail: '+(em.length?em.map((e,i)=>(au.length>1?String(i+1):'')+e).join(', '):'[e-mail]'),{size:20,italics:true,after:300})];
-  sections.push(sec([...head,...bodyKids(bdB)],{footer:true,page:{pageNumbers:{start:1,formatType:D.NumberFormat.DECIMAL}}}))}
- /* ===== KERJA PRAKTIK ===== */
- else if(kind==='kp'){
-  const T=String(m.judul||TT).toUpperCase();
-  const cover=[P('LAPORAN KERJA PRAKTIK',{bold:true,size:28,after:240}),P(T,{bold:true,size:28,after:240,line:276}),P('Diajukan Sebagai Salah Satu Syarat',{after:0}),P('Untuk Menyelesaikan Kerja Praktik',{after:0}),P('Pada Program Studi '+val('prodi'),{after:200}),logo(),P('Disusun oleh:',{bold:true,before:200,after:160}),kv([['Nama',val('nama')],['NIM',val('nim')]],22),P(' ',{before:400,after:0}),P('PROGRAM STUDI S1 '+String(val('prodi')).toUpperCase(),{bold:true,after:60}),P(String(val('kampus')).toUpperCase(),{bold:true,after:60}),P(val('tahun'),{bold:true,after:0})];
-  sections.push(sec(cover,{page:{}}));
-  const setuju=[H1('PERSETUJUAN LAPORAN KERJA PRAKTIK',{pb:true}),kv([['Judul',T],['Nama',val('nama')],['NIM',val('nim')],['Program Studi',val('prodi')],['Pembimbing',val('dosen')]],30),P('Telah disetujui dan diterima oleh pembimbing.',{al:AL.LEFT,before:200,after:200}),
-   P('Mengetahui,',{al:AL.LEFT,after:0}),P('Ketua Program Studi '+val('prodi'),{al:AL.LEFT,after:0}),P(' ',{after:0}),P(' ',{after:0}),P(' ',{after:0}),P(val('kaprodi'),{al:AL.LEFT,after:0,bold:true}),P('NIDN. '+val('nidnk'),{al:AL.LEFT,after:200}),
-   P(val('kota')+', ................ '+val('tahun'),{al:AL.RIGHT,after:0}),P('Dosen Pembimbing,',{al:AL.RIGHT,after:0}),P(' ',{after:0}),P(' ',{after:0}),P(' ',{after:0}),P(val('dosen'),{al:AL.RIGHT,after:0,bold:true}),P('NIDN. '+val('nidn'),{al:AL.RIGHT,after:0})];
-  const front=[...setuju,...bodyKids(frB),...tocKids('DAFTAR ISI',{headingStyleRange:'1-3'}),...(capT?tocKids('DAFTAR TABEL',{stylesWithLevels:[new D.StyleLevel('Caption Tabel',1)]}):[]),...(capG?tocKids('DAFTAR GAMBAR',{stylesWithLevels:[new D.StyleLevel('Caption Gambar',1)]}):[])];
-  sections.push(sec(front,{footer:true,page:{pageNumbers:{start:2,formatType:D.NumberFormat.LOWER_ROMAN}}}));
-  sections.push(sec(bodyKids(bdB),{footer:true,page:{pageNumbers:{start:1,formatType:D.NumberFormat.DECIMAL}}}))}
-/* ===== MEDIASI ===== */
- else if(kind==='mediasi'){
-  const T=String(m.judul||TT).toUpperCase();
-  const cover=[P('LAPORAN MEDIASI',{bold:true,size:28,after:240}),P(T,{bold:true,size:28,after:240,line:276}),P('Disusun untuk memenuhi tugas pada Program Studi '+val('prodi'),{after:200,line:276}),logo(),P('Disusun oleh:',{bold:true,before:200,after:160}),kv([['Nama',val('nama')],['NIM',val('nim')]],22),P(' ',{before:400,after:0}),P(String(val('kampus')).toUpperCase(),{bold:true,after:60}),P(String(val('kota')).toUpperCase(),{bold:true,after:60}),P(val('tahun'),{bold:true,after:0})];
-  sections.push(sec(cover,{page:{}}));
-  const setuju=[H1('HALAMAN PERSETUJUAN',{pb:true}),P(T,{bold:true,after:240,line:276}),kv([['Nama',val('nama')],['NIM',val('nim')],['Program Studi',val('prodi')],['Dosen pembimbing',val('dosen')]],30),P('Telah disetujui oleh dosen pembimbing.',{al:AL.LEFT,before:200,after:200}),
-   P(val('kota')+', ................ '+val('tahun'),{al:AL.RIGHT,after:0}),P('Dosen Pembimbing,',{al:AL.RIGHT,after:0}),P(' ',{after:0}),P(' ',{after:0}),P(' ',{after:0}),P(val('dosen'),{al:AL.RIGHT,after:0,bold:true}),P('NIDN. '+val('nidn'),{al:AL.RIGHT,after:0})];
-  const front=[...setuju,...bodyKids(frB),...tocKids('DAFTAR ISI',{headingStyleRange:'1-3'})];
-  sections.push(sec(front,{footer:true,page:{pageNumbers:{start:2,formatType:D.NumberFormat.LOWER_ROMAN}}}));
-  sections.push(sec(bodyKids(bdB),{footer:true,page:{pageNumbers:{start:1,formatType:D.NumberFormat.DECIMAL}}}))}
+  const au=String(m.penulis||'').split(/\s*,\s*/).filter(Boolean),em=String(m.email||'').split(/\s*[,;]\s*/).filter(Boolean);
+  const head=[P(String(TT).toUpperCase(),{b:true,sz:28,aft:200,ln:276})];
+  (au.length?au:['[Nama Penulis 1]']).forEach((a,i)=>{head.push(P(a,{b:true,aft:0}),P(em[i]||'['+'email penulis '+(i+1)+']',{aft:60}))});
+  head.push(P(val('prodiuniv'),{aft:0,bef:120}),P(val('alamat'),{aft:0}),P(val('negara'),{aft:200}));
+  sec([...head,...nodes(bdB)],{footer:true,num:{start:1,fmt:'d'},header:[{t:val('jurnal'),b:true},{t:val('vol'),cl:'FF0000'},{t:val('issn')}]})}
  /* ===== PROPOSAL ===== */
  else{
   const keg=m.kegiatan||TT;
-  const cover=[P('PROPOSAL',{bold:true,size:32,after:120}),P(String(keg).toUpperCase(),{bold:true,size:32,after:240,line:276}),P('“'+TT+'”',{bold:true,size:28,after:240,line:276}),logo(),P(' ',{before:900,after:0}),P(String(val('prodi')).toUpperCase(),{bold:true,size:28,after:80}),P(String(val('fakultas')).toUpperCase(),{bold:true,size:28,after:80}),P(String(val('kampus')).toUpperCase(),{bold:true,size:28,after:80}),P(val('tahun'),{bold:true,size:24,after:80})];
-  sections.push(sec(cover,{page:{}}));
-  const bd={style:D.BorderStyle.SINGLE,size:4,color:'000000'};
-  const num=(n,a,b,sub)=>P([run(n+'.  ',{bold:false}),run(a+(b!==null?' : ':''))].concat(b!==null?[run(b,{bold:true})]:[]),{al:AL.LEFT,after:60,line:300,indent:{left:sub?1000:360,hanging:360}});
-  const persetujuan=[H1('HALAMAN PERSETUJUAN PROPOSAL',{pb:true}),P(' ',{after:120}),
+  sec([P('PROPOSAL',{b:true,sz:32,aft:120}),P(String(keg).toUpperCase(),{b:true,sz:32,aft:240,ln:276}),P('“'+TT+'”',{b:true,sz:28,aft:240,ln:276}),logo(),P(' ',{bef:900,aft:0}),P(String(val('prodi')).toUpperCase(),{b:true,sz:28,aft:80}),P(String(val('fakultas')).toUpperCase(),{b:true,sz:28,aft:80}),P(String(val('kampus')).toUpperCase(),{b:true,sz:28,aft:80}),P(val('tahun'),{b:true,sz:24,aft:80})]);
+  const num=(n,a,b,sub)=>NP([{t:n+'.  '},{t:a+(b!==null?' : ':'')},...(b!==null?[{t:b,b:true}]:[])],{al:'l',aft:60,ln:300,ind:{l:sub?1000:360,h:360}});
+  const sign2=(a,b)=>grid([[[P(a,{aft:0}),...blank(4),P('('+b[0]+')',{aft:0})],[P(b[2],{aft:0}),...blank(4),P('('+b[1]+')',{aft:0})]]],[50,50]);
+  const persetujuan=[H1('HALAMAN PERSETUJUAN PROPOSAL',{pb:true}),P(' ',{aft:120}),
    num('1','Nama Kegiatan',keg),num('2','Bidang','Kemahasiswaan'),num('a','Ketua Pelaksana',val('ketua'),1),num('b','Nama Lengkap',val('ketua'),1),num('c','NIM',val('nim'),1),num('d','Jurusan/Prodi',val('prodi'),1),num('e','HP/Email',val('hp'),1),
    num('3','Waktu Kegiatan',val('waktu')),num('4','Lokasi Kegiatan',val('lokasi')),num('5','Biaya Yang Diperlukan','Rp. '+val('biaya')),num('a','Sumber Dana Universitas','Rp. '+val('danaU'),1),num('b','Sumber Dana Lain','Rp. '+val('danaL'),1),
-   P(' ',{after:200}),P(val('kota')+', ................ '+val('tahun'),{al:AL.RIGHT,after:120}),P('Mengetahui,',{after:60}),sign([['Ketua Program Studi',...blank(4),'('+val('kaprodi')+')'],['Ketua Kegiatan',...blank(4),'('+val('ketua')+')']]),P(' ',{after:120}),P('Menyetujui,',{after:0}),P('Dekan',{after:0}),...blank(4),P('('+val('dekan')+')',{after:0})];
-  const front=[...persetujuan,...bodyKids(frB),...tocKids('DAFTAR ISI',{headingStyleRange:'1-3'})];
-  sections.push(sec(front,{footer:true,page:{pageNumbers:{start:2,formatType:D.NumberFormat.LOWER_ROMAN}}}));
-  const tail=[P(' ',{after:240}),P(val('kota')+', ................ '+val('tahun'),{al:AL.RIGHT,after:120}),P('Mengetahui,',{after:60}),sign([['Ketua Program Studi',...blank(4),'('+val('kaprodi')+')'],['Ketua Pelaksana',...blank(4),'('+val('ketua')+')']]),P(' ',{after:120}),P('Menyetujui,',{after:0}),P('Dekan',{after:0}),...blank(4),P('('+val('dekan')+')',{after:0})];
-  sections.push(sec([...bodyKids(bdB),...tail],{footer:true,page:{pageNumbers:{start:1,formatType:D.NumberFormat.DECIMAL}}}))}
+   P(' ',{aft:200}),P(dateLine(),{al:'r',aft:120}),P('Mengetahui,',{aft:60}),
+   grid([[[P('Ketua Program Studi',{aft:0}),...blank(4),P('('+val('kaprodi')+')',{aft:0})],[P('Ketua Kegiatan',{aft:0}),...blank(4),P('('+val('ketua')+')',{aft:0})]]],[50,50]),P(' ',{aft:120}),P('Menyetujui,',{aft:0}),P('Dekan',{aft:0}),...blank(4),P('('+val('dekan')+')',{aft:0})];
+  sec([...persetujuan,...nodes(frB),...TOC('DAFTAR ISI','h')],{footer:true,num:{start:2,fmt:'r'}});
+  const tail=[P(' ',{aft:240}),P(dateLine(),{al:'r',aft:120}),P('Mengetahui,',{aft:60}),
+   grid([[[P('Ketua Program Studi',{aft:0}),...blank(4),P('('+val('kaprodi')+')',{aft:0})],[P('Ketua Pelaksana',{aft:0}),...blank(4),P('('+val('ketua')+')',{aft:0})]]],[50,50]),P(' ',{aft:120}),P('Menyetujui,',{aft:0}),P('Dekan',{aft:0}),...blank(4),P('('+val('dekan')+')',{aft:0})];
+  sec([...nodes(bdB),...tail],{footer:true,num:{start:1,fmt:'d'}})}
+ return {K,TT,sections:S,kind}}
+
+/* ═══════════ Penyaji Word ═══════════ */
+async function renderDocx(model){
+ const D=await lib('docx'),{K,TT,sections:SS}=model,F=K.font,SZ=K.sz,AL=D.AlignmentType;
+ const A={c:AL.CENTER,l:AL.LEFT,r:AL.RIGHT,j:AL.JUSTIFIED};
+ const NB={style:D.BorderStyle.NONE,size:0,color:'FFFFFF'},NBS={top:NB,bottom:NB,left:NB,right:NB,insideHorizontal:NB,insideVertical:NB};
+ const BD={style:D.BorderStyle.SINGLE,size:4,color:'000000'},BDS={top:BD,bottom:BD,left:BD,right:BD};
+ const runs=(r,n)=>r.map(x=>x.br?new D.TextRun({break:1,text:'',font:F}):new D.TextRun({text:n.caps?String(x.t).toUpperCase():x.t,bold:!!(x.b||n.b),italics:!!(x.i||n.i),underline:(x.u||n.u)?{}:undefined,font:x.c?'Consolas':F,size:n.sz||SZ,color:x.cl||n.cl}));
+ const sp=(n,d)=>({lineRule:D.LineRuleType.AUTO,before:n.bef||0,after:n.aft===undefined?d:n.aft,line:n.ln||240});
+ const kindText=n=>n.lines?n.lines.map((t,i)=>i?[new D.TextRun({break:1,text:'',font:F}),new D.TextRun({text:t,bold:true,font:F,size:n.sz||SZ,allCaps:true})]:[new D.TextRun({text:t,bold:true,font:F,size:n.sz||SZ,allCaps:true})]).flat():[];
+ const cellP=(c,w)=>new D.TableCell({borders:{top:NB,bottom:NB,left:NB,right:NB},width:{size:w,type:D.WidthType.PERCENTAGE},margins:{top:40,bottom:40,left:80,right:80},children:rn(c)});
+ const shares=rows=>{const n=rows[0].length,w=Array(n).fill(0);rows.forEach(r=>r.forEach((c,i)=>{w[i]=Math.max(w[i],Math.min(36,Math.max(5,plain(c).length)))}));const t=w.reduce((a,b)=>a+b,0);let s=w.map(x=>Math.max(6,Math.round(x/t*100)));const f=s.reduce((a,b)=>a+b,0);s[s.indexOf(Math.max(...s))]+=100-f;return s};
+ const one=n=>{switch(n.k){
+  case 'p':return [new D.Paragraph({style:n.st==='tabel'?'CapTabel':n.st==='gambar'?'CapGambar':undefined,alignment:A[n.al||'c'],keepNext:n.keep,pageBreakBefore:n.pb,spacing:sp(n,120),indent:n.ind?{left:n.ind.l,firstLine:n.ind.f,hanging:n.ind.h}:undefined,children:runs(n.r,n)})];
+  case 'h':{
+   if(n.inl||n.lines){return [new D.Paragraph({heading:n.toc===false?undefined:D.HeadingLevel.HEADING_1,alignment:A[n.al||'l'],pageBreakBefore:!!n.pb,keepNext:true,spacing:{lineRule:D.LineRuleType.AUTO,before:n.bef===undefined?240:n.bef,after:n.aft===undefined?200:n.aft,line:276},children:kindText(Object.assign({},n,{sz:n.sz||SZ}))})]}
+   const H=[null,null,D.HeadingLevel.HEADING_2,D.HeadingLevel.HEADING_3,D.HeadingLevel.HEADING_4][n.n]||D.HeadingLevel.HEADING_2;
+   const base={heading:H,alignment:AL.LEFT,keepNext:true,spacing:{lineRule:D.LineRuleType.AUTO,before:n.bef,after:n.aft,line:n.ln||276}};
+   if(n.num){const lv=n.n,left=lv<=2?720:(lv===3?1134:1304);return [new D.Paragraph(Object.assign(base,{indent:{left,hanging:left},children:[new D.TextRun({text:n.num,bold:true,font:F,size:SZ}),new D.TextRun({children:[new D.Tab()],font:F,size:SZ}),...runs(RI(n.ttl),{b:true,sz:SZ})]}))]}
+   return [new D.Paragraph(Object.assign(base,{children:runs(n.r,{b:true,i:n.it,sz:SZ})}))]}
+  case 'li':return [new D.Paragraph({alignment:AL.JUSTIFIED,bullet:{level:n.lvl},spacing:sp(n,60),children:runs(n.r,n)})];
+  case 'ol':return [new D.Paragraph({alignment:AL.JUSTIFIED,indent:{left:567+n.lvl*360,hanging:397},spacing:sp(n,60),children:[new D.TextRun({text:n.n+'.  ',font:F,size:SZ}),...runs(n.r,n)]})];
+  case 'ref':return [new D.Paragraph({alignment:AL.JUSTIFIED,indent:{left:n.hang,hanging:n.hang},spacing:sp(n,120),children:runs(n.r,n)})];
+  case 'q':return [new D.Paragraph({indent:{left:567},spacing:{lineRule:D.LineRuleType.AUTO,after:100},children:runs(n.r,{i:true})})];
+  case 'code':return n.lines.map(l=>new D.Paragraph({spacing:{lineRule:D.LineRuleType.AUTO,after:0},children:[new D.TextRun({text:l||' ',font:'Consolas',size:19})]}));
+  case 'sp':return [new D.Paragraph({spacing:{lineRule:D.LineRuleType.AUTO,after:n.aft||120},children:[new D.TextRun({text:' ',font:F,size:SZ})]})];
+  case 'fig':return [new D.Table({width:{size:100,type:D.WidthType.PERCENTAGE},rows:[new D.TableRow({cantSplit:true,height:{value:2700,rule:D.HeightRule.ATLEAST},children:[new D.TableCell({borders:BDS,verticalAlign:D.VerticalAlign.CENTER,children:[new D.Paragraph({alignment:AL.CENTER,spacing:{after:0,line:240,lineRule:D.LineRuleType.AUTO},children:[new D.TextRun({text:n.text,italics:true,color:'666666',font:F,size:SZ-2})]})]})]})]})];
+  case 'tbl':{const rows=n.rows,nc=rows[0].length,sh=shares(rows);
+   return [new D.Table({width:{size:100,type:D.WidthType.PERCENTAGE},rows:rows.map((r,ri)=>new D.TableRow({tableHeader:ri===0,cantSplit:true,children:Array.from({length:nc},(_,i)=>new D.TableCell({borders:BDS,width:{size:sh[i],type:D.WidthType.PERCENTAGE},margins:{top:40,bottom:40,left:80,right:80},shading:ri===0?{type:D.ShadingType.CLEAR,fill:'D9D9D9'}:undefined,children:[new D.Paragraph({alignment:ri===0?AL.CENTER:AL.LEFT,spacing:{lineRule:D.LineRuleType.AUTO,after:0,line:240},children:runs(RI(r[i]||''),{b:ri===0,sz:n.sz})})]}))}))})]}
+  case 'kv':return [new D.Table({width:{size:100,type:D.WidthType.PERCENTAGE},borders:NBS,rows:n.rows.map(([a,b])=>new D.TableRow({children:[cellP([NP(a,{al:'l',aft:40,ln:276})],n.wk),cellP([NP(':',{al:'l',aft:40})],4),cellP([NP(b,{al:'l',aft:40,ln:276})],100-n.wk-4)]}))})];
+  case 'grid':return [new D.Table({width:{size:100,type:D.WidthType.PERCENTAGE},borders:NBS,rows:n.rows.map(r=>new D.TableRow({cantSplit:true,children:r.map((c,i)=>cellP(c,n.w[i]))}))})];
+  case 'toc':return [new D.TableOfContents(n.label||'Daftar',n.mode==='h'?{hyperlink:true,headingStyleRange:'1-3'}:{hyperlink:true,stylesWithLevels:[new D.StyleLevel(n.mode==='tabel'?'Caption Tabel':'Caption Gambar',4)]})];
+  default:return []}};
+ const rn=ns=>ns.flatMap(one);
+ const W=11906-K.margin.left-K.margin.right;
+ const footer=()=>new D.Footer({children:[new D.Paragraph({alignment:AL.CENTER,children:[new D.TextRun({children:[D.PageNumber.CURRENT],font:F,size:SZ-4})]})]});
+ const mkHeader=ls=>new D.Header({children:ls.map((l,i)=>new D.Paragraph({alignment:AL.RIGHT,spacing:{after:0,line:240,lineRule:D.LineRuleType.AUTO},border:i===ls.length-1?{bottom:{style:D.BorderStyle.SINGLE,size:8,color:'000000',space:4}}:undefined,children:[new D.TextRun({text:l.t,bold:!!l.b,color:l.cl,font:F,size:18})]}))});
+ const sections=SS.map(s=>{
+  const o={properties:{page:Object.assign({size:{width:11906,height:16838},margin:Object.assign({header:K.hdrDist||709,footer:709},K.margin)},s.num?{pageNumbers:{start:s.num.start,formatType:s.num.fmt==='r'?D.NumberFormat.LOWER_ROMAN:D.NumberFormat.DECIMAL}}:{})},children:rn(s.nodes)};
+  if(s.footer)o.footers={default:footer()};
+  if(s.header)o.headers={default:mkHeader(s.header)};
+  return o});
  const hs=(id,size,extra)=>({id,name:'Heading '+id.slice(-1),basedOn:'Normal',next:'Normal',quickFormat:true,run:Object.assign({font:F,size,bold:true,color:'000000'},extra||{}),paragraph:{spacing:{lineRule:D.LineRuleType.AUTO,before:200,after:100}}});
  const cap=(id,name)=>({id,name,basedOn:'Normal',next:'Normal',quickFormat:false,run:{font:F,size:SZ-2,bold:true,color:'000000'}});
- const doc=new D.Document({creator:'FaturOps',title:TT,description:DOCT[kind].name+' mengikuti template',features:{updateFields:true},
-  styles:{default:{document:{run:{font:F,size:SZ},paragraph:{spacing:{lineRule:D.LineRuleType.AUTO,line:K.line}}}},paragraphStyles:[hs('Heading1',SZ),hs('Heading2',SZ),hs('Heading3',SZ,{italics:false}),hs('Heading4',SZ,{italics:true}),cap('CapTabel','Caption Tabel'),cap('CapGambar','Caption Gambar')]},
+ const toc=(id,name,left,bold)=>({id,name,basedOn:'Normal',next:'Normal',quickFormat:false,run:{font:F,size:SZ,bold:!!bold},paragraph:{indent:{left,right:567},tabStops:[{type:D.TabStopType.RIGHT,position:W,leader:D.LeaderType.DOT}],spacing:{lineRule:D.LineRuleType.AUTO,after:60,line:276}}});
+ const doc=new D.Document({creator:'FaturOps',title:TT,description:K.name+' mengikuti template',features:{updateFields:true},
+  styles:{default:{document:{run:{font:F,size:SZ},paragraph:{spacing:{lineRule:D.LineRuleType.AUTO,line:K.line}}}},paragraphStyles:[hs('Heading1',SZ),hs('Heading2',SZ),hs('Heading3',SZ,{italics:false}),hs('Heading4',SZ,{italics:true}),cap('CapTabel','Caption Tabel'),cap('CapGambar','Caption Gambar'),toc('TOC1','toc 1',0,true),toc('TOC2','toc 2',280,false),toc('TOC3','toc 3',700,false),toc('TOC4','toc 4',0,false)]},
   sections});
  return D.Packer.toBlob(doc)}
 
-/* ── PDF dokumen akademik: file .pdf diunduh langsung; font, margin, dan urutan halaman mengikuti template Word ── */
-async function docPrintPdf(kind,md,meta,title){
- const K=DOCT[kind],m=meta||{};
- const JS=await lib('jspdf');
- md=normMd(md);let jId='',jEn='';
- if(kind==='jurnal'){md=md.replace(/^\s*JUDUL\s*:\s*(.+)$/mi,(a,b)=>{jId=b.trim();return ''}).replace(/^\s*TITLE\s*:\s*(.+)$/mi,(a,b)=>{jEn=b.trim();return ''})}
- const TT=(kind==='jurnal'?jId:'')||m.judul||m.kegiatan||title||'[Judul]';
- const B=parseMd(md);
- const useToc=kind==='skripsi'||kind==='kp'||kind==='proposal';
- const hasPers=kind==='kp'||kind==='mediasi';
- const hl=B.filter(b=>b.t==='h'&&b.n<=3);
- const tw=t=>t/20;
- const SZ=K.sz/2,FI=K.indent?tw(K.indent):0;
- const build=(tocPg)=>{
-  const doc=new JS({unit:'pt',format:'a4',compress:true});
-  const PW=doc.internal.pageSize.getWidth(),PH=doc.internal.pageSize.getHeight();
-  const L=tw(K.margin.left),R=PW-tw(K.margin.right),TOP=tw(K.margin.top),BOT=PH-tw(K.margin.bottom),W=R-L;
-  const LH=SZ*1.15*(K.line/240);
-  let y=TOP,pg=1,hi=0;const headPg=[];
-  const font=(st,sz)=>{doc.setFont('times',st||'normal');doc.setFontSize(sz||SZ)};
-  const newPage=()=>{doc.addPage();pg++;y=TOP};
-  const ensure=h=>{if(y+h>BOT)newPage()};
-  const lines=(t,w)=>doc.splitTextToSize(String(t),Math.max(40,w));
-  const para=(t,o)=>{o=o||{};const sz=o.sz||SZ;font(o.st,sz);const left=o.left||0,first=o.first||0,hang=o.hang||0;
-    const ls=lines(t,W-left-Math.max(first,hang));const lh=LH*(sz/SZ);
-    ls.forEach((ln,i)=>{ensure(lh);const x=L+left+(i===0?first:hang);
-      if(o.al==='center')doc.text(ln,PW/2,y,{align:'center'});else doc.text(ln,x,y);y+=lh});
-    y+=o.after==null?6:o.after};
-  const heading=(t,n,rec,pb)=>{if(pb)newPage();y+=n===1?10:6;ensure(LH*2);
-    if(rec&&n<=3){headPg[hi]=pg;hi++}
-    const al=n===1&&K.h1align==='center'?'center':'left';
-    para(n===1?String(t).toUpperCase():t,{st:n>=3?'bolditalic':'bold',al,after:n===1?8:4})};
-  const table=rows=>{const n=rows[0].length,cw=W/n,pad=3,fs=SZ-2;
-    rows.forEach((r,ri)=>{font(ri===0?'bold':'normal',fs);
-      const cells=r.map(c=>doc.splitTextToSize(plain(c),cw-2*pad));
-      const h=Math.max(...cells.map(c=>c.length))*fs*1.25+2*pad;
-      ensure(h);
-      r.forEach((c,ci)=>{const x=L+ci*cw;
-        if(ri===0){doc.setFillColor(230,230,230);doc.rect(x,y,cw,h,'F')}
-        doc.setDrawColor(0);doc.rect(x,y,cw,h);
-        font(ri===0?'bold':'normal',fs);
-        cells[ci].forEach((ln,li)=>doc.text(ln,x+pad,y+pad+fs*0.95+li*fs*1.25))});
-      y+=h});
-    y+=8};
-  // sampul
-  const cc=(t,st,sz,gap)=>{font(st,sz);lines(t,W).forEach(ln=>{doc.text(ln,PW/2,cy,{align:'center'});cy+=sz*1.35});cy+=gap||0};
-  let cy=PH*0.24;
-  cc(K.name.toUpperCase(),'bold',SZ+2,28);
-  cc(String(TT).toUpperCase(),'bold',SZ+4,40);
-  ['nama','nim','ketua','prodi','fakultas','matkul','kelas','kelompok','penulis'].forEach(k=>{const f=K.fields.find(x=>x[0]===k);if(m[k]&&f)cc(f[1]+': '+m[k],'normal',SZ,0)});
-  cy+=30;
-  const camp=m.kampus||((K.fields.find(f=>f[0]==='kampus')||[])[2])||'';
-  if(camp)cc(camp.toUpperCase(),'bold',SZ,6);
-  if(m.kota)cc(String(m.kota).toUpperCase(),'bold',SZ,6);
-  cc(String(m.tahun||YR),'bold',SZ,0);
-  // persetujuan
-  if(hasPers){newPage();
-    heading(kind==='kp'?'PERSETUJUAN LAPORAN KERJA PRAKTIK':'HALAMAN PERSETUJUAN',1,false);
-    [['Judul',TT],['Nama',m.nama],['NIM',m.nim],['Program Studi',m.prodi],['Pembimbing',m.dosen]].filter(r=>r[1]).forEach(([a,v])=>para(a+' : '+v,{after:4}));
-    para('Telah disetujui dan diterima oleh pembimbing.',{after:18});
-    const sg=(lab,nm,nid)=>{para(lab,{left:W/2,after:0});y+=LH*2;para(nm||'....................',{left:W/2,st:'bold',after:0});para('NIDN. '+(nid||'..........'),{left:W/2,after:14})};
-    if(kind==='kp')sg('Ketua Program Studi '+(m.prodi||''),m.kaprodi,m.nidnk);
-    sg('Dosen Pembimbing',m.dosen,m.nidn);}
-  // daftar isi
-  if(useToc){newPage();heading('DAFTAR ISI',1,false);
-    hl.forEach((h,i)=>{const x=L+(h.n-1)*18,label=plain(h.text),pn=(tocPg&&tocPg[i]!=null)?String(tocPg[i]-1):'';
-      font('normal',SZ);const ls=lines(label,W-(h.n-1)*18-40);
-      ls.forEach((ln,li)=>{ensure(LH);doc.text(ln,x,y);
-        if(li===ls.length-1&&pn){const wd=doc.getTextWidth(ln)+6;doc.text(pn,R,y,{align:'right'});
-          const dot=doc.getTextWidth('.');const nd=Math.max(0,Math.floor((R-40-(x+wd))/dot));doc.text('.'.repeat(nd),x+wd,y)}
-        y+=LH});
-      y+=3})}
-  // isi
-  if(useToc||hasPers){newPage()}
-  let inRef=false;
-  for(const b of B){
-   if(b.t==='h'){const T=plain(b.text);inRef=/DAFTAR PUSTAKA|DAFTAR RUJUKAN/i.test(T);const brk=b.n===1&&(kind==='skripsi'||kind==='kp'||(kind==='proposal'&&/KATA PENGANTAR|LATAR BELAKANG/i.test(T)));heading(T,b.n,b.n<=3,brk);continue}
-   if(b.t==='p'){const t=plain(b.text);
-    if(/^(Tabel|Table|Gambar|Figure)\s/i.test(t)){para(t,{st:'bold',sz:SZ-2,al:'center'});continue}
-    if(inRef||/^\[\d+\]/.test(t)){para(t,{hang:36,after:6});continue}
-    para(t,{first:FI,after:6});continue}
-   if(b.t==='li'){const t=plain(b.text);if(inRef)para(t,{hang:36,after:6});else para('•  '+t,{left:18,hang:10,after:3});continue}
-   if(b.t==='ol'){para(b.n+'.  '+plain(b.text),{left:18,hang:14,after:3});continue}
-   if(b.t==='quote'){para(plain(b.text),{left:36,after:6});continue}
-   if(b.t==='code'){font('courier','normal',SZ-2);b.text.split('\n').forEach(ln=>{ensure(LH);doc.text(ln,L+18,y);y+=LH*0.8});y+=6;continue}
-   if(b.t==='table'){table(b.rows);continue}
-  }
-  for(let i=2;i<=pg;i++){doc.setPage(i);font('normal',SZ-2);doc.text(String(i-1),PW/2,PH-tw(K.margin.bottom)/2,{align:'center'})}
-  return {doc,headPg,pages:pg};
- };
- const r1=build(null);
- const r2=useToc?build(r1.headPg):r1;
- r2.doc.save(slug(TT)+'.pdf');
-}
+/* ═══════════ Penyaji PDF (struktur, nomor halaman, dan daftar isi sama dengan Word) ═══════════ */
+const FONTCDN={Tinos:['https://cdn.jsdelivr.net/npm/@expo-google-fonts/tinos@0.4.2/','Tinos'],Caladea:['https://cdn.jsdelivr.net/npm/@expo-google-fonts/caladea@0.4.2/','Caladea']};
+const FSTY=[['normal','400Regular'],['bold','700Bold'],['italics','400Regular_Italic'],['bolditalics','700Bold_Italic']];
+const b64=buf=>{let s='';const u=new Uint8Array(buf);for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)};
+const fontMem={};
+async function pdfFont(fam){
+ if(fontMem[fam])return fontMem[fam];
+ const M=await pdfLib(),[base,nm]=FONTCDN[fam],def={},canv={};
+ await Promise.all(FSTY.map(async([st,fn])=>{
+  const r=await fetch(base+fn+'/'+nm+'_'+fn+'.ttf');if(!r.ok)throw new Error('font '+fn+' HTTP '+r.status);const buf=await r.arrayBuffer();
+  const file=nm+'-'+fn+'.ttf';M.vfs[file]=b64(buf);def[st]=file;
+  try{const ff=new FontFace('Tg'+fam,buf,{weight:/Bold/.test(fn)?'700':'400',style:/Italic/.test(fn)?'italic':'normal'});await ff.load();document.fonts.add(ff)}catch(e){}}));
+ M.fonts=Object.assign({Roboto:{normal:'Roboto-Regular.ttf',bold:'Roboto-Medium.ttf',italics:'Roboto-Italic.ttf',bolditalics:'Roboto-MediumItalic.ttf'}},M.fonts||{},{[fam]:def});
+ return fontMem[fam]={fam}}
+let _cv=null;
+const meas=(t,pt,bold,fam)=>{try{_cv=_cv||document.createElement('canvas').getContext('2d');_cv.font=(bold?'700 ':'400 ')+pt+'px Tg'+fam+',serif';return _cv.measureText(t).width}catch(e){return String(t).length*pt*.5}};
+async function renderPdf(model){
+ const {K,TT,sections:SS}=model,fam=PDF_FONT[K.font]||'Tinos',M=await pdfLib();
+ try{await pdfFont(fam)}catch(e){throw new Error('Font PDF gagal dimuat ('+e.message+'). Periksa koneksi internet lalu coba lagi.')}
+ const LF=fam==='Caladea'?.86:1,pt=v=>v/20,SZp=K.sz/2,mg=K.margin,CW=pt(11906-mg.left-mg.right);
+ /* kumpulkan heading dan keterangan untuk daftar isi */
+ let hid=0,cid=0;const HEAD=[],TAB=[],GAM=[];
+ SS.forEach(s=>s.nodes.forEach(n=>{
+  if(n.k==='h'&&n.toc!==false&&n.n<=3){n._id='h'+(hid++);const txt=n.lines?n.lines.join(' '):plain(n.r.map(x=>x.t).join(''));HEAD.push({id:n._id,n:n.n,num:n.num||'',ttl:n.num?n.ttl:txt,txt});}
+  if(n.k==='p'&&n.st){n._id='c'+(cid++);const e={id:n._id,txt:n.r.map(x=>x.t).join('')};(n.st==='tabel'?TAB:GAM).push(e)}}));
+ const runsP=(r,n)=>r.map(x=>x.br?{text:'\n'}:{text:n.caps?String(x.t).toUpperCase():x.t,bold:!!(x.b||n.b),italics:!!(x.i||n.i),decoration:(x.u||n.u)?'underline':undefined,color:x.cl||n.cl});
+ const mgn=(n,d)=>[0,pt(n.bef||0),0,pt(n.aft===undefined?d:n.aft)];
+ const al=a=>({c:'center',l:'left',r:'right',j:'justify'}[a||'c']);
+ const brk=()=>({text:' ',fontSize:.01,pageBreak:'before',lineHeight:.01});
+ const shares=rows=>{const nc=rows[0].length,w=Array(nc).fill(0);rows.forEach(r=>r.forEach((c,i)=>{w[i]=Math.max(w[i],Math.min(36,Math.max(5,plain(c).length)))}));const t=w.reduce((a,b)=>a+b,0);return w.map(x=>Math.max(.06,x/t))};
+ const dots=(txt,avail,pt1,bold)=>{const w=meas(txt+' ',pt1,bold,fam),dw=meas('.',pt1,false,fam)||pt1*.25,line=w%avail||0;const n=Math.floor((avail-line-4)/dw);return n>3?'.'.repeat(n):''};
+ let lab=()=>'';
+ const tocBuild=(n)=>{const items=n.mode==='h'?HEAD:(n.mode==='tabel'?TAB:GAM),out=[];
+  for(const e of items){
+   const lv=n.mode==='h'?e.n:4,ind=lv===2?14:lv===3?35:0,nw=e.num?(lv===2?28:38):0,bold=n.mode==='h'&&lv===1,fs=SZp,pgw=26;
+   const title=n.mode==='h'?e.ttl:e.txt,avail=CW-ind-nw-pgw-4;
+   const cols=[];if(ind)cols.push({width:ind,text:''});if(nw)cols.push({width:nw,text:e.num,bold,fontSize:fs});
+   cols.push({width:'*',text:title+' '+dots(title,avail,fs,bold),bold,fontSize:fs,linkToDestination:e.id},{width:pgw,text:lab(pageOf(e.id)),alignment:'right',bold,fontSize:fs});
+   out.push({columns:cols,columnGap:0,lineHeight:1.15,margin:[0,0,0,3]})}
+  return out};
+ let pages={};const pageOf=id=>pages[id]||0;
+ const one=(n)=>{switch(n.k){
+  case 'p':{const o={text:runsP(n.r,n),alignment:al(n.al),fontSize:(n.sz||K.sz)/2,lineHeight:(n.ln||240)*LF/240,margin:mgn(n,120)};
+   if(n.ind){o.margin[0]=pt(n.ind.l||0);if(n.ind.f)o.leadingIndent=pt(n.ind.f);if(n.ind.h){o.leadingIndent=-pt(n.ind.h);o.margin[0]=pt((n.ind.l||0))}}
+   if(n._id)o.id=n._id;if(n.st==='tabel'||n.keep)o.headlineLevel=1;
+   return n.pb?[brk(),o]:[o]}
+  case 'h':{const txt=n.lines?n.lines.join('\n'):null;let o;
+   if(n.lines)o={text:n.lines.map(t=>(n.caps||true)?t.toUpperCase():t).join('\n'),bold:true,alignment:al(n.al),fontSize:(n.sz||K.sz)/2,lineHeight:276*LF/240,margin:[0,pt(n.bef===undefined?240:n.bef),0,pt(n.aft===undefined?200:n.aft)]};
+   else if(n.num){const left=pt(n.n<=2?720:n.n===3?1134:1304);o={text:[{text:n.num+'\t',bold:true},...runsP(RI(n.ttl),{b:true})],bold:true,alignment:'left',fontSize:SZp,lineHeight:(n.ln||276)*LF/240,margin:[left,pt(n.bef),0,pt(n.aft)],leadingIndent:-left};
+    o={columns:[{width:left,text:n.num,bold:true},{width:'*',text:runsP(RI(n.ttl),{b:true}),bold:true}],columnGap:0,fontSize:SZp,lineHeight:(n.ln||276)*LF/240,margin:[0,pt(n.bef),0,pt(n.aft)]}}
+   else o={text:runsP(n.r,{b:true,i:n.it}),bold:true,alignment:'left',fontSize:SZp,lineHeight:(n.ln||276)*LF/240,margin:[0,pt(n.bef),0,pt(n.aft)]};
+   if(n._id)o.id=n._id;o.headlineLevel=1;return n.pb?[brk(),o]:[o]}
+  case 'li':return [{columns:[{width:14,text:'•'},{width:'*',text:runsP(n.r,n),alignment:'justify'}],columnGap:0,fontSize:SZp,lineHeight:(n.ln||240)*LF/240,margin:[pt(567+n.lvl*360-397),0,0,pt(n.aft===undefined?60:n.aft)]}];
+  case 'ol':return [{columns:[{width:pt(397),text:n.n+'.'},{width:'*',text:runsP(n.r,n),alignment:'justify'}],columnGap:0,fontSize:SZp,lineHeight:(n.ln||240)*LF/240,margin:[pt(567+n.lvl*360-397),0,0,pt(n.aft===undefined?60:n.aft)]}];
+  case 'ref':return [{text:runsP(n.r,n),alignment:'justify',fontSize:SZp,lineHeight:1,leadingIndent:-pt(n.hang),margin:[pt(n.hang),0,0,pt(n.aft===undefined?120:n.aft)]}];
+  case 'q':return [{text:runsP(n.r,{i:true}),margin:[pt(567),0,0,5]}];
+  case 'code':return [{text:n.lines.join('\n'),fontSize:9.5,margin:[0,0,0,5],preserveLeadingSpaces:true}];
+  case 'sp':return [{text:' ',fontSize:SZp,margin:[0,0,0,0]}];
+  case 'fig':return [{table:{widths:['*'],heights:[135],body:[[{text:n.text,alignment:'center',italics:true,color:'#666666',fontSize:SZp-1,margin:[0,57,0,0]}]]},layout:{hLineWidth:()=>.5,vLineWidth:()=>.5},margin:[0,4,0,0]}];
+  case 'tbl':{const sh=shares(n.rows),nc=n.rows[0].length,fs=n.sz/2;
+   return [{table:{headerRows:1,dontBreakRows:true,widths:sh.map(x=>x*CW),body:n.rows.map((r,ri)=>Array.from({length:nc},(_,i)=>({text:runsP(RI(r[i]||''),{b:ri===0}),alignment:ri===0?'center':'left',fontSize:fs,lineHeight:1,fillColor:ri===0?'#D9D9D9':null,margin:[3,2,3,2]})))},layout:{hLineWidth:()=>.5,vLineWidth:()=>.5,hLineColor:()=>'#000000',vLineColor:()=>'#000000'}}]}
+  case 'kv':{const wk=CW*n.wk/100;return [{table:{widths:[wk,10,'*'],body:n.rows.map(([a,b])=>[{text:a,lineHeight:276*LF/240,fontSize:SZp},{text:':',fontSize:SZp},{text:b,lineHeight:276*LF/240,fontSize:SZp}])},layout:{hLineWidth:()=>0,vLineWidth:()=>0,paddingTop:()=>2,paddingBottom:()=>2,paddingLeft:()=>0,paddingRight:()=>2},margin:[0,0,0,4]}]}
+  case 'grid':return [{table:{dontBreakRows:true,widths:n.w.map(x=>CW*x/100),body:n.rows.map(r=>r.map(c=>({stack:c.flatMap(one),margin:[2,0,2,0]})))},layout:{hLineWidth:()=>0,vLineWidth:()=>0,paddingLeft:()=>0,paddingRight:()=>0,paddingTop:()=>0,paddingBottom:()=>0}}];
+  case 'toc':return tocBuild(n);
+  default:return []}};
+ const ids=SS.map((s,i)=>'sec'+i);
+ const build=()=>{const out=[];SS.forEach((s,i)=>{if(i)out.push(brk());out.push({text:' ',fontSize:.01,lineHeight:.01,id:ids[i]});const arr=[];for(let q=0;q<s.nodes.length;q++){const n=s.nodes[q],nx=s.nodes[q+1];if(n.k==='p'&&n.st==='tabel'&&nx&&nx.k==='tbl'){const a=one(n),b=one(nx),w={unbreakable:true,stack:[].concat(a,b)};if(a[0]&&a[0].id){w.id=a[0].id;delete a[0].id}arr.push(w);q++}else arr.push(...one(n))}if(arr[0]&&arr[0].pageBreak==='before')arr.shift();out.push(...arr)});return out};
+ /* nomor halaman sesuai bagian: Romawi untuk halaman depan, angka untuk isi */
+ const mkLab=()=>(phys)=>{let si=-1;for(let i=0;i<SS.length;i++)if(pages[ids[i]]&&pages[ids[i]]<=phys)si=i;if(si<0)return '';const s=SS[si];if(!s.num)return '';const v=s.num.start+(phys-pages[ids[si]]);return s.num.fmt==='r'?roman(v):String(v)};
+ const hdr=SS.find(s=>s.header);
+ const secOf=(cur)=>{let si=-1;for(let i=0;i<SS.length;i++)if(pages[ids[i]]&&pages[ids[i]]<=cur)si=i;return si<0?null:SS[si]};
+ const def=()=>({pageSize:'A4',pageMargins:[pt(mg.left),pt(mg.top),pt(mg.right),pt(mg.bottom)],info:{title:TT,author:'FaturOps',creator:'FaturOps'},
+  defaultStyle:{font:fam,fontSize:SZp,lineHeight:K.line*LF/240},content:build(),
+  footer:(cur)=>{const s=secOf(cur);if(!s||!s.footer)return null;const l=lab(cur);return l?{text:l,alignment:'center',fontSize:SZp-2,margin:[0,Math.max(0,pt(mg.bottom)-pt(709)-SZp),0,0]}:null},
+  header:hdr?(cur)=>({margin:[pt(mg.left),pt(K.hdrDist||567),pt(mg.right),0],stack:[...hdr.header.map(l=>({text:l.t,bold:!!l.b,color:l.cl?'#'+l.cl:undefined,alignment:'right',fontSize:9,lineHeight:1})),{canvas:[{type:'line',x1:0,y1:3,x2:CW,y2:3,lineWidth:.9}]}]}):undefined,
+  pageBreakBefore:(node,following)=>{if(node.id&&node.pageNumbers&&node.pageNumbers.length)pages[node.id]=node.pageNumbers[0];return !!(node.headlineLevel&&following&&following.length===0)}});
+ /* lintasan 1: ukur halaman; lintasan 2: tulis nomor halaman yang benar */
+ const gen=(d)=>new Promise((ok,no)=>{try{M.createPdf(d).getBlob(ok)}catch(e){no(e)}});
+ pages={};lab=()=>'';await gen(def());
+ const p1=Object.assign({},pages);pages=p1;lab=mkLab();
+ const blob=await gen(def());
+ return blob}
+async function docBlob(kind,md,meta,title){return renderDocx(docModel(kind,md,meta,title))}
+async function docPdf(kind,md,meta,title){return renderPdf(docModel(kind,md,meta,title))}
+
 /* ── Eksekusi tugas dokumen: AI menulis isi, template menata Word ── */
 const docClean=t=>String(t||'').replace(/^\s*```(?:markdown|md)?\s*\n([\s\S]*?)\n```\s*$/,'$1').trim();
 async function docWork(j){
  const kind=j.type,K=DOCT[kind];
  const ask=(p,mx)=>tv().claude([{role:'user',content:p}],SYS+DOC_RULES,mx,{web:true,tools:'web',timeout:170000});
- if(kind!=='skripsi'){j.note='✍️ Menulis '+K.name+' sesuai template…';paint();return docClean(await ask(plainPrompt(kind,j),DOC_SPEC[kind].tokens))}
- const seq=[{id:'depan',label:'halaman depan (motto, abstraksi, kata pengantar)',head:''}].concat(SK_BAB.map(b=>({id:b.id,label:b.label,head:'# '+b.h+'\n\n'})),[{id:'pustaka',label:'Daftar Pustaka',head:'# DAFTAR PUSTAKA\n\n'}]);
+ if(kind==='makalah'||kind==='proposal'){j.note='✍️ Menulis '+K.name+' sesuai template…';paint();return docClean(await ask(plainPrompt(kind,j),DOC_SPEC[kind].tokens))}
+ let seq,pf,cf,strip=/^#\s+(BAB|DAFTAR PUSTAKA|KATA PENGANTAR)[^\n]*\n+/i,tail='';
+ const lastP={id:'pustaka',label:'Daftar Pustaka',head:'# DAFTAR PUSTAKA\n\n'};
+ if(kind==='skripsi'){seq=[{id:'depan',label:'halaman depan (motto, abstraksi, kata pengantar)',head:''}].concat(skBabFor(isMed(j)).map(b=>({id:b.id,label:b.label,head:'# '+b.h+'\n\n'})),[lastP]);pf=skPrompt;cf=skCtx}
+ else if(kind==='kp'){seq=[{id:'depan',label:'Kata Pengantar',head:'# KATA PENGANTAR\n\n'}].concat(KP_BAB.map(b=>({id:b.id,label:b.label,head:'# '+b.h+'\n\n'})),[lastP]);pf=kpPrompt;cf=kpCtx;
+  tail='\n\n# LAMPIRAN DOKUMENTASI KEGIATAN\n\nDokumentasi kegiatan kerja praktik di '+((j.meta&&j.meta.instansi)||'[instansi]')+' dilampirkan pada halaman berikut.\n\n[Sisipkan gambar di sini]\n\nGambar L.1 [Judul gambar]\n\n[Sisipkan gambar di sini]\n\nGambar L.2 [Judul gambar]\n\n[Sisipkan gambar di sini]\n\nGambar L.3 [Judul gambar]'}
+ else{seq=[['a','Abstract, Introduction, Literature Review, Research Framework'],['b','Methodology dan Analytical Technique'],['c','Results of Analysis (tabel uji)'],['d','Discussion, Conclusions, References']].map(x=>({id:x[0],label:x[1],head:''}));pf=jrPrompt;cf=jrCtx;strip=null}
  const parts=[];let out='';
  for(let i=0;i<seq.length;i++){const s=seq[i];
   j.note='⏳ Menulis '+s.label+' ('+(i+1)+' dari '+seq.length+')…';paint();
-  try{const r=docClean(await ask(skPrompt(j,s.id,skCtx(parts)),s.id==='pustaka'?4500:7000));parts.push(r);out+=s.head+r.replace(/^#\s+(BAB|DAFTAR PUSTAKA)[^\n]*\n+/i,'')+'\n\n'}
-  catch(e){out+=s.head+'> ⚠️ Bagian ini gagal dibuat ('+String(e.message).slice(0,100)+'). Tulis di kolom Revisi, mis. "Bab III: tulis ulang", untuk mengulang bagian ini.\n\n'}}
- return out.trim()}
+  try{let r=docClean(await ask(pf(j,s.id,cf(parts)),s.id==='pustaka'?4500:7000));parts.push(r);if(strip)r=r.replace(strip,'');out+=s.head+r+'\n\n'}
+  catch(e){out+=s.head+'> ⚠️ Bagian ini gagal dibuat ('+String(e.message).slice(0,100)+'). Tulis di kolom Revisi untuk mengulang bagian ini.\n\n'}}
+ return (out.trim()+tail).trim()}
+function kpCtx(parts){const all=parts.join('\n'),t=[];[[/#+\s*1\.2[^\n]*/,900],[/#+\s*1\.4[^\n]*/,700],[/#+\s*3\.1\b[^\n]*/,700],[/#+\s*3\.5[^\n]*/,700],[/#+\s*4\.4\b[^\n]*/,900]].forEach(([r,n])=>{const g=grab(all,r,n);if(g)t.push(g)});return t.join('\n---\n').slice(0,4500)}
+function jrCtx(parts){const all=parts.join('\n'),hs=(all.match(/^H\d+\s*:.*$/gm)||[]).join('\n'),vs=(all.match(/^[XYZ]\d?\s*:.*$/gm)||[]).join('\n'),ab=(/# ABSTRACT\n+([\s\S]{0,500})/.exec(all)||['',''])[1];return ((ab?'Abstract: '+ab+'\n':'')+vs+'\n'+hs).slice(0,3500)}
 async function reviseSkripsi(j,ins,id){
  const R={i:1,ii:2,iii:3,iv:4,v:5,'1':1,'2':2,'3':3,'4':4,'5':5},RM=['','I','II','III','IV','V'],m=ins.match(/\bbab\s*(iv|v|iii|ii|i|[1-5])\b/i),b=$('jb-rvb');
  let rx,tag;
@@ -5464,7 +5445,8 @@ async function reviseSkripsi(j,ins,id){
   j.result=j.result.replace(rx,(a,p1,p2)=>p1+p2+c+'\n');j.note='🤖 '+tag+' direvisi AI';save();paint();jbView(id);tt('Hasil diperbarui',tag+' selesai direvisi.','ok')}
  catch(e){tt('Revisi gagal',e.message,'warn');b.disabled=false;b.textContent='Revisi'}}
 DOC_KINDS.forEach(k=>{HINT[k]=DOCT[k].hint;G[k]=t=>skeleton(k,{title:t})});
-window.TG_DOC={pdf:(k,md,m,t)=>docPrintPdf(k,md,m,t),detect:docDetect,guide:chatGuide,DOCT,kinds:DOC_KINDS,toDocx:docBlob,
+window.TG_DOC={detect:docDetect,guide:chatGuide,DOCT,kinds:DOC_KINDS,toDocx:docBlob,toPdf:docPdf,model:docModel,
+ async downloadPdf(kind,md,meta,title){saveBlob(await docPdf(kind,md,meta||docMetaLoad(kind),title),slug(title||DOCT[kind].name)+'.pdf')},
  async download(kind,md,meta,title){saveBlob(await docBlob(kind,md,meta||docMetaLoad(kind),title),slug(title||DOCT[kind].name)+'.docx')},
  openTask(kind,title,detail){try{navigate('jobs')}catch(e){state.activeView='jobs';render()}
   setTimeout(()=>{const s=$('jb-t');if(!s)return;s.value=kind;jbType();const n=$('jb-n');if(n&&title)n.value=title;const d=$('jb-d');if(d&&detail)d.value=detail;n&&n.scrollIntoView({behavior:'smooth',block:'center'})},80)}};
@@ -5569,9 +5551,9 @@ if(window.createFilmPlayer){const cf=window.createFilmPlayer;window.createFilmPl
 if(typeof window.openProductionConfig==='function'){const op=window.openProductionConfig;window.openProductionConfig=function(id){try{prefetch(FILM_TEMPLATES[id])}catch(e){}return op.apply(this,arguments)}}
 
 /* ═══ v18: Berita, Artikel & Pembaruan (dikelola dari Dashboard ?fatur, tersinkron ke semua pengunjung) ═══ */
-const SITE_VERSION='v20';
+const SITE_VERSION='v21';
 const NEWS_TYPES={berita:['Berita','📰'],artikel:['Artikel','📝'],pembaruan:['Pembaruan','🚀']};
-const CHANGELOG=['Pusat Tugas punya template Laporan Kerja Praktik dan Laporan Mediasi; unduhan PDF kini mengikuti font dan margin template Word; timer jawaban Patur AI mulai dari 00:00','Pusat Tugas punya template Skripsi, Makalah Ilmiah, Jurnal, dan Proposal sesuai format kampus; hasil diunduh sebagai Word siap pakai','Patur AI menjawab dengan template yang sesuai saat diminta membuat skripsi, makalah, jurnal, atau proposal','Telepon AI bisa disela otomatis cukup dengan berbicara, tanpa klik','Agent lebih cerdas: memahami niat, memakai alat (web dan hitung), memeriksa ulang jawaban, dan mengingat nama serta catatan pengguna','Pembaruan otomatis: aplikasi memeriksa versi baru dan memuat ulang sendiri saat aman'];
+const CHANGELOG=['Pusat Tugas punya template Skripsi, Makalah Ilmiah, Jurnal, dan Proposal sesuai format kampus; hasil diunduh sebagai Word siap pakai','Patur AI menjawab dengan template yang sesuai saat diminta membuat skripsi, makalah, jurnal, atau proposal','Telepon AI bisa disela otomatis cukup dengan berbicara, tanpa klik','Agent lebih cerdas: memahami niat, memakai alat (web dan hitung), memeriksa ulang jawaban, dan mengingat nama serta catatan pengguna','Pembaruan otomatis: aplikasi memeriksa versi baru dan memuat ulang sendiri saat aman'];
 const APP_VERSION='1.1.0';
 const DEFAULT_NEWS=[{"id": "s1", "type": "berita", "title": "Selamat datang di FaturOps", "body": "FaturOps adalah platform automasi untuk produksi konten, riset, dan analisis. Semua fitur utama bisa diakses dari menu di sebelah kiri.", "pinned": true, "_d": "2026-12-14"}, {"id": "s2", "type": "berita", "title": "Patur AI kini punya dua mode", "body": "Mode Chat Bot untuk menjawab langsung, dan mode Agent yang merencanakan langkah, mencari data terkini bila perlu, lalu menyusun jawaban akhir.", "pinned": false, "_d": "2026-12-13"}, {"id": "s3", "type": "berita", "title": "Analisis Pasar: kripto realtime dan indikator harian", "body": "Harga kripto diambil dari sumber bursa dan diperbarui cepat. Saham, indeks, dan komoditas memakai data yang bisa tertunda, dengan indikator SMA dan RSI dari harga harian.", "pinned": false, "_d": "2026-12-12"}, {"id": "s4", "type": "berita", "title": "Suara AI kini diproses lebih aman", "body": "Permintaan suara dan AI sekarang diproses di server, sehingga kunci API tidak lagi tersimpan di browser pengunjung.", "pinned": false, "_d": "2026-12-11"}, {"id": "s5", "type": "pembaruan", "title": "Kabar Terbaru: berita, artikel, dan pembaruan", "body": "Konten di menu ini bisa ditambah, disematkan, dan dihapus dari Dashboard admin. Semua pengunjung melihat perubahan yang sama.", "pinned": false, "_d": "2026-12-14"}, {"id": "s6", "type": "pembaruan", "title": "Pusat Tugas punya 11 jenis tugas", "body": "Termasuk Rencana Harian 1 sampai 90 hari, Riset Realtime, Surat dan Email, Proposal Usaha, SOP, Soal dan Kuis, Terjemahan, Hitungan Excel, dan Analisis Pasar.", "pinned": false, "_d": "2026-12-13"}, {"id": "s7", "type": "pembaruan", "title": "Menu API Key menampilkan status server", "body": "Anda bisa melihat key AI, suara, dan batas harian yang sedang aktif. Nilai key tidak ditampilkan demi keamanan.", "pinned": false, "_d": "2026-12-12"}, {"id": "s8", "type": "pembaruan", "title": "Publikasi: akun, caption, dan hashtag diisi sendiri", "body": "Kolom akun, caption, dan hashtag dikosongkan agar setiap publikasi sesuai dengan kebutuhan Anda.", "pinned": false, "_d": "2026-12-11"}, {"id": "s9", "type": "artikel", "title": "Cara membuat rencana 30 hari di Pusat Tugas", "body": "Pilih jenis tugas Rencana Harian, lalu tulis tujuan dan jumlah hari di judul, misalnya \"Rencana 30 hari membangun toko online\". Sistem membuat rencana per 10 hari agar hasilnya lengkap dan tidak terpotong.", "pinned": false, "_d": "2026-12-14"}, {"id": "s10", "type": "artikel", "title": "Memahami SMA dan RSI untuk pemula", "body": "SMA adalah rata-rata harga dalam periode tertentu, sedangkan RSI mengukur kekuatan kenaikan dan penurunan harga pada skala 0 sampai 100. Keduanya membantu membaca tren, tetapi tidak menjamin arah harga berikutnya.", "pinned": false, "_d": "2026-12-13"}, {"id": "s11", "type": "artikel", "title": "Menulis caption yang efektif untuk media sosial", "body": "Mulai dengan kalimat yang langsung menarik perhatian, jelaskan manfaat atau cerita singkat, lalu tutup dengan ajakan yang jelas. Hashtag sebaiknya relevan dan tidak berlebihan.", "pinned": false, "_d": "2026-12-12"}, {"id": "s12", "type": "artikel", "title": "Mengapa API key tidak boleh dibagikan", "body": "API key memberi akses ke layanan berbayar atas nama Anda. Jika bocor, orang lain bisa memakainya dan menghabiskan saldo. Simpan key hanya di tempat yang aman, seperti secret server.", "pinned": false, "_d": "2026-12-11"}];
 DEFAULT_NEWS.forEach(x=>{x.date=Date.parse(x._d+"T09:00:00+07:00");delete x._d});
@@ -6070,18 +6052,18 @@ const viewPatur=()=>`<div class="pa" id="pa-root">
 <div id="pa-log" class="pa-log" aria-live="polite"></div>
 <div class="pa-bar"><button class="pa-mic" id="pa-mic" onclick="paMic()" title="Bicara ke AI" aria-label="Bicara">🎤</button><textarea id="pa-in" rows="1" placeholder="Tanya apa saja, atau tekan 🎤 untuk bicara…" enterkeyhint="send"></textarea><button class="pa-go" id="pa-go" onclick="paSend()" aria-label="Kirim">➤</button></div>
 </div>`;
-function bubble(m,i,live){const u=m.role==='user';
+const tmF=ms=>{const t=Math.max(0,ms)/1000;return t<60?t.toFixed(1).replace('.',',')+' dtk':Math.floor(t/60)+' mnt '+String(Math.floor(t%60)).padStart(2,'0')+' dtk'};
+let tmI=0;function tmRun(){if(tmI)return;tmI=setInterval(()=>{const m=[...chat].reverse().find(x=>x.pending),e=g('pa-tm');if(!m||!e){clearInterval(tmI);tmI=0;return}e.textContent='⏱ '+tmF(Date.now()-m.t0)+' · sedang menjawab…'},100)}
+function bubble(m,i,live){const u=m.role==='user';if(m.pending&&!m.t0)m.t0=Date.now();
  if(u)return `<div class="pa-m u"><div class="pa-b">${esc(m.content).replace(/\n/g,'<br>')}</div></div>`;
  const body=m.pending&&!m.content?'<span class="pa-dots"><i></i><i></i><i></i></span>':(m.error?`<span class="pa-err">${esc(m.content)}</span>`:TGMD(m.content));
  const last=i===chat.length-1;
- return `<div class="pa-m a"><div class="pa-ava s">🤖</div><div class="pa-b"${live?' id="pa-live"':''}>${m.trace&&m.trace.length&&!m.pending?'<details class="pa-tr"><summary>🧭 Langkah kerja agent ('+m.trace.length+')</summary><ol>'+m.trace.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol></details>':''}<div class="md">${body}</div>${m.pending?'':`<div class="pa-ac"><button onclick="paRead(${i})" title="Dengarkan">🔊 Dengarkan</button><button onclick="paCopy(${i})">📋 Salin</button>${last&&!m.error?'<button onclick="paRegen()">🔄 Ulangi</button>':''}${m.error?'<button onclick="paRegen()">🔄 Coba lagi</button>':''}${m.doc&&!m.error?'<button onclick="paDocWord('+i+')" title="Unduh Word mengikuti template">⬇️ Unduh Word (template)</button><button onclick="paDocTask('+i+')" title="Buat versi lengkap di Pusat Tugas">🧰 Buat lengkap di Pusat Tugas</button>':''}</div>`}</div></div>`}
+ return `<div class="pa-m a"><div class="pa-ava s">🤖</div><div class="pa-b"${live?' id="pa-live"':''}>${m.trace&&m.trace.length&&!m.pending?'<details class="pa-tr"><summary>🧭 Langkah kerja agent ('+m.trace.length+')</summary><ol>'+m.trace.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol></details>':''}<div class="md">${body}</div>${m.pending?'<div class="pa-tmr" id="pa-tm">⏱ '+tmF(Date.now()-m.t0)+' · sedang menjawab…</div>':(m.dur>1500&&!m.error?'<div class="pa-tmr">⏱ dijawab dalam '+tmF(m.dur)+'</div>':'')}${m.pending?'':`<div class="pa-ac"><button onclick="paRead(${i})" title="Dengarkan">🔊 Dengarkan</button><button onclick="paCopy(${i})">📋 Salin</button>${last&&!m.error?'<button onclick="paRegen()">🔄 Ulangi</button>':''}${m.error?'<button onclick="paRegen()">🔄 Coba lagi</button>':''}${m.doc&&!m.error?'<button onclick="paDocWord('+i+')" title="Unduh Word mengikuti template">⬇️ Unduh Word (template)</button><button onclick="paDocPdf('+i+')" title="Unduh PDF dengan susunan yang sama">⬇️ Unduh PDF</button><button onclick="paDocTask('+i+')" title="Buat versi lengkap di Pusat Tugas">🧰 Buat lengkap di Pusat Tugas</button>':''}</div>`}</div></div>`}
 function emptyH(){return `<div class="pa-empty"><div class="pa-hero">🤖</div><h3>Halo! Saya ${esc(cfg.ai)}</h3><p>Tanya apa saja. Ketik atau bicara, jawabannya muncul dalam teks dan suara.</p><button class="pa-callhero" onclick="paCall()">📞 Telepon ${esc(cfg.ai)}</button><div class="pa-sug">${SUG.map((s,i)=>`<button onclick="paSug(${i})">${esc(s)}</button>`).join('')}</div></div>`}
-function paint(){const l=g('pa-log');if(!l)return;l.innerHTML=chat.length?chat.map((m,i)=>bubble(m,i,m.pending)).join(''):emptyH();l.scrollTop=l.scrollHeight;mark()}
-let paT0=0;const paFmt=()=>{if(!paT0)paT0=Date.now();const s=Math.max(0,Math.floor((Date.now()-paT0)/1000));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
-setInterval(()=>{if(busy&&!listening){const e=g('pa-st');if(e)e.textContent='⏳ Menjawab… '+paFmt()}},1000);
+function paint(){const l=g('pa-log');if(!l)return;l.innerHTML=chat.length?chat.map((m,i)=>bubble(m,i,m.pending)).join(''):emptyH();l.scrollTop=l.scrollHeight;mark();if(chat.some(m=>m.pending))tmRun()}
 function mark(){const s=(id,on)=>{const e=g(id);if(e)e.classList.toggle('on',!!on)};s('pa-sp',spokenOn());s('pa-ai',aiVoice());s('pa-vm',voiceMode());s('pa-mic',listening);const md=g('pa-mode');if(md)md.innerHTML=paMode()==='agent'?'🤖<i>Agent</i>':'💬<i>Chat Bot</i>';
  const go=g('pa-go');if(go){go.innerHTML=busy?'■':'➤';go.classList.toggle('stop',busy);go.setAttribute('aria-label',busy?'Berhenti':'Kirim')}
- if(busy&&!paT0)paT0=Date.now();if(!busy)paT0=0;const st=g('pa-st');if(st)st.textContent=listening?'🎤 Mendengarkan…':busy?'⏳ Menjawab… '+paFmt():SP.playing?'🔊 Berbicara…':aiLabel()+' · teks & suara';
+ const st=g('pa-st');if(st)st.textContent=listening?'🎤 Mendengarkan…':busy?'⏳ Menjawab…':SP.playing?'🔊 Berbicara…':aiLabel()+' · teks & suara';
  const mic=g('pa-mic');if(mic&&!SR)mic.style.opacity='.4';try{callSync()}catch(e){}}
 let raf=0;function live(full){const el=g('pa-live');if(!el||raf)return;raf=requestAnimationFrame(()=>{raf=0;const e=g('pa-live');if(!e)return;const l=g('pa-log'),near=l.scrollHeight-l.scrollTop-l.clientHeight<90;e.firstChild.innerHTML=TGMD(full)||'<span class="pa-dots"><i></i><i></i><i></i></span>';if(near)l.scrollTop=l.scrollHeight})}
 const autosize=()=>{const i=g('pa-in');if(!i)return;i.style.height='auto';i.style.height=Math.min(140,i.scrollHeight)+'px'};
@@ -6103,17 +6085,18 @@ window.paMic=()=>{if(callOn)return;if(!SR)return tt('Mikrofon belum didukung','G
 window.paStop=()=>{try{ctl&&ctl.abort()}catch(e){}SP.reset();stopMic()};
 window.paSend=async txt=>{if(busy){paStop();return}const i=g('pa-in'),t=String(typeof txt==='string'?txt:(i?i.value:'')).trim();if(!t)return;if(i){i.value='';autosize()}
  SP.reset();stopMic();memLearn(t);chat.push({role:'user',content:t});run()};
-async function run(){if(paMode()==='agent')return agentRun();chat.push({role:'assistant',content:'',pending:true});busy=true;ctl=new AbortController();paint();
+async function run(){if(paMode()==='agent')return agentRun();chat.push({role:'assistant',content:'',pending:true});busy=true;ctl=new AbortController();const sg0=ctl.signal;paint();
  const hist=chat.slice(0,-1).filter(m=>!m.error).slice(-20).map(m=>({role:m.role,content:m.content})),me=chat[chat.length-1];let full='';
  const q=String((hist[hist.length-1]||{}).content||''),lc=localCalc(q);
- if(lc){me.content=lc;delete me.pending;busy=false;ctl=null;saveChat();paint();SP.feed(lc,true);setTimeout(()=>{if(!SP.playing&&!SP.q.length)SP.idle()},50);return}
+ if(lc){me.content=lc;delete me.pending;me.dur=me.t0?Date.now()-me.t0:0;busy=false;ctl=null;saveChat();paint();SP.feed(lc,true);setTimeout(()=>{if(!SP.playing&&!SP.q.length)SP.idle()},50);return}
  const hard=isHard(q)||(hist.length>2&&q.length<=40&&/^(lanjut|terus|kenapa|mengapa|jelaskan|contohnya|detail|rinci|lebih|maksud|bagaimana|kok|yang|itu|tadi)/i.test(q.trim())&&isHard((hist[hist.length-3]||{}).content));
  const dk=(window.TG_DOC&&TG_DOC.detect(q))||null;if(dk){me.doc=dk;me.dt=q}
  try{full=await claude(hist,sysChat(hard||!!dk)+(dk?TG_DOC.guide(dk):''),dk?6000:(hard?3500:1500),{fast:!hard&&!dk,web:needsWeb(q)||!!dk,signal:ctl.signal,onDelta:(d,all)=>{full=all;me.content=all;live(all);SP.feed(all,false)}});me.content=full;SP.feed(full,true)}
- catch(e){if(e&&e.name==='AbortError'){if(!full)chat.pop();else me.content=full}else if(full){me.content=full;SP.feed(full,true)}else{me.content='⚠️ '+e.message;me.error=1}}
- delete me.pending;busy=false;ctl=null;saveChat();paint();setTimeout(()=>{if(!SP.playing&&!SP.q.length)SP.idle()},50)}
-const docTitleOf=m=>String(m.dt||'').replace(/^(tolong\s+|bantu(in)?\s+)*(buat(kan)?|bikin|susun(kan)?|tulis(kan)?|siapkan|rancang)\s+(saya\s+|aku\s+)?(sebuah\s+)?(skripsi|makalah( ilmiah)?|karya ilmiah|jurnal( ilmiah| penelitian)?|artikel ilmiah|naskah publikasi|proposal( kegiatan)?)\s*(tentang|mengenai|dengan judul|berjudul|:)?\s*/i,'').trim().slice(0,160)||'Judul belum diisi';
+ catch(e){if((e&&e.name==='AbortError')||sg0.aborted){if(!full)chat.pop();else me.content=full}else if(full){me.content=full;SP.feed(full,true)}else{me.content='⚠️ '+e.message;me.error=1}}
+ delete me.pending;me.dur=me.t0?Date.now()-me.t0:0;busy=false;ctl=null;saveChat();paint();setTimeout(()=>{if(!SP.playing&&!SP.q.length)SP.idle()},50)}
+const docTitleOf=m=>String(m.dt||'').replace(/^(tolong\s+|bantu(in)?\s+)*(buat(kan)?|bikin|susun(kan)?|tulis(kan)?|siapkan|rancang)\s+(saya\s+|aku\s+)?(sebuah\s+)?(skripsi|laporan (kp|kerja prakt[ie]k|pkl|magang)|makalah( ilmiah)?|karya ilmiah|jurnal( ilmiah| penelitian)?|artikel ilmiah|naskah publikasi|proposal( kegiatan)?)\s*(tentang|mengenai|dengan judul|berjudul|:)?\s*/i,'').trim().slice(0,160)||'Judul belum diisi';
 window.paDocWord=async i=>{const m=chat[i];if(!m||!m.doc||!window.TG_DOC)return;try{tt('Membuat Word…','Mengikuti template '+TG_DOC.DOCT[m.doc].name+'.');await TG_DOC.download(m.doc,m.content,null,docTitleOf(m));tt('File siap','Unduhan Word dimulai. Isi identitas lengkap di menu Pusat Tugas.')}catch(e){tt('Gagal membuat Word',e.message,'warn')}};
+window.paDocPdf=async i=>{const m=chat[i];if(!m||!m.doc||!window.TG_DOC)return;try{tt('Membuat PDF…','Susunan sama dengan Word.');await TG_DOC.downloadPdf(m.doc,m.content,null,docTitleOf(m));tt('File siap','Unduhan PDF dimulai.')}catch(e){tt('Gagal membuat PDF',e.message,'warn')}};
 window.paDocTask=i=>{const m=chat[i];if(!m||!m.doc||!window.TG_DOC)return;TG_DOC.openTask(m.doc,docTitleOf(m),'')};
 window.paRegen=()=>{if(busy)return;while(chat.length&&chat[chat.length-1].role==='assistant')chat.pop();if(!chat.length)return;SP.reset();run()};
 window.paCopy=i=>{const m=chat[i];if(!m)return;(navigator.clipboard?navigator.clipboard.writeText(m.content):Promise.reject()).then(()=>tt('Disalin','Jawaban tersalin.')).catch(()=>tt('Gagal menyalin','Salin manual dari teks.','warn'))};
@@ -6147,6 +6130,9 @@ async function agentRun(){
  try{
   const lc=localCalc(task);
   if(lc){me.content=lc;done=true}
+  else if(!dk&&task.length<=160&&!isHard(task)&&!needsWeb(task)){
+   let ff='';const o=await claude(hist,sysChat(false),1500,{fast:true,signal:sig,onDelta:(d,all)=>{streamed=true;ff=all;me.content=all;live(all);SP.feed(all,false)}});
+   me.content=String(o||ff).trim()||'⚠️ Agent tidak menghasilkan jawaban. Coba lagi.';if(!String(o||ff).trim())me.error=1;done=true}
   else{
    show('🧭 Memahami permintaan dan menyusun rencana…');
    let P=null;
@@ -6182,9 +6168,9 @@ async function agentRun(){
     const o=await claude([{role:'user',content:fin}],sys,mx,{fast:kes<=2&&!dk,signal:sig,onDelta:(d,all)=>{streamed=true;full=all;me.content=all;live(all);SP.feed(all,false)}});
     me.content=String(o||full).trim()||'⚠️ Agent tidak menghasilkan jawaban. Coba lagi.';if(!String(o||full).trim())me.error=1;done=true}}
  }catch(e){
-  if(e&&e.name==='AbortError'){if(!streamed)chat.pop()}
+  if((e&&e.name==='AbortError')||sig.aborted){if(!streamed)chat.pop()}
   else{me.content='⚠️ '+e.message;me.error=1;done=true}}
- delete me.pending;busy=false;ctl=null;saveChat();paint();
+ delete me.pending;me.dur=me.t0?Date.now()-me.t0:0;busy=false;ctl=null;saveChat();paint();
  if(done&&!me.error)SP.feed(me.content,true);
  setTimeout(()=>{if(!SP.playing&&!SP.q.length)SP.idle()},50)}
 document.addEventListener('keydown',e=>{if(e.target&&e.target.id==='pa-in'){if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();paSend()}}});
@@ -6206,7 +6192,7 @@ ATURAN PANGGILAN:
 const callFmt=s=>{s=Math.max(0,Math.floor(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
 function callState(){if(!callOn)return'idle';if(!callT0)return'ring';if(busy&&!SP.playing&&!SP.q.length)return'think';if(SP.playing||SP.q.length)return'speak';return'listen'}
 function callSync(){const o=g('pa-call');if(!o)return;const st=callState();o.dataset.st=st;o.classList.toggle('muted',callMuted);
- const lab={ring:'Menghubungkan…',think:bargeOn()?'Berpikir… (bicara saja untuk menyela)':'Berpikir…',speak:bargeOn()?'Berbicara · bicara saja untuk menyela':'Sedang berbicara · ketuk untuk menyela',listen:callMuted?'Mikrofon dimatikan':(callListening?'Mendengarkan…':'Siap mendengarkan')}[st]||'';
+ const lab={ring:'Menghubungkan…',think:bargeOn()?'Berpikir… (bicara untuk menyela)':'Berpikir…',speak:bargeOn()?'Berbicara · bicara untuk menyela':'Sedang berbicara · ketuk untuk menyela',listen:callMuted?'Mikrofon dimatikan':(callListening?'Mendengarkan…':'Siap mendengarkan')}[st]||'';
  const s=g('pc-st');if(s)s.textContent=lab;
  const m=g('pc-mute');if(m){m.classList.toggle('on',callMuted);m.firstChild.textContent=callMuted?'🔇':'🎤';m.lastChild.textContent=callMuted?'Aktifkan':'Bisukan'}
  const n=g('pc-nat');if(n)n.classList.toggle('on',aiVoice());const bg=g('pc-bg');if(bg)bg.classList.toggle('on',bargeOn())}
@@ -6249,7 +6235,7 @@ function callListen(){
   const txt=(fin+' '+it).trim();callUserTxt=txt;callErrs=0;
   if(callEcho(txt)){votes=0;return}
   spoke=true;callCap('me',txt);
-  if(aiActive()){votes++;if(votes>=2||isF||wdOf(txt).length>=3)callBarge()}};
+  if(aiActive()){votes++;if(votes>=2||isF||wdOf(txt).length>=2)callBarge()}};
  r.onerror=e=>{callListening=false;r.__live=false;if(gen!==callGen||!callOn)return;
   if(e.error==='not-allowed'||e.error==='service-not-allowed'){tt('Mikrofon','Izin mikrofon ditolak. Izinkan mikrofon di pengaturan browser lalu telepon lagi.','warn');paCallEnd(true);return}
   if(e.error==='audio-capture'){if(callMic){callVadStop();return}tt('Mikrofon','Mikrofon tidak ditemukan.','warn');paCallEnd(true);return}
@@ -6261,13 +6247,13 @@ function callListen(){
 async function callTurn(t){
  if(!callOn)return;const myId=++callTurnId;try{ctl&&ctl.abort()}catch(e){}SP.reset();callAiTxt='';memLearn(t);
  chat.push({role:'user',content:t});chat.push({role:'assistant',content:'',pending:true});
- busy=true;ctl=new AbortController();callUserTxt='';callCap('me',t);callSync();
+ busy=true;ctl=new AbortController();const sg=ctl.signal;callUserTxt='';callCap('me',t);callSync();
  const me=chat[chat.length-1],hist=chat.slice(0,-1).filter(m=>!m.error).slice(-14).map(m=>({role:m.role,content:m.content}));let full='';
  try{full=await claude(hist,sysCall(),700,{fast:true,web:needsWeb(t),signal:ctl.signal,onDelta:(d,all)=>{full=all;me.content=all;callAiTxt=all;callCap('ai',all);SP.feed(all,false);callSync()}});me.content=full;callAiTxt=full;SP.feed(full,true)}
- catch(e){if(e&&e.name==='AbortError'){if(!full){const i=chat.indexOf(me);if(i>=0)chat.splice(i,1)}else me.content=full}
+ catch(e){if((e&&e.name==='AbortError')||sg.aborted||myId!==callTurnId){if(!full){const i=chat.indexOf(me);if(i>=0)chat.splice(i,1)}else me.content=full}
   else if(full){me.content=full;SP.feed(full,true)}
   else{me.content='⚠️ '+e.message;me.error=1;callAiTxt='Maaf, ada gangguan. Coba ucapkan lagi ya.';callCap('ai',callAiTxt);SP.feed(callAiTxt,true)}}
- delete me.pending;if(myId===callTurnId){busy=false;ctl=null}saveChat();if(g('pa-log'))paint();callSync();
+ delete me.pending;me.dur=me.t0?Date.now()-me.t0:0;if(myId===callTurnId){busy=false;ctl=null}saveChat();if(g('pa-log'))paint();callSync();
  setTimeout(()=>{if(callOn&&!SP.playing&&!SP.q.length)SP.idle()},60)}
 function callBuild(){
  const o=document.createElement('div');o.id='pa-call';o.className='pc';o.dataset.st='ring';o.setAttribute('role','dialog');o.setAttribute('aria-label','Panggilan suara dengan '+cfg.ai);
@@ -6842,8 +6828,8 @@ $('lg-reset').onclick=()=>run(()=>sendPasswordResetEmail(auth,em()),'Jika email 
 $('lg-pass').onkeydown=e=>{if(e.key==='Enter')$('lg-in').click()};
 $('lg-out').onclick=()=>signOut(auth);
 onAuthStateChanged(auth,u=>{
- $('lg').hidden=true;$('lg-out').hidden=!u;
- for(const el of document.body.children)if(!['lg','lg-out','SCRIPT'].includes(el.id||el.tagName))el.inert=false;
+ $('lg').hidden=!!u;$('lg-out').hidden=!u;
+ for(const el of document.body.children)if(!['lg','lg-out','SCRIPT'].includes(el.id||el.tagName))el.inert=!u;
  if(!u){say('');$('lg-pass').value=''}
  const last=localStorage.getItem('tg_uid'),now=u?u.uid:'';
  if(last&&last!==now){localStorage.removeItem('tg_chat');localStorage.setItem('tg_uid',now);location.reload();return}
@@ -7274,8 +7260,7 @@ service cloud.firestore {
     }
     match /community_groups/{code} {
       allow get: if request.auth != null;
-      allow list: if request.auth != null && request.auth.uid in resource.data.members;
-      allow list: if request.auth != null && resource.data.public == true;
+      allow list: if request.auth != null && (request.auth.uid in resource.data.members || resource.data.pub == true);
       allow create: if request.auth != null
         && request.resource.data.ownerUid == request.auth.uid
         && request.resource.data.members == [request.auth.uid];
@@ -7300,7 +7285,7 @@ service cloud.firestore {
     }
   }
 }`;
-const S={fs:null,on:false,cur:null,msgs:[],groups:[],loadingG:true,err:'',q:'',tok:0,unG:null,unM:null,last:0,wait:0};
+const S={pubs:[],fs:null,on:false,cur:null,msgs:[],groups:[],loadingG:true,err:'',q:'',tok:0,unG:null,unM:null,last:0,wait:0};
 const U=()=>window.auth&&window.auth.currentUser;
 const myName=()=>{let n='';try{n=localStorage.getItem('tg_cm_name')||''}catch(e){}const u=U();return (n||(u&&(u.displayName||String(u.email||'').split('@')[0]))||'Pengguna').slice(0,24)};
 const errText=e=>{const c=String((e&&(e.code||e.message))||e||'');
@@ -7319,11 +7304,12 @@ function paintList(){const l=$('cm-list');if(!l)return;const q=S.q.trim().toLowe
  const gl=S.groups.filter(g=>!q||String(g.name).toLowerCase().includes(q)||g.id.toLowerCase().includes(q));
  l.innerHTML=`<div class="cm-sec">GLOBAL</div><button class="cm-it ${cur&&cur.type==='global'?'on':''}" onclick="cmOpen('global')"><span class="cm-av">🌍</span><span class="t"><b>Komunitas Global</b><span>Ngobrol dengan semua pengguna</span></span></button>
  <div class="cm-sec">GRUP SAYA${S.groups.length?' ('+S.groups.length+')':''}</div>
- ${gl.map(g=>`<button class="cm-it ${cur&&cur.type==='group'&&cur.id===g.id?'on':''}" onclick="cmOpen('group','${E(g.id)}')"><span class="cm-av">${E(g.emoji||'👥')}</span><span class="t"><b>${E(g.name)}</b><span>${(g.members||[]).length} anggota · kode ${E(g.id)}</span></span></button>`).join('')}
- ${S.loadingG&&!S.err?'<div class="cm-empty">Memuat grup…</div>':(!gl.length?`<div class="cm-empty">${S.groups.length?'Tidak ada grup yang cocok.':'Belum ada grup.<br>Buat grup baru atau gabung dengan kode dari teman.'}</div>`:'')}
+ ${gl.map(g=>`<button class="cm-it ${cur&&cur.type==='group'&&cur.id===g.id?'on':''}" onclick="cmOpen('group','${E(g.id)}')"><span class="cm-av">${E(g.emoji||'👥')}</span><span class="t"><b>${E(g.name)}</b><span>${(g.members||[]).length} anggota · ${g.pub?'umum':'kode '+E(g.id)}</span></span></button>`).join('')}
+ ${(()=>{const mine=new Set(S.groups.map(g=>g.id)),ps=S.pubs.filter(g=>!mine.has(g.id)&&(!q||String(g.name).toLowerCase().includes(q)));return ps.length?`<div class="cm-sec">GRUP UMUM</div>`+ps.map(g=>`<button class="cm-it" onclick="cmJoinPub('${E(g.id)}')"><span class="cm-av">${E(g.emoji||'🌐')}</span><span class="t"><b>${E(g.name)}</b><span>${(g.members||[]).length} anggota · ketuk untuk gabung</span></span></button>`).join(''):''})()}
+ ${S.loadingG&&!S.err?'<div class="cm-empty">Memuat grup…</div>':(!gl.length?`<div class="cm-empty">${S.groups.length?'Tidak ada grup yang cocok.':'Belum ada grup.'}</div>`:'')}
  ${S.err&&!cur?warnHTML():''}`}
 function paintMain(){const m=$('cm-main');if(!m)return;const c=S.cur;
- if(!c){m.innerHTML=`<div class="cm-welcome"><div class="hero">💬</div><h3>Selamat datang di Komunitas</h3><p>Ngobrol di ruang global bersama semua pengguna, buat grup sendiri, atau gabung ke grup teman memakai kode undangan.</p><div class="cm-acts" style="max-width:320px;margin:0 auto"><button onclick="cmOpen('global')">🌍 Buka Global</button><button class="alt" onclick="cmNew()">＋ Buat grup</button></div>${warnHTML()}</div>`;return}
+ if(!c){m.innerHTML=`<div class="cm-welcome"><div class="hero">💬</div><h3>Selamat datang di Komunitas</h3><p>Ngobrol di ruang global, buat grup umum atau berkode.</p><div class="cm-acts" style="max-width:320px;margin:0 auto"><button onclick="cmOpen('global')">🌍 Buka Global</button><button class="alt" onclick="cmNew()">＋ Buat grup</button></div>${warnHTML()}</div>`;return}
  const g=c.type==='group'?(S.groups.find(x=>x.id===c.id)||c.data||{}):null;
  m.innerHTML=`<div class="cm-mh"><button class="cm-back" onclick="cmBack()" aria-label="Kembali">←</button><span class="cm-av sm" style="background:rgba(255,255,255,.08);font-size:18px;color:inherit">${c.type==='global'?'🌍':E(g.emoji||'👥')}</span><span class="t" id="cm-title"></span>${c.type==='group'?'<button class="cm-ib" onclick="cmInfo()" title="Info grup" aria-label="Info grup">ⓘ</button>':''}</div>
  <div class="cm-msgs" id="cm-msgs"></div>
@@ -7355,7 +7341,9 @@ async function subGroups(){const u=U();if(!u)return;
    S.groups=snap.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));S.loadingG=false;if(S.err==='RULES'&&S.cur&&S.cur.type==='global'){}
    paintList();
    if(S.cur&&S.cur.type==='group'){const g=S.groups.find(x=>x.id===S.cur.id);if(g){S.cur.data=g;paintHead()}else if(!S.joining){S.cur=null;unsubMsgs();paintAll()}}},
-  err=>{S.loadingG=false;const t=errText(err);if(!S.cur||S.cur.type!=='global'||t!=='RULES')S.err=t;paintList();paintMain()})}
+  err=>{S.loadingG=false;const t=errText(err);if(!S.cur||S.cur.type!=='global'||t!=='RULES')S.err=t;paintList();paintMain()});
+  if(S.unP){try{S.unP()}catch(e){}}
+  try{S.unP=f.m.onSnapshot(f.m.query(f.m.collection(f.db,'community_groups'),f.m.where('pub','==',true),f.m.limit(40)),sn=>{S.pubs=sn.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));paintList()},()=>{S.pubs=[];paintList()})}catch(e){}}
  catch(e){S.loadingG=false;S.err=errText(e);paintList();paintMain()}}
 async function openRoom(cur){unsubMsgs();S.cur=cur;S.msgs=[];S.err='';const tok=++S.tok;paintAll();
  try{const f=await fs();if(tok!==S.tok)return;
@@ -7378,7 +7366,9 @@ function modal(html){closeM();const o=document.createElement('div');o.className=
 const closeM=()=>{const o=$('cm-ov');if(o)o.remove()};window.cmClose=closeM;
 let pickEmo=EMO[0];
 window.cmEmo=e=>{pickEmo=e;document.querySelectorAll('#cm-emo button').forEach(b=>b.classList.toggle('on',b.dataset.e===e))};
-window.cmNew=()=>{pickEmo=EMO[0];modal(`<div class="nm-h"><b>＋ Buat grup baru</b><p>Anda akan mendapat kode undangan 6 karakter untuk dibagikan ke teman.</p></div><div class="nm-list"><div class="field"><label class="label">Nama grup</label><input class="input" id="cm-gn" maxlength="40" placeholder="mis. Pecinta Animasi"></div><div class="field"><label class="label">Deskripsi (opsional)</label><input class="input" id="cm-gd" maxlength="120" placeholder="Tentang apa grup ini?"></div><div class="field"><label class="label">Jenis grup</label><div class="cm-vis" style="display:flex;flex-direction:column;gap:8px"><label style="display:flex;gap:8px;align-items:flex-start;cursor:pointer"><input type="radio" name="cm-vis" value="code" checked style="margin-top:3px"><span>🔒 <b>Pakai kode</b> — hanya orang yang punya kode bisa bergabung</span></label><label style="display:flex;gap:8px;align-items:flex-start;cursor:pointer"><input type="radio" name="cm-vis" value="public" style="margin-top:3px"><span>🌍 <b>Umum</b> — siapa saja bisa menemukan grup ini dan bergabung</span></label></div></div><div class="field"><label class="label">Ikon</label><div class="cm-emo" id="cm-emo">${EMO.map(e=>`<button type="button" data-e="${e}" class="${e===pickEmo?'on':''}" onclick="cmEmo('${e}')">${e}</button>`).join('')}</div></div></div><div class="nm-f"><button class="btn" onclick="cmClose()">Batal</button><button class="btn btn-primary" id="cm-gb" onclick="cmCreate()">Buat grup</button></div>`);
+let pickAcc='code';
+window.cmAcc=a=>{pickAcc=a;document.querySelectorAll('#cm-acc button').forEach(b=>{const on=b.dataset.a===a;b.classList.toggle('on',on);b.classList.toggle('alt',!on)});const d=$('cm-acd');if(d)d.textContent=a==='pub'?'Siapa saja bisa menemukan dan bergabung tanpa kode.':'Hanya yang punya kode yang bisa bergabung.'};
+window.cmNew=()=>{pickEmo=EMO[0];pickAcc='code';modal(`<div class="nm-h"><b>＋ Buat grup baru</b></div><div class="nm-list"><div class="field"><label class="label">Nama grup</label><input class="input" id="cm-gn" maxlength="40" placeholder="mis. Pecinta Animasi"></div><div class="field"><label class="label">Deskripsi (opsional)</label><input class="input" id="cm-gd" maxlength="120" placeholder="Tentang apa grup ini?"></div><div class="field"><label class="label">Akses grup</label><div class="cm-acts" id="cm-acc"><button type="button" data-a="code" class="on" onclick="cmAcc('code')">🔑 Pakai kode</button><button type="button" data-a="pub" class="alt" onclick="cmAcc('pub')">🌐 Umum (tanpa kode)</button></div><div class="card-desc" id="cm-acd">Hanya yang punya kode yang bisa bergabung.</div></div><div class="field"><label class="label">Ikon</label><div class="cm-emo" id="cm-emo">${EMO.map(e=>`<button type="button" data-e="${e}" class="${e===pickEmo?'on':''}" onclick="cmEmo('${e}')">${e}</button>`).join('')}</div></div></div><div class="nm-f"><button class="btn" onclick="cmClose()">Batal</button><button class="btn btn-primary" id="cm-gb" onclick="cmCreate()">Buat grup</button></div>`);
  const i=$('cm-gn');if(i)i.addEventListener('keydown',e=>{if(e.key==='Enter')cmCreate()})};
 window.cmCreate=async()=>{const name=($('cm-gn')||{}).value&&$('cm-gn').value.trim(),desc=(($('cm-gd')||{}).value||'').trim(),b=$('cm-gb');
  if(!name){T('Nama grup kosong','Isi nama grup dulu.','warn');return}
@@ -7386,13 +7376,12 @@ window.cmCreate=async()=>{const name=($('cm-gn')||{}).value&&$('cm-gn').value.tr
  b.disabled=true;b.textContent='Membuat…';
  try{const f=await fs();let code='',n=0;
   do{code=genCode();const s=await f.m.getDoc(f.m.doc(f.db,'community_groups',code));if(!s.exists())break}while(++n<6);
-  const vis=(document.querySelector('input[name="cm-vis"]:checked')||{}).value;
-  const data={name,desc,emoji:pickEmo,ownerUid:u.uid,ownerName:myName(),createdAt:Date.now(),members:[u.uid],public:vis==='public'};
+  const data={name,desc,emoji:pickEmo,ownerUid:u.uid,ownerName:myName(),createdAt:Date.now(),members:[u.uid],pub:pickAcc==='pub'};
   await f.m.setDoc(f.m.doc(f.db,'community_groups',code),data);
-  S.joining=true;modal(`<div class="nm-h"><b>🎉 Grup "${E(name)}" dibuat</b><p>Bagikan kode ini ke teman agar mereka bisa bergabung.</p></div><div class="nm-list"><div class="cm-code">${E(code)}</div></div><div class="nm-f"><button class="btn" onclick="cmCopy('${code}')">📋 Salin kode</button><button class="btn" onclick="cmShare('${code}')">📤 Bagikan</button><button class="btn btn-primary" onclick="cmClose()">Buka grup</button></div>`);
+  S.joining=true;modal(data.pub?`<div class="nm-h"><b>🎉 Grup "${E(name)}" dibuat</b><p>Grup umum: muncul di daftar Grup Umum dan siapa saja bisa bergabung tanpa kode.</p></div><div class="nm-f"><button class="btn btn-primary" onclick="cmClose()">Buka grup</button></div>`:`<div class="nm-h"><b>🎉 Grup "${E(name)}" dibuat</b><p>Bagikan kode ini ke teman.</p></div><div class="nm-list"><div class="cm-code">${E(code)}</div></div><div class="nm-f"><button class="btn" onclick="cmCopy('${code}')">📋 Salin kode</button><button class="btn" onclick="cmShare('${code}')">📤 Bagikan</button><button class="btn btn-primary" onclick="cmClose()">Buka grup</button></div>`);
   openRoom({type:'group',id:code,data:Object.assign({id:code},data)});setTimeout(()=>{S.joining=false},2500)}
  catch(e){const t=errText(e);b.disabled=false;b.textContent='Buat grup';if(t==='RULES'){closeM();S.err='RULES';paintAll()}else T('Gagal membuat grup',t,'warn')}};
-window.cmJoin=()=>{modal(`<div class="nm-h"><b>🔑 Gabung dengan kode</b><p>Masukkan kode undangan 6 karakter dari pemilik grup.</p></div><div class="nm-list"><input class="input" id="cm-jc" maxlength="8" placeholder="KODE" autocapitalize="characters" autocomplete="off" spellcheck="false" style="text-align:center;font-size:24px;letter-spacing:.25em;font-weight:800;text-transform:uppercase"></div><div class="nm-f"><button class="btn" onclick="cmClose()">Batal</button><button class="btn" onclick="cmBrowse()">🌍 Grup umum</button><button class="btn btn-primary" id="cm-jb" onclick="cmDoJoin()">Gabung</button></div>`);
+window.cmJoin=()=>{modal(`<div class="nm-h"><b>🔑 Gabung dengan kode</b><p>Masukkan kode dari pemilik grup. Grup umum tidak perlu kode, lihat daftar Grup Umum.</p></div><div class="nm-list"><input class="input" id="cm-jc" maxlength="8" placeholder="KODE" autocapitalize="characters" autocomplete="off" spellcheck="false" style="text-align:center;font-size:24px;letter-spacing:.25em;font-weight:800;text-transform:uppercase"></div><div class="nm-f"><button class="btn" onclick="cmClose()">Batal</button><button class="btn btn-primary" id="cm-jb" onclick="cmDoJoin()">Gabung</button></div>`);
  const i=$('cm-jc');if(i)i.addEventListener('keydown',e=>{if(e.key==='Enter')cmDoJoin()})};
 window.cmDoJoin=async()=>{const code=(($('cm-jc')||{}).value||'').toUpperCase().replace(/[^A-Z0-9]/g,''),b=$('cm-jb');
  if(code.length<4){T('Kode belum lengkap','Periksa kembali kode undangan.','warn');return}
@@ -7403,25 +7392,17 @@ window.cmDoJoin=async()=>{const code=(($('cm-jc')||{}).value||'').toUpperCase().
   const d=s.data();if(!(d.members||[]).includes(u.uid)){S.joining=true;await f.m.updateDoc(ref,{members:f.m.arrayUnion(u.uid)});d.members=(d.members||[]).concat(u.uid);setTimeout(()=>{S.joining=false},2500)}
   closeM();openRoom({type:'group',id:code,data:Object.assign({id:code},d)});T('Berhasil bergabung','Selamat datang di '+d.name,'ok')}
  catch(e){b.disabled=false;b.textContent='Gabung';const t=errText(e);if(t==='RULES'){closeM();S.err='RULES';paintAll()}else T('Gagal bergabung',t,'warn')}};
-window.cmBrowse=async()=>{const u=U();if(!u){T('Belum login','Masuk dulu untuk melihat grup umum.','warn');return}
- modal('<div class="nm-h"><b>🌍 Grup umum</b><p>Pilih grup yang terbuka untuk umum.</p></div><div class="nm-list" id="cm-bl"><p class="card-desc">Memuat…</p></div><div class="nm-f"><button class="btn" onclick="cmJoin()">Kembali</button></div>');
- try{const f=await fs();const snap=await f.m.getDocs(f.m.query(f.m.collection(f.db,'community_groups'),f.m.where('public','==',true),f.m.limit(30)));
-  const l=$('cm-bl');if(!l)return;
-  const rows=snap.docs.filter(d=>!(d.data().members||[]).includes(u.uid)).map(d=>{const g=d.data();return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border)"><div><b>'+E(g.emoji||'👥')+' '+E(g.name)+'</b><div class="card-desc">'+E(g.desc||'')+' · '+((g.members||[]).length)+' anggota</div></div><button class="btn btn-sm btn-primary" onclick="cmJoinPublic(\''+E(d.id)+'\')">Gabung</button></div>'}).join('');
-  l.innerHTML=rows||'<p class="card-desc">Belum ada grup umum. Buat grup baru dan pilih "Umum".</p>'}
- catch(e){const t=errText(e),l=$('cm-bl');if(l)l.innerHTML='<p class="card-desc">'+E(t==='RULES'?'Aturan Firestore belum diperbarui. Buka Komunitas, salin aturan, lalu tempel di Firebase Console.':t)+'</p>'}};
-window.cmJoinPublic=async code=>{const u=U();if(!u)return;
- try{const f=await fs(),ref=f.m.doc(f.db,'community_groups',code),s=await f.m.getDoc(ref);
-  if(!s.exists()){T('Grup tidak ditemukan','Coba muat ulang daftar.','warn');return}
-  const d=s.data();if(!(d.members||[]).includes(u.uid)){S.joining=true;await f.m.updateDoc(ref,{members:f.m.arrayUnion(u.uid)});d.members=(d.members||[]).concat(u.uid);setTimeout(()=>{S.joining=false},2500)}
-  closeM();openRoom({type:'group',id:code,data:Object.assign({id:code},d)});T('Berhasil bergabung','Selamat datang di '+d.name,'ok')}
- catch(e){const t=errText(e);T('Gagal bergabung',t==='RULES'?'Aturan Firestore belum diperbarui.':t,'warn')}};
+window.cmJoinPub=async id=>{const u=U();if(!u){T('Belum login','Masuk dulu untuk bergabung.','warn');return}
+ try{const f=await fs(),ref=f.m.doc(f.db,'community_groups',id),sn=await f.m.getDoc(ref);if(!sn.exists()){T('Grup tidak ditemukan','','warn');return}const d=sn.data();
+  if(!(d.members||[]).includes(u.uid)){S.joining=true;await f.m.updateDoc(ref,{members:f.m.arrayUnion(u.uid)});d.members=(d.members||[]).concat(u.uid);setTimeout(()=>{S.joining=false},2500)}
+  openRoom({type:'group',id,data:Object.assign({id},d)});T('Berhasil bergabung','Selamat datang di '+d.name,'ok')}
+ catch(e){const t=errText(e);if(t==='RULES'){S.err='RULES';paintAll()}else T('Gagal bergabung',t,'warn')}};
 window.cmCopy=c=>{(navigator.clipboard?navigator.clipboard.writeText(c):Promise.reject()).then(()=>T('Kode disalin',c,'ok')).catch(()=>{try{prompt('Salin kode ini:',c)}catch(e){}})};
 window.cmShare=c=>{const g=S.cur&&S.groups.find(x=>x.id===c),txt=`Gabung grup "${g?g.name:'Komunitas'}" di ${document.title.split(' — ')[0]} dengan kode: ${c}`;
  if(navigator.share)navigator.share({text:txt}).catch(()=>{});else cmCopy(c)};
 window.cmInfo=()=>{const c=S.cur;if(!c||c.type!=='group')return;const g=S.groups.find(x=>x.id===c.id)||c.data||{},u=U(),own=u&&g.ownerUid===u.uid;
- modal(`<div class="nm-h"><b>${E(g.emoji||'👥')} ${E(g.name||'Grup')}</b><p>${E(g.desc||'Tanpa deskripsi')}</p></div><div class="nm-list"><div class="card-desc">Kode undangan</div><div class="cm-code">${E(c.id)}</div><div class="card-desc">${(g.members||[]).length} anggota · dibuat oleh ${E(g.ownerName||'-')}${own?' (Anda)':''}</div></div><div class="nm-f"><button class="btn btn-red" onclick="cmLeave()">🚪 Keluar grup</button><button class="btn" onclick="cmCopy('${E(c.id)}')">📋 Salin kode</button><button class="btn btn-primary" onclick="cmShare('${E(c.id)}')">📤 Bagikan</button></div>`)};
-window.cmLeave=async()=>{const c=S.cur,u=U();if(!c||c.type!=='group'||!u)return;if(!confirm('Keluar dari grup ini? Anda bisa bergabung lagi dengan kode yang sama.'))return;
+ modal(`<div class="nm-h"><b>${E(g.emoji||'👥')} ${E(g.name||'Grup')}</b><p>${E(g.desc||'Tanpa deskripsi')}</p></div><div class="nm-list">${g.pub?'<div class="card-desc">🌐 Grup umum, tanpa kode</div>':`<div class="card-desc">Kode undangan</div><div class="cm-code">${E(c.id)}</div>`}<div class="card-desc">${(g.members||[]).length} anggota · dibuat oleh ${E(g.ownerName||'-')}${own?' (Anda)':''}</div></div><div class="nm-f"><button class="btn btn-red" onclick="cmLeave()">🚪 Keluar grup</button>${g.pub?'':`<button class="btn" onclick="cmCopy('${E(c.id)}')">📋 Salin kode</button><button class="btn btn-primary" onclick="cmShare('${E(c.id)}')">📤 Bagikan</button>`}</div>`)};
+window.cmLeave=async()=>{const c=S.cur,u=U();if(!c||c.type!=='group'||!u)return;if(!confirm('Keluar dari grup ini? Anda bisa bergabung lagi nanti.'))return;
  try{const f=await fs();await f.m.updateDoc(f.m.doc(f.db,'community_groups',c.id),{members:f.m.arrayRemove(u.uid)});closeM();cmBack();T('Anda keluar dari grup','','ok')}
  catch(e){T('Gagal keluar',errText(e),'warn')}};
 window.cmProfile=()=>{modal(`<div class="nm-h"><b>👤 Nama tampilan</b><p>Nama ini muncul di pesan Anda di Komunitas.</p></div><div class="nm-list"><input class="input" id="cm-pn" maxlength="24" value="${E(myName())}"></div><div class="nm-f"><button class="btn" onclick="cmClose()">Batal</button><button class="btn btn-primary" onclick="cmSaveName()">Simpan</button></div>`);
@@ -7433,12 +7414,12 @@ window.cmRules=()=>{(navigator.clipboard?navigator.clipboard.writeText(RULES):Pr
 function init(){S.on=true;S.err='';S.loadingG=true;paintAll();
  const go=()=>{if(!S.on)return;if(U()){subGroups();if(!S.cur)paintMain();else openRoom(S.cur)}else if(++S.wait<40)setTimeout(go,500);else{S.err='Belum login. Masuk dulu untuk memakai Komunitas.';S.loadingG=false;paintAll()}};
  S.wait=0;go()}
-function cleanup(){S.on=false;unsubAll();S.cur=null;S.msgs=[];S.groups=[];S.q='';S.tok++;closeM()}
+function cleanup(){S.on=false;if(S.unP){try{S.unP()}catch(e){}S.unP=null}unsubAll();S.cur=null;S.msgs=[];S.groups=[];S.q='';S.tok++;closeM()}
 
 /* ── Menu & rute ── */
 let nid=0;const tile=(a,b,p)=>{const id='cmg'+(nid++);return `<svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#${id})"/><g fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${p}</g></svg>`};
 const ICON=tile('#14b8a6','#3b82f6','<circle cx="12.5" cy="13" r="3.2"/><circle cx="21" cy="12" r="2.6"/><path d="M6.5 24c0-5.2 12-5.2 12 0M18.5 20.5c4-1.4 7.5.4 7.5 3.5"/>');
-PAGE_META.community={t:'Komunitas',s:'Ngobrol global, buat grup, atau gabung dengan kode'};
+PAGE_META.community={t:'Komunitas',s:'Ngobrol global, grup umum, atau grup berkode'};
 const grp=NAV[0].items,pi=grp.findIndex(i=>i.id==='patur');
 if(!grp.some(i=>i.id==='community'))grp.splice(pi>=0?pi+1:grp.length,0,{id:'community',label:'Komunitas',icon:ICON});
 const _r=window.render;
