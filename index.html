@@ -6338,16 +6338,151 @@ const SHARE=['ai','studio','tts','oaKey','elKey','gmKey','oaVoice','elVoice','gm
 const RULES=`rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /config/shared {
-      // semua pengguna yang sudah login boleh MEMBACA (agar AI berfungsi untuk semua pengunjung)
-      allow read: if request.auth != null;
-      // hanya akun pertama yang menyimpan (pemilik) yang boleh menulis
-      allow create: if request.auth != null && request.resource.data.ownerUid == request.auth.uid;
-      allow update: if request.auth != null && resource.data.ownerUid == request.auth.uid && request.resource.data.ownerUid == request.auth.uid;
-      allow delete: if request.auth != null && resource.data.ownerUid == request.auth.uid;
+
+    // ── Helper ─────────────────────────────────────────────
+    // Admin: GANTI email di bawah dengan email Google Anda (harus sudah diverifikasi).
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email == 'GANTI_EMAIL_ADMIN@gmail.com'
+        && request.auth.token.email_verified == true;
     }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    // Pemilik dokumen (ownerUid == uid yang sedang login)
+    function isOwnerOf(data) {
+      return isSignedIn() && data.ownerUid == request.auth.uid;
+    }
+
+    // Anggota grup: uid ada di daftar members grup dengan kode tertentu
+    function isMemberOf(code) {
+      return isSignedIn()
+        && request.auth.uid in get(/databases/$(database)/documents/community_groups/$(code)).data.members;
+    }
+
+    // Validasi isi pesan: pengirim harus pemilik pesan, teks 1–1000 karakter
+    function validMessage(data) {
+      return data.keys().hasOnly(['uid', 'name', 'text', 'at'])
+        && data.uid == request.auth.uid
+        && data.name is string
+        && data.name.size() > 0
+        && data.name.size() <= 60
+        && data.text is string
+        && data.text.size() > 0
+        && data.text.size() <= 1000
+        && data.at is number;
+    }
+
+    // ── Pengaturan website & berita (Dashboard) ───────────
+    match /config/shared {
+      allow read: if isSignedIn();
+      allow create: if isAdmin()
+        || (isSignedIn() && request.resource.data.ownerUid == request.auth.uid);
+      allow update: if isAdmin()
+        || (isOwnerOf(resource.data) && request.resource.data.ownerUid == request.auth.uid);
+      allow delete: if isAdmin() || isOwnerOf(resource.data);
+    }
+
+    // Dokumen rahasia: hanya admin
+    match /config/secrets {
+      allow read, write: if isAdmin();
+    }
+
+    // ── Profil pengguna ────────────────────────────────────
+    match /users/{uid} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn() && request.auth.uid == uid;
+    }
+
+    // ── Komunitas: chat global ─────────────────────────────
+    match /community_global/{msgId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && validMessage(request.resource.data);
+      allow update: if false;
+      allow delete: if isAdmin()
+        || (isSignedIn() && resource.data.uid == request.auth.uid);
+    }
+
+    // ── Komunitas: grup ────────────────────────────────────
+    match /community_groups/{code} {
+      // Siapa pun yang login boleh membaca satu grup (untuk join dengan kode atau dari grup umum)
+      allow get: if isSignedIn();
+
+      // Daftar grup yang saya ikuti
+      allow list: if isSignedIn()
+        && request.auth.uid in resource.data.members;
+
+      // Daftar grup umum (public == true) untuk ditemukan dan diikuti siapa saja
+      allow list: if isSignedIn()
+        && resource.data.get('public', false) == true;
+
+      // Pembuat grup harus jadi satu-satunya anggota awal
+      // Field public (bool) boleh ada atau tidak ada; jika ada harus bertipe bool
+      allow create: if isSignedIn()
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.members == [request.auth.uid]
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0
+        && request.resource.data.name.size() <= 40
+        && (!('public' in request.resource.data) || request.resource.data.public is bool);
+
+      // Hanya field members yang boleh berubah, dan hanya menambah/menghapus diri sendiri
+      allow update: if isSignedIn()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members'])
+        && (
+          // Gabung (dengan kode atau dari grup umum): uid saya ditambahkan, anggota lama tetap ada
+          (!(request.auth.uid in resource.data.members)
+            && request.auth.uid in request.resource.data.members
+            && request.resource.data.members.size() == resource.data.members.size() + 1
+            && request.resource.data.members.hasAll(resource.data.members))
+          ||
+          // Keluar: uid saya dihapus, anggota lain tetap ada
+          (request.auth.uid in resource.data.members
+            && !(request.auth.uid in request.resource.data.members)
+            && request.resource.data.members.size() == resource.data.members.size() - 1
+            && resource.data.members.hasAll(request.resource.data.members))
+        );
+
+      // Hanya pemilik yang boleh menghapus grup
+      allow delete: if isOwnerOf(resource.data);
+
+      // Pesan di dalam grup: hanya anggota
+      match /messages/{msgId} {
+        allow read: if isMemberOf(code);
+        allow create: if isMemberOf(code) && validMessage(request.resource.data);
+        allow update: if false;
+        allow delete: if isSignedIn() && resource.data.uid == request.auth.uid;
+      }
+    }
+
+    // ── Pesan lama (kompatibilitas, koleksi top-level) ─────
+    match /messages/{id} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && validMessage(request.resource.data);
+      allow update: if false;
+      allow delete: if isSignedIn() && resource.data.uid == request.auth.uid;
+    }
+
+    // ── Grup lama (kompatibilitas) ─────────────────────────
+    match /groups/{id} {
+      allow read: if isSignedIn();
+      allow create: if isOwnerOf(request.resource.data);
+      allow update: if isOwnerOf(resource.data)
+        && isOwnerOf(request.resource.data);
+      allow delete: if isOwnerOf(resource.data);
+    }
+
+    // ── Artikel: publik dibaca, hanya admin menulis ────────
+    match /articles/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Semua koleksi lain ditolak secara default
   }
-}`;
+}`;window.TG_RULES=RULES;
 let touched=false;document.addEventListener('input',e=>{if(e.target&&e.target.closest&&e.target.closest('#ad-root'))touched=true});
 const friendlyCloud=e=>{const c=String((e&&(e.code||e.message))||e||'');
  if(/permission|PERMISSION/.test(c))return 'Ditolak oleh aturan Firestore. Pasang aturan (tombol “Salin aturan Firestore”) di Firebase Console → Firestore Database → Rules, atau akun ini bukan pemilik pengaturan.';
@@ -7241,50 +7376,7 @@ const COLORS=['#ef4444','#f59e0b','#10b981','#3b82f6','#8b5cf6','#ec4899','#14b8
 const colOf=s=>{let h=0;for(const ch of String(s))h=(h*31+ch.charCodeAt(0))|0;return COLORS[Math.abs(h)%COLORS.length]};
 const ALPHA='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const genCode=()=>{let c='';const a=new Uint32Array(6);(window.crypto||{getRandomValues:x=>x.forEach((_,i)=>x[i]=Math.random()*4e9)}).getRandomValues(a);for(let i=0;i<6;i++)c+=ALPHA[a[i]%ALPHA.length];return c};
-const RULES=`rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    match /config/shared {
-      allow read: if request.auth != null;
-      allow create: if request.auth != null && request.resource.data.ownerUid == request.auth.uid;
-      allow update: if request.auth != null && resource.data.ownerUid == request.auth.uid && request.resource.data.ownerUid == request.auth.uid;
-      allow delete: if request.auth != null && resource.data.ownerUid == request.auth.uid;
-    }
-    match /community_global/{msg} {
-      allow read: if request.auth != null;
-      allow create: if request.auth != null
-        && request.resource.data.uid == request.auth.uid
-        && request.resource.data.text is string
-        && request.resource.data.text.size() > 0
-        && request.resource.data.text.size() <= 1000;
-    }
-    match /community_groups/{code} {
-      allow get: if request.auth != null;
-      allow list: if request.auth != null && (request.auth.uid in resource.data.members || resource.data.pub == true);
-      allow create: if request.auth != null
-        && request.resource.data.ownerUid == request.auth.uid
-        && request.resource.data.members == [request.auth.uid];
-      allow update: if request.auth != null
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members'])
-        && ( (request.auth.uid in request.resource.data.members
-              && request.resource.data.members.size() == resource.data.members.size() + 1
-              && request.resource.data.members.hasAll(resource.data.members))
-          || (request.auth.uid in resource.data.members
-              && !(request.auth.uid in request.resource.data.members)
-              && request.resource.data.members.size() == resource.data.members.size() - 1) );
-      match /messages/{msg} {
-        allow read: if request.auth != null
-          && request.auth.uid in get(/databases/$(database)/documents/community_groups/$(code)).data.members;
-        allow create: if request.auth != null
-          && request.resource.data.uid == request.auth.uid
-          && request.auth.uid in get(/databases/$(database)/documents/community_groups/$(code)).data.members
-          && request.resource.data.text is string
-          && request.resource.data.text.size() > 0
-          && request.resource.data.text.size() <= 1000;
-      }
-    }
-  }
-}`;
+const RULES=window.TG_RULES;
 const S={pubs:[],fs:null,on:false,cur:null,msgs:[],groups:[],loadingG:true,err:'',q:'',tok:0,unG:null,unM:null,last:0,wait:0};
 const U=()=>window.auth&&window.auth.currentUser;
 const myName=()=>{let n='';try{n=localStorage.getItem('tg_cm_name')||''}catch(e){}const u=U();return (n||(u&&(u.displayName||String(u.email||'').split('@')[0]))||'Pengguna').slice(0,24)};
@@ -7304,7 +7396,7 @@ function paintList(){const l=$('cm-list');if(!l)return;const q=S.q.trim().toLowe
  const gl=S.groups.filter(g=>!q||String(g.name).toLowerCase().includes(q)||g.id.toLowerCase().includes(q));
  l.innerHTML=`<div class="cm-sec">GLOBAL</div><button class="cm-it ${cur&&cur.type==='global'?'on':''}" onclick="cmOpen('global')"><span class="cm-av">🌍</span><span class="t"><b>Komunitas Global</b><span>Ngobrol dengan semua pengguna</span></span></button>
  <div class="cm-sec">GRUP SAYA${S.groups.length?' ('+S.groups.length+')':''}</div>
- ${gl.map(g=>`<button class="cm-it ${cur&&cur.type==='group'&&cur.id===g.id?'on':''}" onclick="cmOpen('group','${E(g.id)}')"><span class="cm-av">${E(g.emoji||'👥')}</span><span class="t"><b>${E(g.name)}</b><span>${(g.members||[]).length} anggota · ${g.pub?'umum':'kode '+E(g.id)}</span></span></button>`).join('')}
+ ${gl.map(g=>`<button class="cm-it ${cur&&cur.type==='group'&&cur.id===g.id?'on':''}" onclick="cmOpen('group','${E(g.id)}')"><span class="cm-av">${E(g.emoji||'👥')}</span><span class="t"><b>${E(g.name)}</b><span>${(g.members||[]).length} anggota · ${g.public?'umum':'kode '+E(g.id)}</span></span></button>`).join('')}
  ${(()=>{const mine=new Set(S.groups.map(g=>g.id)),ps=S.pubs.filter(g=>!mine.has(g.id)&&(!q||String(g.name).toLowerCase().includes(q)));return ps.length?`<div class="cm-sec">GRUP UMUM</div>`+ps.map(g=>`<button class="cm-it" onclick="cmJoinPub('${E(g.id)}')"><span class="cm-av">${E(g.emoji||'🌐')}</span><span class="t"><b>${E(g.name)}</b><span>${(g.members||[]).length} anggota · ketuk untuk gabung</span></span></button>`).join(''):''})()}
  ${S.loadingG&&!S.err?'<div class="cm-empty">Memuat grup…</div>':(!gl.length?`<div class="cm-empty">${S.groups.length?'Tidak ada grup yang cocok.':'Belum ada grup.'}</div>`:'')}
  ${S.err&&!cur?warnHTML():''}`}
@@ -7343,7 +7435,7 @@ async function subGroups(){const u=U();if(!u)return;
    if(S.cur&&S.cur.type==='group'){const g=S.groups.find(x=>x.id===S.cur.id);if(g){S.cur.data=g;paintHead()}else if(!S.joining){S.cur=null;unsubMsgs();paintAll()}}},
   err=>{S.loadingG=false;const t=errText(err);if(!S.cur||S.cur.type!=='global'||t!=='RULES')S.err=t;paintList();paintMain()});
   if(S.unP){try{S.unP()}catch(e){}}
-  try{S.unP=f.m.onSnapshot(f.m.query(f.m.collection(f.db,'community_groups'),f.m.where('pub','==',true),f.m.limit(40)),sn=>{S.pubs=sn.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));paintList()},()=>{S.pubs=[];paintList()})}catch(e){}}
+  try{S.unP=f.m.onSnapshot(f.m.query(f.m.collection(f.db,'community_groups'),f.m.where('public','==',true),f.m.limit(40)),sn=>{S.pubs=sn.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));paintList()},()=>{S.pubs=[];paintList()})}catch(e){}}
  catch(e){S.loadingG=false;S.err=errText(e);paintList();paintMain()}}
 async function openRoom(cur){unsubMsgs();S.cur=cur;S.msgs=[];S.err='';const tok=++S.tok;paintAll();
  try{const f=await fs();if(tok!==S.tok)return;
@@ -7376,9 +7468,9 @@ window.cmCreate=async()=>{const name=($('cm-gn')||{}).value&&$('cm-gn').value.tr
  b.disabled=true;b.textContent='Membuat…';
  try{const f=await fs();let code='',n=0;
   do{code=genCode();const s=await f.m.getDoc(f.m.doc(f.db,'community_groups',code));if(!s.exists())break}while(++n<6);
-  const data={name,desc,emoji:pickEmo,ownerUid:u.uid,ownerName:myName(),createdAt:Date.now(),members:[u.uid],pub:pickAcc==='pub'};
+  const data={name,desc,emoji:pickEmo,ownerUid:u.uid,ownerName:myName(),createdAt:Date.now(),members:[u.uid],public:pickAcc==='pub'};
   await f.m.setDoc(f.m.doc(f.db,'community_groups',code),data);
-  S.joining=true;modal(data.pub?`<div class="nm-h"><b>🎉 Grup "${E(name)}" dibuat</b><p>Grup umum: muncul di daftar Grup Umum dan siapa saja bisa bergabung tanpa kode.</p></div><div class="nm-f"><button class="btn btn-primary" onclick="cmClose()">Buka grup</button></div>`:`<div class="nm-h"><b>🎉 Grup "${E(name)}" dibuat</b><p>Bagikan kode ini ke teman.</p></div><div class="nm-list"><div class="cm-code">${E(code)}</div></div><div class="nm-f"><button class="btn" onclick="cmCopy('${code}')">📋 Salin kode</button><button class="btn" onclick="cmShare('${code}')">📤 Bagikan</button><button class="btn btn-primary" onclick="cmClose()">Buka grup</button></div>`);
+  S.joining=true;modal(data.public?`<div class="nm-h"><b>🎉 Grup "${E(name)}" dibuat</b><p>Grup umum: muncul di daftar Grup Umum dan siapa saja bisa bergabung tanpa kode.</p></div><div class="nm-f"><button class="btn btn-primary" onclick="cmClose()">Buka grup</button></div>`:`<div class="nm-h"><b>🎉 Grup "${E(name)}" dibuat</b><p>Bagikan kode ini ke teman.</p></div><div class="nm-list"><div class="cm-code">${E(code)}</div></div><div class="nm-f"><button class="btn" onclick="cmCopy('${code}')">📋 Salin kode</button><button class="btn" onclick="cmShare('${code}')">📤 Bagikan</button><button class="btn btn-primary" onclick="cmClose()">Buka grup</button></div>`);
   openRoom({type:'group',id:code,data:Object.assign({id:code},data)});setTimeout(()=>{S.joining=false},2500)}
  catch(e){const t=errText(e);b.disabled=false;b.textContent='Buat grup';if(t==='RULES'){closeM();S.err='RULES';paintAll()}else T('Gagal membuat grup',t,'warn')}};
 window.cmJoin=()=>{modal(`<div class="nm-h"><b>🔑 Gabung dengan kode</b><p>Masukkan kode dari pemilik grup. Grup umum tidak perlu kode, lihat daftar Grup Umum.</p></div><div class="nm-list"><input class="input" id="cm-jc" maxlength="8" placeholder="KODE" autocapitalize="characters" autocomplete="off" spellcheck="false" style="text-align:center;font-size:24px;letter-spacing:.25em;font-weight:800;text-transform:uppercase"></div><div class="nm-f"><button class="btn" onclick="cmClose()">Batal</button><button class="btn btn-primary" id="cm-jb" onclick="cmDoJoin()">Gabung</button></div>`);
@@ -7401,7 +7493,7 @@ window.cmCopy=c=>{(navigator.clipboard?navigator.clipboard.writeText(c):Promise.
 window.cmShare=c=>{const g=S.cur&&S.groups.find(x=>x.id===c),txt=`Gabung grup "${g?g.name:'Komunitas'}" di ${document.title.split(' — ')[0]} dengan kode: ${c}`;
  if(navigator.share)navigator.share({text:txt}).catch(()=>{});else cmCopy(c)};
 window.cmInfo=()=>{const c=S.cur;if(!c||c.type!=='group')return;const g=S.groups.find(x=>x.id===c.id)||c.data||{},u=U(),own=u&&g.ownerUid===u.uid;
- modal(`<div class="nm-h"><b>${E(g.emoji||'👥')} ${E(g.name||'Grup')}</b><p>${E(g.desc||'Tanpa deskripsi')}</p></div><div class="nm-list">${g.pub?'<div class="card-desc">🌐 Grup umum, tanpa kode</div>':`<div class="card-desc">Kode undangan</div><div class="cm-code">${E(c.id)}</div>`}<div class="card-desc">${(g.members||[]).length} anggota · dibuat oleh ${E(g.ownerName||'-')}${own?' (Anda)':''}</div></div><div class="nm-f"><button class="btn btn-red" onclick="cmLeave()">🚪 Keluar grup</button>${g.pub?'':`<button class="btn" onclick="cmCopy('${E(c.id)}')">📋 Salin kode</button><button class="btn btn-primary" onclick="cmShare('${E(c.id)}')">📤 Bagikan</button>`}</div>`)};
+ modal(`<div class="nm-h"><b>${E(g.emoji||'👥')} ${E(g.name||'Grup')}</b><p>${E(g.desc||'Tanpa deskripsi')}</p></div><div class="nm-list">${g.public?'<div class="card-desc">🌐 Grup umum, tanpa kode</div>':`<div class="card-desc">Kode undangan</div><div class="cm-code">${E(c.id)}</div>`}<div class="card-desc">${(g.members||[]).length} anggota · dibuat oleh ${E(g.ownerName||'-')}${own?' (Anda)':''}</div></div><div class="nm-f"><button class="btn btn-red" onclick="cmLeave()">🚪 Keluar grup</button>${g.public?'':`<button class="btn" onclick="cmCopy('${E(c.id)}')">📋 Salin kode</button><button class="btn btn-primary" onclick="cmShare('${E(c.id)}')">📤 Bagikan</button>`}</div>`)};
 window.cmLeave=async()=>{const c=S.cur,u=U();if(!c||c.type!=='group'||!u)return;if(!confirm('Keluar dari grup ini? Anda bisa bergabung lagi nanti.'))return;
  try{const f=await fs();await f.m.updateDoc(f.m.doc(f.db,'community_groups',c.id),{members:f.m.arrayRemove(u.uid)});closeM();cmBack();T('Anda keluar dari grup','','ok')}
  catch(e){T('Gagal keluar',errText(e),'warn')}};
