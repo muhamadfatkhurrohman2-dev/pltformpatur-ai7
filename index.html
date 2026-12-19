@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
+<meta charset="UTF-8"><meta name="tg-build" content="2026-12-19.2">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%20width%3D%22100%25%22%20height%3D%22100%25%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22fo%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%237c3aed%22/%3E%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%23db2777%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23f59e0b%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2217%22%20fill%3D%22url%28%23fo%29%22/%3E%3Cpath%20d%3D%22M19%2049V16h27M19%2032h19%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Ccircle%20cx%3D%2244%22%20cy%3D%2245%22%20r%3D%226%22%20fill%3D%22%23fde68a%22/%3E%3C/svg%3E">
 <meta name="theme-color" content="#06080f">
@@ -677,6 +677,8 @@ body{overscroll-behavior:none}
 .pc-bar button.on span{background:#fff;color:#111}
 .pc-bar button.end span{background:#ef4444;border-color:#ef4444;color:#fff;transform:rotate(135deg)}
 .pc-bar button.end:active span{transform:rotate(135deg) scale(.92)}
+@media(max-width:380px){.pc-bar{gap:8px;flex-wrap:wrap}.pc-bar button span{width:50px;height:50px}.pc-bar button{font-size:10.5px}}
+.pa-tr{font-size:12.5px;color:var(--dim);margin-bottom:8px}.pa-tr summary{cursor:pointer}.pa-tr ol{margin:6px 0 0 18px}
 @media(max-height:560px){.pc-orb{width:110px}.pc-cap{min-height:50px;font-size:15px}.pc-bar button span{width:48px;height:48px}}
 
 /* Kantor AI & nama karyawan */
@@ -4427,7 +4429,7 @@ const THEMES=[['Kuliner',/kopi|kafe|cafe|makan|kuliner|resto|bakery|roti|kue|min
 const themeOf=t=>THEMES.find(h=>h[1].test(String(t||'')))||null;
 function pickTpl(txt){const th=themeOf(txt);let last=-1;try{last=+localStorage.getItem('tg_lasttpl')}catch(e){}let i,k=0;do{i=th?th[3][Math.floor(Math.random()*th[3].length)]*PPT_PAL.length+th[2][Math.floor(Math.random()*th[2].length)]:Math.floor(Math.random()*PPT_N);k++}while(i===last&&k<25);try{localStorage.setItem('tg_lasttpl',i)}catch(e){}return i}
 function cvPick(txt){const t=String(txt||'').toLowerCase();let pal=Math.floor(Math.random()*CV_PAL.length),lay=Math.floor(Math.random()*3);const R=[[/desain|grafis|kreatif|konten|marketing|pemasaran|fashion|seni|\bui\b|\bux\b|editor|sosial media|brand/,[5,3,6],[1,2]],[/akunt|keuangan|pajak|audit|hukum|legal|bank|admin|sekretaris|manajer|hrd|asisten/,[0,4,7],[0,2]],[/programmer|developer|software|data|teknik|insinyur|engineer|jaringan|sistem|mesin|sipil/,[6,1,0],[1,0]],[/perawat|dokter|apoteker|bidan|kesehatan|medis|gizi|guru|dosen|pendidikan/,[1,6,0],[0,2]],[/direktur|ceo|executive|kepala|general manager/,[7,4,0],[2,0]]];for(const r of R)if(r[0].test(t)){pal=r[1][Math.floor(Math.random()*r[1].length)];lay=r[2][Math.floor(Math.random()*r[2].length)];break}return lay*8+pal}
-const hexMix=(a,b,k)=>{const f=h=>[0,2,4].map(i=>parseInt(h.substr(i,2),16)),x=f(a),y=f(b);return x.map((v,i)=>Math.round(v+(y[i]-v)*k).toString(16).padStart(2,'0')).join('').toUpperCase()};
+const hexMix=(a,b,k)=>{const f=h=>[0,2,4].map(i=>parseInt(h.slice(i,i+2),16)),x=f(a),y=f(b);return x.map((v,i)=>Math.round(v+(y[i]-v)*k).toString(16).padStart(2,'0')).join('').toUpperCase()};
 const pNum=s=>{let t=String(s==null?'':s).replace(/[^\d,.\-]/g,'');if(!/\d/.test(t))return NaN;if(/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(t))t=t.replace(/\./g,'').replace(',','.');else if(/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(t))t=t.replace(/,/g,'');else t=t.replace(',','.');const n=Number(t);return isFinite(n)?n:NaN};
 function chartSpec(rows,title){if(!rows||rows.length<3||rows.length>14)return null;const hd=rows[0].map(plain),body=rows.slice(1).filter(r=>!/^(total|jumlah|grand)/i.test(plain(r[0]||'')));if(body.length<2)return null;
  const cols=[];for(let j=1;j<hd.length;j++){const v=body.map(r=>pNum(plain(r[j])));if(v.filter(x=>!isNaN(x)).length>=body.length*.8&&!/^(no|nomor|#)$/i.test(hd[j]))cols.push({name:hd[j]||('Seri '+j),values:v.map(x=>isNaN(x)?0:x)})}
@@ -4439,7 +4441,7 @@ async function toPptx(md,title,tplI){const P=await lib('pptx'),B=parseMd(md),p=n
  const ti=(tplI==null?pickTpl():tplI)%PPT_N,pal=PPT_PAL[ti%PPT_PAL.length],sty=Math.floor(ti/PPT_PAL.length)%PPT_STY.length,[,DK,AC,AC2,LT]=pal;
  const W=13.33,H=7.5,dark=sty===3,FT=sty===5?'Georgia':sty===1?'Arial':sty===2?'Trebuchet MS':'Calibri',BF=sty===5?'Calibri':FT;
  const BG=dark?DK:sty===5?hexMix(LT,'FFFFFF',.35):sty===1?'FFFFFF':LT,TX=dark?'E8EEF7':'1E293B',TT=dark?'FFFFFF':DK,CF=dark?hexMix(DK,'FFFFFF',.1):'FFFFFF',CL=dark?hexMix(DK,'FFFFFF',.25):hexMix(LT,AC,.25);
- const hr=h=>[0,2,4].map(i=>parseInt(h.substr(i,2),16)).join(','),SH={type:'outer',color:'000000',blur:10,offset:3,angle:90,opacity:dark?.45:.16};
+ const hr=h=>[0,2,4].map(i=>parseInt(h.slice(i,i+2),16)).join(','),SH={type:'outer',color:'000000',blur:10,offset:3,angle:90,opacity:dark?.45:.16};
  const gi=kind=>{const c=document.createElement('canvas');c.width=1600;c.height=900;const x=c.getContext('2d'),w=1600,h=900,hx=v=>'#'+v;let g=x.createLinearGradient(0,0,w,h);
   if(kind==='cover'){g.addColorStop(0,hx(DK));g.addColorStop(1,hx(hexMix(DK,AC,.6)))}else{g.addColorStop(0,hx(BG));g.addColorStop(1,hx(dark?hexMix(DK,AC,.2):hexMix(BG,AC,.1)))}x.fillStyle=g;x.fillRect(0,0,w,h);
   const bl=(cx,cy,r,col,a)=>{const rg=x.createRadialGradient(cx,cy,0,cx,cy,r);rg.addColorStop(0,'rgba('+hr(col)+','+a+')');rg.addColorStop(1,'rgba('+hr(col)+',0)');x.fillStyle=rg;x.fillRect(0,0,w,h)};
@@ -4632,8 +4634,8 @@ async function kpDownload(j){const r=window.__kp&&__kp[j.id];if(!r)throw new Err
 
 const fmtKeys=j=>Object.keys(FMT).filter(k=>j.type==='kompres'?k==='zip':k!=='zip');
 const RIGOR=" STANDAR KERJA PROFESIONAL YANG WAJIB DIPATUHI: (1) Jawaban inti di awal (bottom line up front), lalu alasan, lalu langkah. (2) Pisahkan FAKTA dari data, ASUMSI, dan REKOMENDASI. (3) Setiap angka harus dapat ditelusuri ke data atau perhitungan yang ditunjukkan; hitung ulang total, rasio, dan persentase sebelum menulis. (4) Jangan mengarang angka, sumber, kutipan, atau fakta; tulis \"data tidak tersedia\" bila kurang. (5) Pertimbangkan penjelasan alternatif, keterbatasan data, bias, dan risiko; beri tingkat keyakinan (Tinggi/Sedang/Rendah) untuk kesimpulan penting. (6) Satuan, mata uang, dan periode konsisten. (7) Setiap bagian utama berisi analisis dan alasan, bukan sekadar daftar poin; berikan contoh konkret dan angka bila relevan. (8) Selesaikan SEMUA bagian yang diminta secara lengkap; jangan memotong atau menulis \"dan seterusnya\". (9) Sesuaikan isi, istilah, contoh, nada, dan alur dengan tema, audiens, dan tujuan permintaan pengguna.";
-const AUD=['analisis','cv_analisis','laporan','riset','riset_live','artikel','presentasi','tanya','proposal','ringkas','sop'];
-const THINK=['analisis','cv_analisis','laporan','riset','riset_live','artikel','presentasi','proposal','tanya','hitung','tabel','csv','ringkas','sop','soal','kalender'];
+const AUD=['analisis','cv_analisis','laporan','riset','riset_live','artikel','presentasi','tanya','ringkas','sop'];
+const THINK=['analisis','cv_analisis','laporan','riset','riset_live','artikel','presentasi','tanya','hitung','tabel','csv','ringkas','sop','soal','kalender'];
 async function thinkPass(j,req,o,im){
  const r=await tv().claude([{role:'user',content:'Kamu perancang kerja senior. Di bawah ada PERMINTAAN beserta data sumber. JANGAN menulis hasil akhir. Tulis CATATAN KERJA terstruktur untuk penulis hasil akhir, dengan bagian:\n1. Tujuan nyata, audiens, dan keputusan yang didukung hasil ini (2 sampai 3 kalimat).\n2. Fakta kunci dari data atau sumber (poin; kutip angka persis; tandai bila data tidak ada).\n3. Perhitungan langkah demi langkah (rumus, nilai yang dimasukkan, hasil), lalu HITUNG ULANG dengan cara kedua; bila berbeda, perbaiki dan catat. Tulis "tidak ada perhitungan" bila tidak relevan.\n4. Asumsi dan keterbatasan data.\n5. Alternatif, risiko, dan kemungkinan kesalahan yang harus dihindari.\n6. Kerangka hasil akhir: judul bagian beserta poin kunci dan angka yang wajib ada di tiap bagian.\nRingkas tetapi lengkap (maksimal sekitar 900 kata), tanpa pembuka dan penutup.\n\nPERMINTAAN DAN DATA:\n'+req.slice(0,45000)}],SYS+RIGOR,3000,{web:o==='web',tools:o,timeout:170000,img:im});
  return String(r||'').trim().slice(0,9000)}
@@ -4643,10 +4645,10 @@ const jsonOf=t=>{const m=String(t||'').match(/\{[\s\S]*\}/);if(!m)return null;tr
 
 /* ───────── 4. Jenis tugas ───────── */
 const ST={
- skripsi:['Skripsi','🎓',[['Menyusun kerangka bab','andi'],['Menulis Bab I–III','andi'],['Menulis Bab IV–V & daftar pustaka','maya'],['Cek kualitas','galih']],'docx',''],
- makalah:['Makalah Ilmiah','📝',[['Menyusun kerangka','andi'],['Menulis isi makalah','andi'],['Menyunting & abstrak','maya'],['Cek kualitas','galih']],'docx',''],
- jurnal:['Journal','📰',[['Menyusun kerangka','andi'],['Menulis naskah jurnal','andi'],['Menyunting & abstrak','maya'],['Cek kualitas','galih']],'docx',''],
- proposal:['Proposal','📋',[['Menyusun kerangka','andi'],['Menulis proposal','andi'],['Menyunting','maya'],['Cek kualitas','galih']],'docx',''],
+ skripsi:['Skripsi','🎓',[['Menyusun kerangka sesuai template','patur'],['Menulis Bab I sampai V','andi'],['Menata template Word','nurul'],['Cek kualitas','galih']],'docx','web'],
+ makalah:['Makalah Ilmiah','📑',[['Riset sumber','andi'],['Menulis sesuai template','andi'],['Menata template Word','nurul'],['Cek kualitas','galih']],'docx','web'],
+ jurnal:['Jurnal','📰',[['Riset sumber','andi'],['Menulis naskah jurnal','andi'],['Menata template Word','nurul'],['Cek kualitas','galih']],'docx','web'],
+ proposal:['Proposal Kegiatan','💼',[['Riset','andi'],['Menulis sesuai template','andi'],['Menata template Word','nurul'],['Cek kualitas','galih']],'docx','web'],
  cv_analisis:['Analisis CV','🧑‍💼',[['Membaca CV','reza'],['Menilai standar ATS','fajar'],['Menyusun perbaikan','maya'],['Cek kualitas','galih']],'docx',''],
  cv_template:['Buat CV','📇',[['Membaca data','reza'],['Menyusun isi CV','maya'],['Menata template','nurul'],['Cek kualitas','galih']],'docx',''],
  kompres:['Kompres File','🗜️',[['Membaca file','reza'],['Mengecilkan ukuran','nurul'],['Memeriksa hasil','galih']],'zip',''],
@@ -4668,7 +4670,6 @@ const TUGAS_BARU={
  riset_live:['Riset Terkini','🌐',[['Mencari sumber terbaru','andi'],['Merangkum temuan','maya'],['Cek kualitas','galih']],'docx','web'],
  berita:['Berita Hari Ini','📰',[['Mencari berita','andi'],['Merangkum','maya'],['Cek kualitas','galih']],'txt','web'],
  email:['Surat & Email','✉️',[['Menulis draf','intan'],['Cek kualitas','galih']],'txt',''],
- proposal:['Proposal','💼',[['Riset','andi'],['Menulis','andi'],['Menyunting','maya'],['Cek kualitas','galih']],'docx','web'],
  sop:['SOP','🧭',[['Menyusun langkah','patur'],['Menulis','andi'],['Cek kualitas','galih']],'docx',''],
  soal:['Soal & Kuis','📝',[['Menyusun soal','andi'],['Membuat kunci jawaban','fajar'],['Cek kualitas','galih']],'docx',''],
  terjemah:['Terjemahan','🌍',[['Menerjemahkan','intan'],['Cek kualitas','galih']],'txt',''],
@@ -4680,7 +4681,6 @@ const HINT_BARU={
  riset_live:'Contoh: Harga emas hari ini dan prediksi analis pekan ini',
  berita:'Contoh: Berita ekonomi Indonesia hari ini',
  email:'Contoh: Surat lamaran kerja untuk posisi admin',
- proposal:'Contoh: Proposal kerja sama kafe dengan komunitas lokal',
  sop:'Contoh: SOP membuka toko setiap pagi',
  soal:'Contoh: 10 soal pilihan ganda matematika kelas 5 SD',
  terjemah:'Contoh: Terjemahkan ke Inggris: Selamat pagi, apa kabar?',
@@ -4712,7 +4712,7 @@ async function rencanaHarian(j){
 }
 const FILE_ICON=(lbl,c)=>`<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-4px"><path d="M5 2h9l5 5v15H5z" fill="#fff" stroke="${c}" stroke-width="1.4" stroke-linejoin="round"/><path d="M14 2v5h5" fill="none" stroke="${c}" stroke-width="1.4"/><rect x="2" y="11" width="14" height="8" rx="2" fill="${c}"/><text x="9" y="17.2" font-size="6" font-family="Segoe UI,Arial,sans-serif" font-weight="700" fill="#fff" text-anchor="middle">${lbl}</text></svg>`;
 const FMT={txt:['Teks','.txt',FILE_ICON('TXT','#64748b')],docx:['Word','.docx',FILE_ICON('W','#2b579a')],xlsx:['Excel','.xlsx',FILE_ICON('X','#217346')],pptx:['PowerPoint','.pptx',FILE_ICON('P','#d24726')],pdf:['PDF','.pdf',FILE_ICON('PDF','#dc2626')],zip:['ZIP','.zip',FILE_ICON('ZIP','#7c3aed')]};
-const HINT={skripsi:'Contoh: Judul skripsi: Pengaruh kualitas layanan terhadap kepuasan pelanggan',makalah:'Contoh: Judul makalah: Strategi pemasaran digital UMKM kuliner',jurnal:'Contoh: Judul naskah jurnal: Dampak literasi keuangan terhadap perilaku menabung',proposal:'Contoh: Judul proposal: Rancangan usaha katering sehat di Semarang',kompres:'Opsional: nama proyek (boleh dikosongkan)',cv_analisis:'Contoh: Posisi target: Akuntan Pajak di perusahaan manufaktur',cv_template:'Contoh: Posisi target: Staf Pemasaran Digital',analisis:'Contoh: Analisis laporan keuangan toko kopi kuartal 3',tanya:'Contoh: Jelaskan perbedaan saham dan reksa dana untuk pemula',artikel:'Contoh: Manfaat tidur cukup bagi produktivitas',laporan:'Contoh: Laporan kegiatan bulanan toko kopi Mei 2026',presentasi:'Contoh: Strategi pemasaran digital untuk UMKM',tabel:'Contoh: Anggaran bulanan keluarga dengan total otomatis',kalender:'Contoh: Toko kopi susu di Bandung',caption:'Contoh: Promo kopi susu gula aren',riset:'Contoh: Tren energi surya di Indonesia',ide:'Contoh: Channel edukasi keuangan untuk remaja',naskah:'Contoh: Kenapa kita harus sikat gigi',csv:'Contoh: Penjualan harian bulan Mei'};
+const HINT={kompres:'Opsional: nama proyek (boleh dikosongkan)',cv_analisis:'Contoh: Posisi target: Akuntan Pajak di perusahaan manufaktur',cv_template:'Contoh: Posisi target: Staf Pemasaran Digital',analisis:'Contoh: Analisis laporan keuangan toko kopi kuartal 3',tanya:'Contoh: Jelaskan perbedaan saham dan reksa dana untuk pemula',artikel:'Contoh: Manfaat tidur cukup bagi produktivitas',laporan:'Contoh: Laporan kegiatan bulanan toko kopi Mei 2026',presentasi:'Contoh: Strategi pemasaran digital untuk UMKM',tabel:'Contoh: Anggaran bulanan keluarga dengan total otomatis',kalender:'Contoh: Toko kopi susu di Bandung',caption:'Contoh: Promo kopi susu gula aren',riset:'Contoh: Tren energi surya di Indonesia',ide:'Contoh: Channel edukasi keuangan untuk remaja',naskah:'Contoh: Kenapa kita harus sikat gigi',csv:'Contoh: Penjualan harian bulan Mei'};
 const FR={
  txt:'Format keluaran: teks rapi yang mudah dibaca (boleh Markdown ringan: judul #, daftar -, **tebal**).',
  docx:'Format keluaran: dokumen Word profesional dalam Markdown: satu judul utama (#); ## Ringkasan Eksekutif (kesimpulan dan 3 sampai 5 poin utama); bagian isi bertema (##) dengan sub-bagian (###), paragraf analisis yang utuh (bukan sekadar daftar), tabel Markdown untuk perbandingan atau angka, dan contoh konkret; ## Rekomendasi dan Langkah Berikutnya; ## Penjelasan singkat.',
@@ -4845,29 +4845,6 @@ Object.keys(TUGAS_BARU).forEach(k=>{
 const tv=()=>window.TGV;
 const hasAI=()=>!!(tv()&&tv().hasAI());
 function setAgent(j,i,busy){const s=j.steps[i];if(!s)return;const ag=(state.agents||[]).find(a=>a.id===s.member);if(ag)ag.status=busy?'busy':'idle';if(busy&&typeof logEvent==='function')try{logEvent(s.member,'▶ '+s.name+': '+j.title,'run')}catch(e){}}
-const TPL_DOCS={
-skripsi:`TEMPLATE SKRIPSI WAJIB DIIKUTI PERSIS. Tulis dalam Bahasa Indonesia dengan urutan dan penomoran berikut:
-Halaman Sampul Depan; Halaman Judul; Halaman Persetujuan; Halaman Persembahan; Abstraksi; Kata Pengantar; Daftar Isi; Daftar Tabel; Daftar Gambar; Daftar Lampiran.
-BAB I PENDAHULUAN: 1.1 Latar Belakang Masalah; 1.2 Rumusan Masalah; 1.3 Batasan Masalah; 1.4 Tujuan Penelitian; 1.5 Manfaat Penelitian.
-BAB II KAJIAN PUSTAKA: 2.1 Tinjauan Teori (2.1.1 Variabel Y; 2.1.2 Variabel Y1; 2.1.3 Variabel X1; 2.1.4 Variabel X2; dan seterusnya sesuai variabel); 2.2 Penelitian Terdahulu; 2.3 Hubungan Antar Variabel; 2.4 Model Empiris; 2.5 Hipotesis.
-BAB III METODE PENELITIAN: 3.1 Objek dan Subjek Penelitian; 3.2 Variabel Penelitian; 3.3 Definisi Operasional Variabel; 3.4 Instrumen atau Alat Pengumpulan Data; 3.5 Populasi dan Sampel; 3.6 Teknik Analisis.
-BAB IV ANALISIS DAN PEMBAHASAN: 4.1 Analisis Deskriptif; 4.2 Analisis Statistik; 4.3 Pembahasan.
-BAB V SIMPULAN: 5.1 Simpulan; 5.2 Keterbatasan; 5.3 Implikasi (5.3.1 Implikasi Praktis; 5.3.2 Implikasi Teoritis).
-DAFTAR PUSTAKA; LAMPIRAN.
-Gunakan # untuk judul utama, ## untuk BAB, ### untuk sub-bab. Judul BAB ditulis KAPITAL.`,
-makalah:`TEMPLATE MAKALAH ILMIAH WAJIB DIIKUTI PERSIS. Struktur:
-Judul Penelitian; identitas (mata kuliah, kelas, kelompok, nama, NIM, nama kampus dan fakultas, tahun).
-ABSTRACT (bahasa Inggris): satu paragraf, maksimal 150 kata, memuat pokok permasalahan, tujuan, metode, hasil, dan kesimpulan; tanpa acuan, tanpa singkatan, tanpa footnote; bukan berbentuk pertanyaan, dugaan, atau rumus; bukan salinan kalimat dari isi naskah. Keywords: minimal 3.
-ABSTRAK (bahasa Indonesia): satu paragraf, maksimal 200 kata, aturan sama dengan abstract. Kata Kunci: minimal 3.
-PENDAHULUAN: latar belakang masalah yang melatarbelakangi kajian.
-TINJAUAN PUSTAKA: landasan teori ilmiah yang berkaitan dengan topik. Setiap sumber yang dikutip wajib ada di daftar pustaka. Daftar pustaka minimal 10 rujukan dengan 80% berasal dari jurnal ilmiah (primer).
-METODE PENELITIAN: teknik pengumpulan data, sumber data, cara analisis data, dan rumus ilmiah yang dipakai bila ada.
-HASIL DAN PEMBAHASAN.
-KESIMPULAN.
-SARAN (jika ada).
-DAFTAR PUSTAKA.
-Gunakan # untuk judul utama dan ## untuk setiap judul bagian (PENDAHULUAN, TINJAUAN PUSTAKA, dst.). Judul bagian ditulis KAPITAL.`
-};
 async function work(j){
  const steps=j.steps.length;
  j.status='running';j.currentStep=0;j.err='';j.note='';j.thought=0;j.audited=0;save();paint();setAgent(j,0,true);
@@ -4882,10 +4859,11 @@ async function work(j){
   else if(j.type!=='kompres'&&hasAI()&&!(j.type==='csv'&&!j.detail.trim())){
    try{
     if(j.type==='cv_template'){const r=await tv().claude([{role:'user',content:PR(j)}],SYS+RIGOR,6000,{timeout:170000,img:window.__img&&__img[j.id]});const c=jsonOf(r);if(!c||!c.name&&!c.experience)throw new Error('AI tidak mengembalikan data CV yang valid. Coba lagi.');j.cvJson=c;out=cvMd(c)+'\n\n---\nTemplate: '+cvName(j.cvTpl)}
+    else if(DOCT[j.type]){out=await docWork(j)}
     else if(j.type==='rencana'){out=await rencanaHarian(j)}
     else if(j.type==='pasar'){out=await analisisPasar(j)}
     else{
-     const o=ST[j.type][4],im=window.__img&&__img[j.id];let req=PR(j),notes='';if(TPL_DOCS[j.type])req+='\n\n=== TEMPLATE WAJIB ===\n'+TPL_DOCS[j.type];
+     const o=ST[j.type][4],im=window.__img&&__img[j.id];let req=PR(j),notes='';
      if(THINK.includes(j.type)){j.note='🧠 Menganalisis dan menyusun rencana kerja…';paint();
       try{notes=await thinkPass(j,req,o,im)}catch(e){notes=''}
       if(notes){req+='\n\n=== CATATAN KERJA (hasil analisis, perhitungan, dan kerangka; jadikan landasan, perbaiki bila menemukan kesalahan, dan JANGAN menyalin catatan ini apa adanya) ===\n'+notes;j.thought=1}
@@ -4895,7 +4873,7 @@ async function work(j){
     }
     if(out&&AUD.includes(j.type)){j.note='🔎 Memeriksa ulang angka dan klaim…';paint();try{const o2=await auditPass(j,out,PR(j),window.__img&&__img[j.id]);if(o2!==out){out=o2;j.audited=1}}catch(e){}}
     if(j.type==='csv'&&out)out=csvReport(j.detail).md+'\n\n---\n\n## Wawasan AI\n'+out.replace(/^#\s+.*\n/,'');
-    if(out)note='🤖 Dihasilkan AI'+(j.thought?' · dianalisis bertahap':'')+(j.audited?' · sudah diperiksa ulang':'')+(j.type==='cv_template'?' · '+cvName(j.cvTpl):'')+((j.fmt==='pptx')?' · template '+pptName(j.tpl||0)+(themeOf(j.title+' '+(j.detail||'').slice(0,500))?' (tema '+themeOf(j.title+' '+(j.detail||'').slice(0,500))[0]+')':''):'')+(ST[j.type][4]==='web'?' · memakai data terkini dari web':'');
+    if(out)note='🤖 Dihasilkan AI'+(j.thought?' · dianalisis bertahap':'')+(j.audited?' · sudah diperiksa ulang':'')+(j.type==='cv_template'?' · '+cvName(j.cvTpl):'')+((j.fmt==='pptx')?' · template '+pptName(j.tpl||0)+(themeOf(j.title+' '+(j.detail||'').slice(0,500))?' (tema '+themeOf(j.title+' '+(j.detail||'').slice(0,500))[0]+')':''):'')+(DOCT[j.type]?' · template '+DOCT[j.type].name:'')+(ST[j.type][4]==='web'?' · memakai data terkini dari web':'');
    }catch(e){note='⚠️ AI gagal ('+String(e.message).slice(0,160)+'). Memakai generator lokal.';j.aiFailed=true}
   }else if(!hasAI()&&j.type!=='kompres')note='ℹ️ AI belum tersedia, memakai generator lokal';
   if(!out&&G[j.type])out=G[j.type](j.title,j.detail);
@@ -4919,6 +4897,7 @@ window.jbRun=async()=>{const t=$('jb-t').value,n=$('jb-n').value.trim()||($('jb-
  if(j.cvTpl<0&&t==='cv_template')j.cvTpl=Math.floor(Math.random()*CV_N);
  if(tab.length&&t==='analisis'){try{j.stats=tab.slice(0,5).map(x=>csvReport(x).md).join('\n\n').slice(0,8000)}catch(e){}}
  if(img){j.img=1;(window.__img=window.__img||{})[j.id]=img}
+ if(DOCT[t]){j.meta=docMetaRead(t);docMetaSave(t,j.meta)}
  state.jobs.unshift(j);save();$('jb-n').value='';$('jb-d').value='';$('jb-f').value='';tt('Tugas dimulai','AI sedang mengerjakan. Hasil muncul di bawah.','ok');work(j)};
 window.jbRetry=id=>{const j=state.jobs.find(x=>x.id===id);if(!j)return;work(j)};
 
@@ -4940,7 +4919,7 @@ const dl=async(id,type)=>{const j=mine(id);if(!j)return;
    tt('Gambar diunduh',name+'.'+ext+' tersimpan.');
   }catch(e){tt('Gagal mengunduh gambar',String(e.message),'warn')}
   return}
- try{tt('Membuat '+FMT[type][0]+'...','Mohon tunggu sebentar.');if(j.tpl==null)j.tpl=pickTpl(j.title);if(type==='zip'||j.type==='kompres')await kpDownload(j);else if(type==='docx'&&j.cvJson)saveBlob(await toCvDocx(j.cvJson,j.cvTpl),slug(j.title)+'.docx');else if(type==='pdf'&&j.cvJson)saveBlob(await toCvPdf(j.cvJson,j.cvTpl),slug(j.title)+'.pdf');else await exportAs(j.result,type,j.title,type==='xlsx'?j.dataMd:'',j.tpl);tt('File siap','Unduhan '+FMT[type][1]+' dimulai.')}catch(e){tt('Gagal membuat file',e.message,'warn')}};
+ try{tt('Membuat '+FMT[type][0]+'...','Mohon tunggu sebentar.');if(j.tpl==null)j.tpl=pickTpl(j.title);if(type==='zip'||j.type==='kompres')await kpDownload(j);else if(type==='docx'&&DOCT[j.type])saveBlob(await docBlob(j.type,j.result,j.meta,j.title),slug(j.title)+'.docx');else if(type==='docx'&&j.cvJson)saveBlob(await toCvDocx(j.cvJson,j.cvTpl),slug(j.title)+'.docx');else if(type==='pdf'&&j.cvJson)saveBlob(await toCvPdf(j.cvJson,j.cvTpl),slug(j.title)+'.pdf');else await exportAs(j.result,type,j.title,type==='xlsx'?j.dataMd:'',j.tpl);tt('File siap','Unduhan '+FMT[type][1]+' dimulai.')}catch(e){tt('Gagal membuat file',e.message,'warn')}};
 window.jbDl=(id,type)=>{const j=mine(id);dl(id,type||j.fmt||'txt')};
 window.jbDel=id=>{state.jobs=state.jobs.filter(j=>j.id!==id);save();paint()};
 function paint(){const l=$('jb-list');if(!l)return;state.jobs=(state.jobs||[]).filter(j=>ST[j.type]);
@@ -4949,7 +4928,7 @@ function paint(){const l=$('jb-list');if(!l)return;state.jobs=(state.jobs||[]).f
   ${run?`<div class="tk-bar"><i style="width:${p}%"></i></div><div class="tk-step">${E(j.note||(j.steps[Math.min(j.currentStep,j.steps.length-1)].name+'…'))}</div>`:''}
   ${dn?`<div class="tk-act"><button class="btn btn-sm btn-primary" onclick="jbView('${j.id}')">👁 Buka</button>${fmtKeys(j).map(k=>`<button class="btn btn-sm ${k===j.fmt?'btn-green':''}" onclick="jbDl('${j.id}','${k}')" title="Unduh ${FMT[k][0]}">${FMT[k][2]} ${FMT[k][1]}</button>`).join('')}${j.aiFailed&&hasAI()?`<button class="btn btn-sm btn-amber" onclick="jbRetry('${j.id}')">🔄 Coba lagi dengan AI</button>`:''}<button class="btn btn-sm btn-ghost" onclick="jbDel('${j.id}')">🗑</button></div>`:(!run?`<div class="tk-act"><button class="btn btn-sm" onclick="jbRetry('${j.id}')">🔄 Ulangi</button><button class="btn btn-sm btn-ghost" onclick="jbDel('${j.id}')">🗑</button></div>`:'')}</div>`}).join(''):'<p class="card-desc">Belum ada hasil. Mulai tugas pertama Anda di formulir.</p>'}
 window.jbFmt=k=>{curFmt=k;document.querySelectorAll('#jb-fmt .tk-chip').forEach(b=>b.classList.toggle('on',b.dataset.k===k));{const w=$('jb-tplw');if(w)w.style.display=k==='pptx'?'':'none'}};
-window.jbType=()=>{const t=$('jb-t').value;{const w=$('jb-cvw');if(w)w.style.display=t==='cv_template'?'':'none';const q=$('jb-qw');if(q)q.style.display=t==='kompres'?'':'none';document.querySelectorAll('#jb-fmt .tk-chip').forEach(b=>b.style.display=(b.dataset.k==='zip')===(t==='kompres')?'':'none')}$('jb-n').placeholder=HINT[t]||'';jbFmt(ST[t][3]);const d=$('jb-dw');if(d)d.querySelector('label').textContent=t==='csv'?'Data CSV (tempel di sini atau unggah file)':'Detail tambahan (opsional)'};
+window.jbType=()=>{const t=$('jb-t').value;{const w=$('jb-docw'),K=DOCT[t];if(w){w.style.display=K?'':'none';w.innerHTML=K?docFieldsHtml(t):''}}{const w=$('jb-cvw');if(w)w.style.display=t==='cv_template'?'':'none';const q=$('jb-qw');if(q)q.style.display=t==='kompres'?'':'none';document.querySelectorAll('#jb-fmt .tk-chip').forEach(b=>b.style.display=(b.dataset.k==='zip')===(t==='kompres')?'':'none')}$('jb-n').placeholder=HINT[t]||'';jbFmt(ST[t][3]);const d=$('jb-dw');if(d)d.querySelector('label').textContent=t==='csv'?'Data CSV (tempel di sini atau unggah file)':'Detail tambahan (opsional)'};
 const aiNote=()=>hasAI()?'✅ AI aktif. Jawaban disusun penuh oleh AI.':'ℹ️ AI belum terhubung (admin dapat mengisi API key di Dashboard). Tugas memakai generator lokal.';
 const view=()=>`<div class="tk-wrap"><div class="card tk-form"><div class="card-title">🧰 Pusat Tugas</div><p class="card-desc">Pilih tugas, tulis permintaan, lalu unduh hasilnya.</p>
 <div class="field" style="margin-top:14px"><label class="label">Jenis tugas</label><select class="input" id="jb-t" onchange="jbType()">${Object.entries(ST).map(([k,v])=>`<option value="${k}">${v[1]} ${v[0]}</option>`).join('')}</select></div>
@@ -4957,6 +4936,7 @@ const view=()=>`<div class="tk-wrap"><div class="card tk-form"><div class="card-
 <div class="field" id="jb-qw" style="display:none"><label class="label">Tingkat kompresi</label><select class="input" id="jb-q"><option value="ringan">Ringan (kualitas tinggi)</option><option value="seimbang" selected>Seimbang (disarankan)</option><option value="maksimal">Maksimal (paling kecil)</option></select></div>
 <div class="field" id="jb-tplw" style="display:none"><label class="label">Template PowerPoint</label><select class="input" id="jb-tpl"><option value="-1">Otomatis, sesuai tema (disarankan)</option>${Array.from({length:PPT_N},(_,i)=>`<option value="${i}">${i+1}. ${pptName(i)}</option>`).join('')}</select></div>
 <div class="field" id="jb-cvw" style="display:none"><label class="label">Template CV</label><select class="input" id="jb-cv"><option value="-1">Otomatis, sesuai bidang (disarankan)</option>${Array.from({length:CV_N},(_,i)=>`<option value="${i}">${i+1}. ${cvName(i)}</option>`).join('')}</select></div>
+<div id="jb-docw" style="display:none"></div>
 <div class="field"><label class="label">Permintaan Anda</label><textarea class="input" id="jb-n" rows="2" placeholder=""></textarea></div>
 <div class="field" id="jb-dw"><label class="label">Detail tambahan (opsional)</label><textarea class="input" id="jb-d" rows="5" placeholder="Tambahkan detail atau data bila perlu."></textarea><label class="label" style="margin-top:10px">Unggah file (opsional)</label><input type="file" id="jb-f" multiple style="margin-top:4px;width:100%"></div>
 <button class="btn btn-primary btn-lg" style="width:100%" onclick="jbRun()">🚀 Mulai</button>
@@ -4972,6 +4952,7 @@ window.jbView=id=>{const j=mine(id);if(!j)return;let o=$('jb-ov');if(!o){o=docum
  <div style="margin-top:10px"><textarea class="input" id="jb-c" rows="2" placeholder="Tulis komentar…"></textarea><button class="btn btn-sm" onclick="jbCm('${j.id}')" style="margin-top:6px">💬 Kirim komentar</button></div>
  <div>${(j.comments||[]).map(c=>`<div class="codebox" style="margin-top:6px">💬 ${E(c)}</div>`).join('')}</div></div>`};
 window.jbRevise=async id=>{const j=mine(id),i=$('jb-rv'),ins=i&&i.value.trim();if(!j||!ins)return tt('Instruksi kosong','Tulis apa yang ingin diperbaiki.','warn');if(!hasAI())return tt('AI belum tersedia','Hubungkan AI di Dashboard admin.','warn');
+ if(j.type==='skripsi')return reviseSkripsi(j,ins,id);
  const b=$('jb-rvb');b.disabled=true;b.textContent='⏳ Bekerja…';
  try{const ai=await tv().claude([{role:'user',content:`Berikut hasil tugas saat ini:\n\n${j.result}\n\n---\nInstruksi perbaikan: ${ins}\n\n${FR[j.fmt]}\nTulis ulang SELURUH hasil yang sudah diperbaiki, tanpa pembuka atau penutup tambahan.`}],SYS,j.fmt==='txt'?3500:7000,{timeout:170000});
   const clean=String(ai||'').replace(/^\s*```(?:markdown|md)?\s*\n([\s\S]*?)\n```\s*$/,'$1').trim();if(!clean)throw new Error('Balasan kosong');j.result=clean;j.note='🤖 Direvisi AI';save();paint();jbView(id);tt('Hasil diperbarui','Revisi selesai.','ok')}
@@ -4982,6 +4963,307 @@ window.jbFilm=id=>{const j=mine(id),fid='job'+id;let lines=[];const nm={pipi:'P'
  String(j.result).split('\n').forEach(l=>{const m=l.replace(/\*\*/g,'').match(/^\s*(?:[-*]\s*)?(Pipi|Bolu|Kiko|Nana|P|B|K|N)\s*[:：]\s*(.+)$/i);if(m){const k=nm[m[1].toLowerCase()]||m[1].toUpperCase();lines.push([k,m[2].trim().replace(/\s*\|\s*\w+$/,''),FX[lines.length%5]])}});
  if(lines.length<2)lines=scr(j.title);defFilm(fid,'🎓 '+j.title,'Edukasi',lines,'sky');const ov=$('jb-ov');if(ov)ov.remove();openProductionConfig(fid)};
 window.jbKey=()=>{};
+
+/* ═══ v19: Pusat Tugas — template Skripsi, Makalah Ilmiah, Jurnal, Proposal ═══ */
+/* ═══════════════ TEMPLATE DOKUMEN AKADEMIK: Skripsi · Makalah Ilmiah · Jurnal · Proposal ═══════════════
+   Struktur, font, margin, dan urutan halaman mengikuti 4 file template resmi dari pengguna. */
+const YR=String(new Date().getFullYear());
+const DOCT={
+ skripsi:{name:'Skripsi',icon:'🎓',font:'Times New Roman',sz:24,line:360,indent:720,h1align:'center',
+  margin:{top:2268,right:1701,bottom:1701,left:2268},front:/MOTTO|PERSEMBAHAN|ABSTRAKSI|KATA PENGANTAR/i,
+  fields:[['nama','Nama mahasiswa',''],['nim','N.I.M.',''],['prodi','Program studi','Manajemen S1'],['kampus','Universitas','Universitas Putra Bangsa'],['kota','Kota','Kebumen'],['tahun','Tahun',YR],['dosen','Dosen pembimbing (beserta gelar)',''],['nidn','NIDN pembimbing','']],
+  hint:'Contoh: Pengaruh kualitas pelayanan terhadap kepuasan pelanggan pada toko kopi di Kebumen'},
+ makalah:{name:'Makalah Ilmiah',icon:'📑',font:'Cambria',sz:24,line:276,indent:0,h1align:'left',
+  margin:{top:851,right:851,bottom:851,left:851},front:/^ABSTRACT|^ABSTRAK/i,
+  fields:[['matkul','Mata kuliah',''],['kelas','Kelas',''],['kelompok','Kelompok',''],['anggota','Anggota (satu per baris: Nama | NIM)','','area'],['kampus','Nama kampus dan fakultas',''],['kota','Kota','Kebumen'],['tahun','Tahun',YR]],
+  hint:'Contoh: Dampak media sosial terhadap motivasi belajar mahasiswa'},
+ jurnal:{name:'Jurnal',icon:'📰',font:'Times New Roman',sz:22,line:252,indent:0,h1align:'left',
+  margin:{top:1701,right:1701,bottom:1701,left:1701},front:null,
+  fields:[['penulis','Penulis (pisahkan dengan koma)',''],['afiliasi','Afiliasi / institusi, alamat',''],['email','E-mail (pisahkan dengan koma)','']],
+  hint:'Contoh: Penerapan algoritma K-Means untuk segmentasi pelanggan UMKM'},
+ proposal:{name:'Proposal Kegiatan',icon:'💼',font:'Times New Roman',sz:24,line:360,indent:0,h1align:'center',
+  margin:{top:1340,right:1680,bottom:1134,left:1440},front:/KATA PENGANTAR/i,
+  fields:[['kegiatan','Nama kegiatan',''],['prodi','Nama program studi',''],['fakultas','Fakultas',''],['kampus','Universitas',''],['kota','Kota','Kebumen'],['tahun','Tahun',YR],['ketua','Ketua pelaksana',''],['nim','NIM ketua pelaksana',''],['hp','HP / e-mail',''],['waktu','Waktu kegiatan',''],['lokasi','Lokasi kegiatan',''],['biaya','Biaya yang diperlukan (Rp)',''],['danaU','Sumber dana universitas (Rp)',''],['danaL','Sumber dana lain (Rp)',''],['kaprodi','Ketua program studi',''],['dekan','Dekan','']],
+  hint:'Contoh: Workshop penyusunan RPS untuk dosen program studi'}};
+const DOC_KINDS=Object.keys(DOCT);
+
+/* ── bagian-bagian yang ditulis AI (judul persis mengikuti template) ── */
+const SK_BAB=[
+ {id:'b1',h:'BAB I | PENDAHULUAN',label:'BAB I Pendahuluan',subs:['1.1. Latar Belakang Masalah','1.2. Rumusan Masalah','1.3. Batasan Masalah','1.4. Tujuan Penelitian','1.5. Manfaat Penelitian'],note:'Latar belakang minimal 5 paragraf (fenomena, data pendukung, kesenjangan penelitian, alasan pemilihan objek). Rumusan masalah berupa kalimat tanya bernomor.'},
+ {id:'b2',h:'BAB II | KAJIAN PUSTAKA',label:'BAB II Kajian Pustaka',subs:['2.1. Tinjauan Teori (buat sub-bagian 2.1.1, 2.1.2, dst. untuk tiap variabel: Variabel Y, Variabel Y1 bila ada, Variabel X1, Variabel X2, dan seterusnya, memakai nama variabel yang sebenarnya)','2.2. Penelitian Terdahulu (tabel: No | Peneliti dan Tahun | Judul | Metode | Hasil)','2.3. Hubungan Antar Variabel','2.4. Model Empiris (jelaskan kerangka model dalam teks atau diagram teks sederhana)','2.5. Hipotesis (H1, H2, dst. bernomor, tiap hipotesis dengan landasan teori)'],note:'Kutip dengan gaya APA (Penulis, Tahun). Semua kutipan harus ada di Daftar Pustaka.'},
+ {id:'b3',h:'BAB III | METODE PENELITIAN',label:'BAB III Metode Penelitian',subs:['3.1. Objek dan Subjek Penelitian','3.2. Variabel Penelitian','3.3. Definisi Operasional Variabel (tabel: Variabel | Definisi | Indikator | Skala)','3.4. Instrumen atau Alat Pengumpulan Data','3.5. Data dan Teknik Pengumpulan Data','3.6. Populasi dan Sampel','3.7. Teknik Analisis'],note:'Sebutkan rumus yang dipakai (misalnya rumus Slovin atau uji regresi) dengan notasi yang jelas.'},
+ {id:'b4',h:'BAB IV | ANALISIS DAN PEMBAHASAN',label:'BAB IV Analisis dan Pembahasan',subs:['4.1. Analisis Deskriptif','4.2. Analisis Statistik','4.3. Pembahasan'],note:'JANGAN mengarang data responden atau hasil uji. Bila pengguna tidak memberi data, tulis kerangka analisis lengkap dengan tabel kosong berisi tanda [isi dengan hasil olah data] dan jelaskan cara membaca tiap hasil uji.'},
+ {id:'b5',h:'BAB V | SIMPULAN',label:'BAB V Simpulan',subs:['5.1. Simpulan','5.2. Keterbatasan','5.3. Implikasi (dengan sub-bagian 5.3.1. Implikasi Praktis dan 5.3.2. Implikasi Teoritis)'],note:'Simpulan menjawab rumusan masalah satu per satu. Jangan menambahkan temuan yang tidak ada di Bab IV.'}];
+const DOC_SPEC={
+ makalah:{tokens:7000,out:`Struktur WAJIB (judul bagian persis seperti ini, tiap judul memakai "# "; sub-judul memakai "## "):
+# ABSTRACT
+(satu paragraf bahasa Inggris, maksimal 150 kata: pokok permasalahan, tujuan, metode, hasil, kesimpulan; tanpa acuan, tanpa singkatan, tanpa catatan kaki)
+Keywords: tiga sampai lima kata kunci Inggris
+# ABSTRAK
+(satu paragraf bahasa Indonesia, maksimal 200 kata, aturan sama)
+Kata Kunci: tiga sampai lima kata kunci
+# PENDAHULUAN
+(masalah pokok yang melatarbelakangi kajian)
+# TINJAUAN PUSTAKA
+(landasan teori ilmiah, kutip gaya APA)
+# METODE PENELITIAN
+(teknik pengumpulan data, sumber data, cara analisis, rumus bila ada)
+# HASIL DAN PEMBAHASAN
+(hasil adalah data yang sudah diolah, bukan data mentah; pembahasan membandingkan hasil dengan teori; boleh ada tabel dan keterangan gambar)
+# KESIMPULAN
+(ikhtisar penelitian)
+# SARAN
+(satu paragraf)
+# DAFTAR PUSTAKA
+(gaya APA, minimal 10 rujukan, 80% dari jurnal ilmiah, satu rujukan per baris diawali "- ", urut abjad)`},
+ jurnal:{tokens:7500,out:`Struktur WAJIB. Dua baris pertama harus persis:
+JUDUL: (judul bahasa Indonesia, maksimal 12 kata)
+TITLE: (judul bahasa Inggris, maksimal 10 kata)
+Lalu bagian-bagian berikut (judul bagian persis, memakai "# "; sub-bagian bernomor memakai "## "):
+# ABSTRAK
+(maksimal 200 kata: alasan memilih topik, metode, ringkasan hasil, ditutup komentar pentingnya hasil)
+Kata kunci: 3 sampai 5 kata kunci
+# ABSTRACT
+(terjemahan Inggris, maksimal 200 kata)
+Keywords: 3 sampai 5 keywords
+# 1. PENDAHULUAN
+(latar belakang, isu terkait, ulasan penelitian relevan sebelumnya)
+# 2. METODE PENELITIAN
+(analisis, arsitektur, metode, implementasi; boleh sub-bagian ## 2.1 dan ## 2.1.1)
+# 3. HASIL DAN PEMBAHASAN
+(uraian teoritik kualitatif dan kuantitatif; hasil dalam tabel atau grafik; beri judul tabel "Tabel 1. ..." dan gambar "Gambar 1. ...")
+# 4. KESIMPULAN
+(poin bernomor)
+# 5. SARAN
+(hanya untuk penelitian lanjut)
+# UCAPAN TERIMA KASIH
+(singkat)
+# DAFTAR PUSTAKA
+(acuan dalam teks memakai [1], [2] sesuai urutan MUNCUL pertama kali, bukan abjad; tiap rujukan satu paragraf terpisah diawali [n], format: Penulis, tahun, judul, nama jurnal/penerbit, volume, halaman; minimal 10 rujukan)`},
+ proposal:{tokens:7000,out:`Struktur WAJIB (judul persis seperti ini, tiap judul memakai "# "):
+# KATA PENGANTAR
+(syukur, maksud proposal, terima kasih kepada pihak terkait, harapan)
+# LATAR BELAKANG
+(latar belakang dan pentingnya kegiatan, sesuai program kerja; maksimal setara 2 halaman)
+# TUJUAN KEGIATAN
+(daftar bernomor, maksimal setengah halaman)
+# MANFAAT KEGIATAN
+(manfaat bagi organisasi dan bagi universitas, maksimal setengah halaman)
+# TANGGAL DAN TEMPAT KEGIATAN
+(tanggal mulai dan berakhir serta tempat; pakai data pengguna, jika tidak ada tulis [isi tanggal])
+# RANCANGAN BENTUK DAN RANGKAIAN KEGIATAN
+(uraian bentuk kegiatan dan tabel rundown: Waktu | Kegiatan | Penanggung Jawab)
+# TARGET DAN LUARAN
+(target terukur dan luaran konkret)
+# PESERTA
+(jumlah dan asal peserta: dosen, mahasiswa, mahasiswa luar universitas, siswa SMA/SMK, dan sebagainya)
+# RANCANGAN PENDANAAN
+(tabel RAB: No | Uraian | Volume | Satuan | Harga Satuan | Jumlah; hitung ulang semua jumlah dan total dengan teliti, angka murni dengan titik ribuan, lalu rangkum sumber dana)
+# PENUTUP
+(penutup proposal)`}};
+
+/* ── aturan umum agar dokumen akademik jujur dan siap pakai ── */
+const DOC_RULES=' ATURAN DOKUMEN AKADEMIK (WAJIB): (1) Bahasa Indonesia baku, kalimat utuh, paragraf berisi (bukan sekadar poin) kecuali bagian yang memang berupa daftar. (2) DILARANG mengarang referensi, DOI, nama peneliti, data responden, atau hasil uji. Cari sumber nyata lewat web; rujukan yang tidak bisa diverifikasi harus diberi tanda [PERLU VERIFIKASI] atau dihilangkan. (3) Bila data penelitian tidak diberikan pengguna, tulis kerangka dan tempat isian seperti [isi dengan hasil olah data], jangan menciptakan angka. (4) Ikuti judul bagian persis seperti yang diminta, jangan menambah atau menghapus bagian. (5) Keterangan tabel ditulis satu baris tepat di atas tabel dengan format "Tabel 1.1 Judul" dan keterangan gambar di bawah gambar dengan format "Gambar 1.1 Judul". (6) Jangan membuka dengan basa-basi, jangan menutup dengan tawaran, jangan membungkus jawaban dalam blok kode.';
+
+/* ── konteks identitas yang dikirim ke AI ── */
+const metaLines=(kind,m)=>DOCT[kind].fields.map(([k,l])=>m&&m[k]?`- ${l}: ${String(m[k]).replace(/\n/g,'; ')}`:'').filter(Boolean).join('\n');
+
+/* ── prompt tiap bagian ── */
+function skPrompt(j,part,ctx){
+ const base=`Judul skripsi: "${j.title}"\nProgram studi: ${(j.meta&&j.meta.prodi)||'-'}\nData dan keterangan dari pengguna:\n${(j.detail||'-').slice(0,12000)}\n`;
+ const prior=ctx?`\nRINGKASAN BAGIAN SEBELUMNYA (jaga konsistensi variabel, rumusan masalah, dan hipotesis):\n${ctx}\n`:'';
+ if(part==='depan')return base+`\nTulis bagian awal skripsi dengan struktur WAJIB berikut (tiap judul memakai "# "):\n# HALAMAN MOTTO\n(satu kutipan singkat yang relevan dengan penelitian atau belajar, beserta nama sumber yang benar; bila tidak yakin sumbernya, tulis kalimat motto sendiri tanpa menyebut tokoh)\n# HALAMAN PERSEMBAHAN\n(dua sampai empat kalimat persembahan, boleh memakai [nama] sebagai tempat isian)\n# ABSTRAKSI\n(satu paragraf maksimal 250 kata: latar belakang, tujuan, metode, hasil, simpulan; bila belum ada hasil tulis bahwa hasil akan diisi setelah analisis; lalu baris "Kata Kunci: ..." berisi 3 sampai 5 kata)\n# KATA PENGANTAR\n(memuat berurutan: syukur kepada Tuhan YME atas terselesaikannya skripsi, tujuan umum penyusunan, isi skripsi secara singkat, ucapan terima kasih kepada pihak yang membantu (dosen pembimbing: ${(j.meta&&j.meta.dosen)||'[nama dosen pembimbing]'}, keluarga, kampus, teman), dan harapan peneliti)`;
+ if(part==='pustaka')return base+prior+`\nTulis DAFTAR PUSTAKA untuk skripsi ini dengan gaya APA, urut abjad nama penulis, satu rujukan per baris diawali "- ". Minimal 20 rujukan, 80% dari jurnal ilmiah bereputasi (utamakan 10 tahun terakhir). Gunakan pencarian web untuk menemukan sumber yang nyata dan cantumkan hanya yang benar-benar ditemukan. Tanpa judul bagian dan tanpa penjelasan.`;
+ const P=SK_BAB.find(b=>b.id===part);
+ return base+prior+`\nTulis ${P.label}. Jangan menulis judul BAB. Gunakan persis judul bagian berikut (bagian memakai "## ", sub-bagian memakai "### "):\n${P.subs.map(s=>'- '+s).join('\n')}\n\n${P.note}\nPanjang bab: sekitar 1.200 sampai 2.000 kata, paragraf utuh dengan kutipan gaya APA (Penulis, Tahun) yang bersumber dari web.`}
+function plainPrompt(kind,j){
+ const S=DOC_SPEC[kind],K=DOCT[kind];
+ return `Tugas: susun ${K.name} lengkap mengikuti template resmi.\nJudul / topik: ${j.title}\nIdentitas:\n${metaLines(kind,j.meta)||'-'}\nData dan keterangan dari pengguna:\n${(j.detail||'-').slice(0,20000)}\n\n${S.out}\n\nTanggal hari ini: ${new Date().toLocaleDateString('id-ID',{dateStyle:'full'})}.`}
+const grab=(md,re,n)=>{const m=re.exec(md);if(!m)return'';return md.slice(m.index,m.index+n).replace(/\n{2,}/g,'\n')};
+function skCtx(parts){const all=parts.join('\n');const t=[];
+ [[/#+\s*1\.2\.[^\n]*/,900],[/#+\s*1\.4\.[^\n]*/,700],[/#+\s*2\.5\.[^\n]*/,1200],[/#+\s*3\.2\.[^\n]*/,700],[/#+\s*3\.6\.[^\n]*/,700],[/#+\s*3\.7\.[^\n]*/,700]].forEach(([r,n])=>{const g=grab(all,r,n);if(g)t.push(g)});
+ return t.join('\n---\n').slice(0,4500)}
+
+/* ── kerangka lokal (dipakai bila AI belum tersedia) ── */
+function skeleton(kind,j){const T=j.title||'[Judul]';
+ if(kind==='skripsi'){let o=`# HALAMAN MOTTO\n[Tulis motto Anda di sini]\n\n# HALAMAN PERSEMBAHAN\n[Tulis persembahan Anda di sini]\n\n# ABSTRAKSI\n[Ringkasan penelitian: latar belakang, tujuan, metode, hasil, simpulan]\n\nKata Kunci: [kata kunci 1], [kata kunci 2], [kata kunci 3]\n\n# KATA PENGANTAR\n1. Pernyataan syukur kepada Tuhan YME atas terselesaikannya skripsi.\n2. Tujuan umum penyusunan skripsi.\n3. Isi skripsi secara singkat.\n4. Ucapan terima kasih kepada pihak yang membantu.\n5. Harapan peneliti atas hasil penelitian.\n\n`;
+  SK_BAB.forEach(b=>{o+=`# ${b.h}\n\n`+b.subs.map(s=>{const t=s.replace(/\s*\(.*$/,'');return (/^\d\.\d\.\d/.test(t)?'### ':'## ')+t+'\n[Tulis isi bagian ini]\n'}).join('\n')+'\n'});
+  return o+`# DAFTAR PUSTAKA\n- [Penulis, A. (Tahun). Judul. Nama Jurnal, volume(nomor), halaman.]\n`}
+ if(kind==='makalah')return `# ABSTRACT\n[English abstract, maximum 150 words]\n\nKeywords: [keyword 1], [keyword 2], [keyword 3]\n\n# ABSTRAK\n[Abstrak bahasa Indonesia, maksimal 200 kata]\n\nKata Kunci: [kata kunci 1], [kata kunci 2], [kata kunci 3]\n\n# PENDAHULUAN\n[Pokok permasalahan yang melatarbelakangi kajian tentang ${T}]\n\n# TINJAUAN PUSTAKA\n[Landasan teori ilmiah]\n\n# METODE PENELITIAN\n[Teknik pengumpulan data, sumber data, cara analisis data]\n\n# HASIL DAN PEMBAHASAN\n[Hasil yang sudah diolah dan pembahasan]\n\n# KESIMPULAN\n[Ikhtisar penelitian]\n\n# SARAN\n[Saran, jika ada]\n\n# DAFTAR PUSTAKA\n- [Minimal 10 rujukan, gaya APA, 80% jurnal ilmiah]\n`;
+ if(kind==='jurnal')return `JUDUL: ${T}\nTITLE: [English title, max 10 words]\n\n# ABSTRAK\n[Maksimal 200 kata]\n\nKata kunci: [kata kunci 1], [kata kunci 2], [kata kunci 3]\n\n# ABSTRACT\n[Maximum 200 words]\n\nKeywords: [keyword 1], [keyword 2], [keyword 3]\n\n# 1. PENDAHULUAN\n[Latar belakang, isu terkait, penelitian terdahulu]\n\n# 2. METODE PENELITIAN\n[Analisis, arsitektur, metode, implementasi]\n\n# 3. HASIL DAN PEMBAHASAN\n[Hasil dan pembahasan]\n\n# 4. KESIMPULAN\n1. [Poin kesimpulan]\n\n# 5. SARAN\n[Saran untuk penelitian lanjut]\n\n# UCAPAN TERIMA KASIH\n[Ucapan terima kasih]\n\n# DAFTAR PUSTAKA\n\n[1] [Penulis, tahun, judul, nama jurnal, volume, halaman.]\n`;
+ return `# KATA PENGANTAR\n[Syukur, maksud proposal, terima kasih, harapan]\n\n# LATAR BELAKANG\n[Latar belakang dan pentingnya kegiatan ${T}, maksimal 2 lembar]\n\n# TUJUAN KEGIATAN\n1. [Tujuan 1]\n\n# MANFAAT KEGIATAN\n[Manfaat bagi organisasi dan universitas]\n\n# TANGGAL DAN TEMPAT KEGIATAN\n[Tanggal mulai dan berakhir, tempat]\n\n# RANCANGAN BENTUK DAN RANGKAIAN KEGIATAN\n| Waktu | Kegiatan | Penanggung Jawab |\n|---|---|---|\n| [08.00] | [Pembukaan] | [Nama] |\n\n# TARGET DAN LUARAN\n[Target dan luaran]\n\n# PESERTA\n[Jumlah dan asal peserta]\n\n# RANCANGAN PENDANAAN\n| No | Uraian | Volume | Satuan | Harga Satuan | Jumlah |\n|---|---|---|---|---|---|\n| 1 | [Uraian] | [0] | [unit] | [0] | [0] |\n\n# PENUTUP\n[Penutup proposal]\n`}
+
+/* ── deteksi permintaan dokumen dari obrolan ── */
+const MAKE_RX=/(buat|bikin|susun|tulis|siapkan|rancang|kerjakan|bantu|bantuin|minta|contoh|template|kerangka|outline|draf|draft|format|ingin|mau|pengen|gimana cara menulis|cara membuat|cara menyusun)/i;
+function docDetect(t){t=String(t||'');if(t.length<6)return null;
+ const L=t.toLowerCase(),mk=MAKE_RX.test(L);
+ if(/skripsi|tugas akhir|\bta\b(?=.*(bab|mahasiswa|kampus))/.test(L)&&(mk||/bab\s*[ivx1-5]/.test(L)))return 'skripsi';
+ if(/(naskah publikasi|artikel ilmiah|jurnal ilmiah|jurnal penelitian|paper jurnal|\bjournal\b|menulis jurnal|membuat jurnal|buat jurnal|buatkan jurnal|template jurnal)/.test(L)&&mk)return 'jurnal';
+ if(/(makalah|karya ilmiah|karya tulis)/.test(L)&&mk)return 'makalah';
+ if(/proposal/.test(L)&&mk&&!/proposal (bisnis|usaha|penawaran)/.test(L))return 'proposal';
+ return null}
+const DOC_NOTE={skripsi:'Skripsi 5 bab (Pendahuluan, Kajian Pustaka, Metode Penelitian, Analisis dan Pembahasan, Simpulan) lengkap dengan halaman depan dan Daftar Pustaka APA.',makalah:'Makalah penelitian: Abstract, Abstrak, Pendahuluan, Tinjauan Pustaka, Metode Penelitian, Hasil dan Pembahasan, Kesimpulan, Saran, Daftar Pustaka APA.',jurnal:'Naskah jurnal: judul dua bahasa, Abstrak dan Abstract, 1 Pendahuluan sampai 5 Saran, Ucapan Terima Kasih, Daftar Pustaka bernomor [1] urut kemunculan.',proposal:'Proposal kegiatan: Kata Pengantar, Latar Belakang, Tujuan, Manfaat, Tanggal dan Tempat, Rancangan Kegiatan, Target dan Luaran, Peserta, Rancangan Pendanaan, Penutup.'};
+function chatGuide(kind){const K=DOCT[kind];
+ const outline=kind==='skripsi'?'Halaman depan: Sampul, Judul, Persetujuan, Pengesahan Ujian, Bebas Plagiarisme, Motto, Persembahan, Abstraksi, Kata Pengantar, Daftar Isi/Tabel/Gambar/Lampiran.\n'+SK_BAB.map(b=>b.h.replace(' | ',' ')+': '+b.subs.map(s=>s.replace(/\s*\(.*$/,'')).join('; ')).join('\n')+'\nDaftar Pustaka (APA), Lampiran.':DOC_SPEC[kind].out;
+ return `\n\nPERMINTAAN DOKUMEN AKADEMIK TERDETEKSI: ${K.name.toUpperCase()}. Jawab dengan MENGIKUTI TEMPLATE RESMI ${K.name} berikut (font ${K.font} ${K.sz/2}, ${DOC_NOTE[kind]}):\n${outline}\n\nCara menjawab di obrolan: (1) satu kalimat pembuka yang menyebut judul/topik hasil tafsirmu dan asumsi bila ada; (2) kerangka lengkap persis mengikuti template di atas (pakai "# " untuk judul bagian dan "## " untuk sub-bagian); (3) isi tiap bagian secukupnya (kalimat pokok dan arahan konkret), untuk skripsi tulis kerangka seluruh bab dan draf Bab I yang utuh; (4) akhiri dengan satu kalimat bahwa dokumen Word lengkap bisa dibuat lewat tombol di bawah jawaban atau menu Pusat Tugas. ${DOC_RULES}`}
+
+/* ── kolom isian identitas di formulir ── */
+const dmKey=k=>'tg_docmeta_'+k;
+function docMetaLoad(kind){let s={};try{s=JSON.parse(localStorage.getItem(dmKey(kind))||'{}')}catch(e){}return s}
+function docMetaSave(kind,m){try{localStorage.setItem(dmKey(kind),JSON.stringify(m))}catch(e){}}
+function docFieldsHtml(kind){const K=DOCT[kind],s=docMetaLoad(kind);
+ return `<details class="field" open style="margin:0 0 12px"><summary class="label" style="cursor:pointer">📝 Identitas dokumen (dipakai di sampul, halaman pengesahan, dan tanda tangan)</summary><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:8px">`+K.fields.map(([id,label,def,ty])=>{const v=s[id]!==undefined?s[id]:def;return `<div><label class="label" style="font-size:12px">${E(label)}</label>${ty==='area'?`<textarea class="input" id="jd-${id}" rows="3" oninput="jdSave('${kind}')">${E(v)}</textarea>`:`<input class="input" id="jd-${id}" value="${E(v)}" oninput="jdSave('${kind}')">`}</div>`}).join('')+`</div><p class="card-desc" style="margin-top:6px">Kolom yang dikosongkan tampil sebagai [tanda kurung] di dokumen agar mudah diisi di Word. Data tersimpan di perangkat ini.</p></details>`}
+function docMetaRead(kind){const m={};DOCT[kind].fields.forEach(([id])=>{const e=document.getElementById('jd-'+id);if(e)m[id]=e.value.trim()});return m}
+window.jdSave=kind=>{docMetaSave(kind,docMetaRead(kind))};
+
+/* ═══════════ Pembuat Word mengikuti template ═══════════ */
+const normMd=md=>String(md||'').replace(/\r/g,'').replace(/\n(?=\[\d+\]\s)/g,'\n\n').replace(/^\s*```(?:markdown|md)?\s*\n([\s\S]*?)\n```\s*$/,'$1');
+const fmtRp=s=>String(s||'').trim();
+async function docBlob(kind,md,meta,title){
+ const D=await lib('docx'),K=DOCT[kind],F=K.font,SZ=K.sz,m=meta||{};
+ const val=(k)=>{const v=String(m[k]||'').trim();if(v)return v;const f=K.fields.find(x=>x[0]===k);return '['+(f?f[1]:k)+']'};
+ md=normMd(md);
+ let jId='',jEn='';
+ if(kind==='jurnal'){md=md.replace(/^\s*JUDUL\s*:\s*(.+)$/mi,(a,b)=>{jId=b.trim();return ''}).replace(/^\s*TITLE\s*:\s*(.+)$/mi,(a,b)=>{jEn=b.trim();return ''})}
+ const TT=(kind==='jurnal'?jId:'')||title||'[Judul]';
+ const B=parseMd(md);
+ const AL=D.AlignmentType;
+ const rsx=(txt,o)=>{o=o||{};return inline(txt).map(r=>new D.TextRun({text:r.t,bold:!!r.b||o.bold,italics:!!r.i||o.italics,font:r.c?'Consolas':F,size:o.size||SZ,allCaps:o.caps,color:o.color}))};
+ const run=(t,o)=>new D.TextRun(Object.assign({text:t,font:F,size:SZ},o||{}));
+ const P=(t,o)=>{o=o||{};return new D.Paragraph({alignment:o.al||AL.CENTER,spacing:{lineRule:D.LineRuleType.AUTO,before:o.before||0,after:o.after===undefined?120:o.after,line:o.line||240},keepNext:o.keepNext,pageBreakBefore:o.pb,indent:o.indent,children:Array.isArray(t)?t:[run(t,{bold:o.bold,italics:o.italics,size:o.size,allCaps:o.caps})]})};
+ const NB={style:D.BorderStyle.NONE,size:0,color:'FFFFFF'},NBS={top:NB,bottom:NB,left:NB,right:NB,insideHorizontal:NB,insideVertical:NB};
+ const cellNB=(kids,w)=>new D.TableCell({borders:{top:NB,bottom:NB,left:NB,right:NB},width:{size:w,type:D.WidthType.PERCENTAGE},margins:{top:40,bottom:40,left:80,right:80},children:kids});
+ const kv=(rows,wk)=>new D.Table({width:{size:100,type:D.WidthType.PERCENTAGE},borders:NBS,rows:rows.map(([a,b])=>new D.TableRow({children:[cellNB([P(a,{al:AL.LEFT,after:40,line:276})],wk||30),cellNB([P(':',{al:AL.LEFT,after:40})],4),cellNB([P(b,{al:AL.LEFT,after:40,line:276})],100-(wk||30)-4)]}))});
+ const logo=()=>P('[ LOGO KAMPUS ]',{before:360,after:360,size:SZ-4,italics:true});
+ const sign=(cols)=>new D.Table({width:{size:100,type:D.WidthType.PERCENTAGE},borders:NBS,rows:[new D.TableRow({cantSplit:true,children:cols.map(c=>cellNB(c.map((t,i)=>P(t,{al:AL.CENTER,after:0,line:276})),Math.floor(100/cols.length)))})]});
+ const blank=n=>Array.from({length:n},()=>P(' ',{after:0}));
+ const H1=(t,o)=>{o=o||{};const parts=String(t).split(/\s*\|\s*/);const ch=[];parts.forEach((p,i)=>{if(i)ch.push(new D.TextRun({break:1,text:'',font:F}));ch.push(new D.TextRun({text:p,bold:true,font:F,size:o.size||SZ,allCaps:true}))});
+  return new D.Paragraph({heading:D.HeadingLevel.HEADING_1,alignment:o.al||(K.h1align==='center'?AL.CENTER:AL.LEFT),pageBreakBefore:!!o.pb,keepNext:true,spacing:{lineRule:D.LineRuleType.AUTO,before:o.pb?0:240,after:200,line:276},children:ch})};
+ const tableOf=(b)=>{const n=b.rows[0].length,bd={style:D.BorderStyle.SINGLE,size:4,color:'000000'},bs={top:bd,bottom:bd,left:bd,right:bd};
+  const small=Math.max(18,SZ-4);
+  return new D.Table({width:{size:100,type:D.WidthType.PERCENTAGE},rows:b.rows.map((r,ri)=>new D.TableRow({tableHeader:ri===0,cantSplit:true,children:r.map(c=>new D.TableCell({borders:bs,width:{size:Math.floor(100/n),type:D.WidthType.PERCENTAGE},margins:{top:40,bottom:40,left:80,right:80},shading:ri===0?{type:D.ShadingType.CLEAR,fill:'D9D9D9'}:undefined,children:[new D.Paragraph({alignment:ri===0?AL.CENTER:AL.LEFT,spacing:{lineRule:D.LineRuleType.AUTO,after:0,line:240},children:rsx(c,{bold:ri===0,size:small})})]}))}))})};
+ /* render satu daftar blok → anak dokumen */
+ const bodyKids=(blocks)=>{const kids=[];let reg='';
+  const lineSp=K.line,ind=K.indent;
+  for(const b of blocks){
+   if(b.t==='h'&&b.n===1){const T=plain(b.text);reg=T.toUpperCase();
+    const brk=kind==='skripsi'||(kind==='proposal'&&/KATA PENGANTAR|LATAR BELAKANG/i.test(T));
+    if(kind==='jurnal'||kind==='makalah'){kids.push(new D.Paragraph({heading:D.HeadingLevel.HEADING_1,alignment:AL.LEFT,keepNext:true,spacing:{lineRule:D.LineRuleType.AUTO,before:240,after:120,line:276},children:[new D.TextRun({text:T,bold:true,font:F,size:SZ,allCaps:true})]}))}
+    else kids.push(H1(T,{pb:brk}));continue}
+   if(b.t==='h'){const lv=Math.min(b.n,4);kids.push(new D.Paragraph({heading:[null,null,D.HeadingLevel.HEADING_2,D.HeadingLevel.HEADING_3,D.HeadingLevel.HEADING_4][lv],alignment:AL.LEFT,keepNext:true,spacing:{lineRule:D.LineRuleType.AUTO,before:200,after:100,line:276},children:rsx(b.text,{bold:true,italics:lv>=4})}));continue}
+   const isRef=/DAFTAR PUSTAKA|DAFTAR RUJUKAN/.test(reg),isEn=/^ABSTRACT$/.test(reg);
+   if(b.t==='p'){const t=plain(b.text);
+    if(/^(Tabel|Table)\s+[\dIVX]+[.\d]*/i.test(t)){kids.push(new D.Paragraph({style:'CapTabel',alignment:AL.CENTER,keepNext:true,spacing:{lineRule:D.LineRuleType.AUTO,before:160,after:80,line:240},children:rsx(b.text,{bold:true,size:SZ-2})}));continue}
+    if(/^(Gambar|Figure)\s+[\dIVX]+[.\d]*/i.test(t)){kids.push(new D.Paragraph({style:'CapGambar',alignment:AL.CENTER,spacing:{lineRule:D.LineRuleType.AUTO,before:80,after:160,line:240},children:rsx(b.text,{bold:true,size:SZ-2})}));continue}
+    if(/^\[\d+\]/.test(t)||isRef){kids.push(new D.Paragraph({alignment:AL.JUSTIFIED,indent:{left:720,hanging:720},spacing:{lineRule:D.LineRuleType.AUTO,after:120,line:240},children:rsx(b.text,{size:kind==='jurnal'?20:SZ})}));continue}
+    if(/^(Kata [Kk]unci|Keywords?)\b/.test(t)){kids.push(new D.Paragraph({alignment:AL.JUSTIFIED,spacing:{lineRule:D.LineRuleType.AUTO,after:160,line:lineSp},children:rsx(b.text,{italics:isEn||/^Keywords?/i.test(t),size:kind==='jurnal'?SZ:SZ})}));continue}
+    kids.push(new D.Paragraph({alignment:AL.JUSTIFIED,indent:ind?{firstLine:ind}:undefined,spacing:{lineRule:D.LineRuleType.AUTO,after:kind==='skripsi'?0:120,line:lineSp},children:rsx(b.text,{italics:isEn||(kind==='jurnal'&&/^ABSTRAK/.test(reg)&&true),size:SZ})}));continue}
+   if(b.t==='li'){if(isRef){kids.push(new D.Paragraph({alignment:AL.JUSTIFIED,indent:{left:720,hanging:720},spacing:{lineRule:D.LineRuleType.AUTO,after:120,line:240},children:rsx(b.text)}))}
+    else kids.push(new D.Paragraph({alignment:AL.JUSTIFIED,bullet:{level:b.lvl},spacing:{lineRule:D.LineRuleType.AUTO,after:60,line:lineSp},children:rsx(b.text)}));continue}
+   if(b.t==='ol'){kids.push(new D.Paragraph({alignment:AL.JUSTIFIED,indent:{left:567+b.lvl*360,hanging:397},spacing:{lineRule:D.LineRuleType.AUTO,after:60,line:lineSp},children:[run(b.n+'.  '),...rsx(b.text)]}));continue}
+   if(b.t==='quote'){kids.push(new D.Paragraph({indent:{left:567},spacing:{lineRule:D.LineRuleType.AUTO,after:100},children:rsx(b.text,{italics:true})}));continue}
+   if(b.t==='code'){b.text.split('\n').forEach(ln=>kids.push(new D.Paragraph({spacing:{lineRule:D.LineRuleType.AUTO,after:0},children:[new D.TextRun({text:ln||' ',font:'Consolas',size:19})]})));continue}
+   if(b.t==='hr'){continue}
+   if(b.t==='table'){kids.push(tableOf(b));kids.push(P(' ',{after:120}));continue}}
+  return kids};
+ const split=(blocks)=>{const fr=[],bd=[];let cur=bd;for(const b of blocks){if(b.t==='h'&&b.n===1&&K.front)cur=K.front.test(plain(b.text))?fr:bd;cur.push(b)}return {fr,bd}};
+ const {fr:frB,bd:bdB}=split(B);
+ const footer=()=>new D.Footer({children:[new D.Paragraph({alignment:AL.CENTER,children:[new D.TextRun({children:[D.PageNumber.CURRENT],font:F,size:SZ-4})]})]});
+ const page=(extra)=>Object.assign({size:{width:11906,height:16838},margin:Object.assign({header:709,footer:709},K.margin)},extra||{});
+ const sec=(kids,opts)=>Object.assign({properties:{page:page(opts&&opts.page)},children:kids},opts&&opts.footer?{footers:{default:footer()}}:{});
+ const tocKids=(label,o)=>[H1(label,{pb:true}),new D.TableOfContents(label,Object.assign({hyperlink:true},o))];
+ const sections=[];
+ /* ===== SKRIPSI ===== */
+ if(kind==='skripsi'){
+  const T=String(TT).toUpperCase(),instLines=[val('kampus'),'PROGRAM STUDI '+val('prodi').toUpperCase(),String(val('kota')).toUpperCase(),val('tahun')];
+  const idBlock=()=>[P('Disusun Oleh :',{before:240,after:200,bold:true}),kv([['Nama Mahasiswa',val('nama')],['N.I.M.',val('nim')],['Program Studi',val('prodi')]],34)];
+  const inst=()=>instLines.map((t,i)=>P(i===0?t.toUpperCase():t,{bold:true,size:28,after:60}));
+  const cover=[P(T,{bold:true,size:28,after:360,line:276}),P('SKRIPSI',{bold:true,size:28,after:200}),logo(),...idBlock(),P(' ',{before:600,after:0}),...inst()];
+  sections.push(sec(cover,{page:{}}));
+  const judul=[P(T,{bold:true,size:28,after:300,line:276,pb:true}),P('SKRIPSI',{bold:true,size:28,after:200}),P('Ditulis dan diajukan untuk memenuhi salah satu syarat guna memperoleh gelar Sarjana Strata-1 di Program Studi '+val('prodi'),{after:120,line:276}),logo(),...idBlock(),P(' ',{before:400,after:0}),...inst()];
+  const setuju=[H1('HALAMAN PERSETUJUAN',{pb:true}),P(T,{bold:true,after:300,line:276}),P('Disusun oleh',{after:120}),kv([['Nama',val('nama')],['N.I.M.',val('nim')],['Program Studi',val('prodi')]],30),P(' ',{after:300}),
+   new D.Table({width:{size:100,type:D.WidthType.PERCENTAGE},borders:NBS,rows:[new D.TableRow({children:[cellNB([P(' ')],50),cellNB([P(val('kota')+', ................ '+val('tahun'),{al:AL.LEFT,after:0}),P('Telah disetujui oleh',{al:AL.LEFT,after:0}),P('Dosen Pembimbing,',{al:AL.LEFT,after:0}),...blank(4),P(val('dosen'),{al:AL.LEFT,after:0,bold:true}),P('NIDN '+val('nidn'),{al:AL.LEFT,after:0})],50)]})]})];
+  const sah=[H1('HALAMAN PENGESAHAN UJIAN',{pb:true}),P(T,{bold:true,after:200,line:276}),P('Skripsi ini telah dipertahankan di hadapan Tim Penguji Program Studi '+val('prodi')+' '+val('kampus')+' pada tanggal ................ dan dinyatakan lulus.',{al:AL.JUSTIFIED,after:240,line:360,indent:{firstLine:720}}),
+   new D.Table({width:{size:100,type:D.WidthType.PERCENTAGE},borders:NBS,rows:[['Ketua Penguji','Penguji I','Penguji II'].map(x=>x)].map(r=>new D.TableRow({cantSplit:true,children:r.map(t=>cellNB([P(t+',',{after:0}),...blank(4),P('(............................)',{after:0})],33))}))}),P(' ',{after:240}),
+   P('Mengetahui,',{after:0}),P('Ketua Program Studi '+val('prodi'),{after:0}),...blank(4),P('(............................)',{after:0})];
+  const plag=[H1('HALAMAN BEBAS PLAGIARISME',{pb:true}),P('Dengan ini saya menyatakan bahwa dalam skripsi ini tidak terdapat karya yang pernah diajukan orang lain untuk memperoleh gelar kesarjanaan di suatu perguruan tinggi, dan sepanjang pengetahuan saya juga tidak terdapat karya atau pendapat yang pernah ditulis atau diterbitkan oleh orang lain, kecuali secara tertulis diacu dalam naskah ini dan disebutkan dalam referensi. Apabila kemudian hari terbukti bahwa pernyataan ini tidak benar, saya sanggup menerima hukuman/sanksi apapun sesuai peraturan yang berlaku.',{al:AL.JUSTIFIED,after:360,line:360,indent:{firstLine:720}}),
+   new D.Table({width:{size:100,type:D.WidthType.PERCENTAGE},borders:NBS,rows:[new D.TableRow({children:[cellNB([P(' ')],50),cellNB([P(val('kota')+', ................ '+val('tahun'),{al:AL.LEFT,after:0}),P('Penulis,',{al:AL.LEFT,after:0}),...blank(4),P(val('nama'),{al:AL.LEFT,after:0,bold:true}),P(val('nim'),{al:AL.LEFT,after:0})],50)]})]})];
+  const lamp=[H1('DAFTAR LAMPIRAN',{pb:true}),P('Lampiran 1. [Kuesioner / pedoman wawancara]',{al:AL.LEFT,after:60}),P('Lampiran 2. [Data mentah penelitian]',{al:AL.LEFT,after:60}),P('Lampiran 3. [Hasil olah data]',{al:AL.LEFT,after:60})];
+  const front=[...judul,...setuju,...sah,...plag,...bodyKids(frB),...tocKids('DAFTAR ISI',{headingStyleRange:'1-3'}),...tocKids('DAFTAR TABEL',{stylesWithLevels:[new D.StyleLevel('Caption Tabel',1)]}),...tocKids('DAFTAR GAMBAR',{stylesWithLevels:[new D.StyleLevel('Caption Gambar',1)]}),...lamp];
+  sections.push(sec(front,{footer:true,page:{pageNumbers:{start:2,formatType:D.NumberFormat.LOWER_ROMAN}}}));
+  const hasLamp=bdB.some(b=>b.t==='h'&&b.n===1&&/^LAMPIRAN/i.test(plain(b.text)));
+  const body=[...bodyKids(bdB)];if(!hasLamp)body.push(H1('LAMPIRAN',{pb:true}),P('[Lampirkan kuesioner, data mentah, dan hasil olah data di sini]',{al:AL.LEFT,italics:true}));
+  sections.push(sec(body,{footer:true,page:{pageNumbers:{start:1,formatType:D.NumberFormat.DECIMAL}}}))}
+ /* ===== MAKALAH ===== */
+ else if(kind==='makalah'){
+  const names=String(m.anggota||'').split(/\n/).map(x=>x.trim()).filter(Boolean).map(x=>x.split(/\s*\|\s*/));
+  const rows=[['MATA KULIAH',val('matkul')],['KELAS',val('kelas')],['KELOMPOK',val('kelompok')]];
+  const cover=[P('MAKALAH PENELITIAN',{bold:true,size:28,after:200}),P(String(TT).toUpperCase(),{bold:true,size:40,after:360,line:276}),logo(),kv(rows,28),P(' ',{after:120}),
+   new D.Table({width:{size:100,type:D.WidthType.PERCENTAGE},borders:NBS,rows:[new D.TableRow({children:[cellNB([P('NO',{bold:true,al:AL.LEFT,after:40})],10),cellNB([P('NAMA',{bold:true,al:AL.LEFT,after:40})],60),cellNB([P('NIM',{bold:true,al:AL.LEFT,after:40})],30)]}),...(names.length?names:[['[Nama anggota]','[NIM]']]).map((n,i)=>new D.TableRow({children:[cellNB([P(String(i+1)+'.',{al:AL.LEFT,after:40})],10),cellNB([P(n[0]||'',{al:AL.LEFT,after:40})],60),cellNB([P(n[1]||'',{al:AL.LEFT,after:40})],30)]}))]}),
+   P(' ',{before:900,after:0}),P(String(val('kampus')).toUpperCase(),{bold:true,size:28,after:60}),P(String(val('kota')).toUpperCase(),{bold:true,size:28,after:60}),P(val('tahun'),{bold:true,size:28,after:60})];
+  sections.push(sec(cover,{page:{}}));
+  const fk=bodyKids(frB).map(x=>x);
+  if(fk.length)sections.push(sec(fk,{footer:true,page:{pageNumbers:{start:2,formatType:D.NumberFormat.LOWER_ROMAN}}}));
+  sections.push(sec(bodyKids(bdB),{footer:true,page:{pageNumbers:{start:1,formatType:D.NumberFormat.DECIMAL}}}))}
+ /* ===== JURNAL ===== */
+ else if(kind==='jurnal'){
+  const au=String(m.penulis||'').split(/\s*,\s*/).filter(Boolean),em=String(m.email||'').split(/\s*,\s*/).filter(Boolean);
+  const head=[P(TT,{bold:true,size:36,after:120,line:276}),P(jEn||'[English title, max 10 words]',{bold:true,italics:true,size:28,after:200,line:276}),
+   P(au.length?au.map((a,i)=>a+(au.length>1?String(i+1):'')).join(', '):'[Penulis]',{bold:true,size:24,after:80}),
+   P(String(val('afiliasi')),{size:20,after:80,line:240}),P('e-mail: '+(em.length?em.map((e,i)=>(au.length>1?String(i+1):'')+e).join(', '):'[e-mail]'),{size:20,italics:true,after:300})];
+  sections.push(sec([...head,...bodyKids(bdB)],{footer:true,page:{pageNumbers:{start:1,formatType:D.NumberFormat.DECIMAL}}}))}
+ /* ===== PROPOSAL ===== */
+ else{
+  const keg=m.kegiatan||TT;
+  const cover=[P('PROPOSAL',{bold:true,size:32,after:120}),P(String(keg).toUpperCase(),{bold:true,size:32,after:240,line:276}),P('“'+TT+'”',{bold:true,size:28,after:240,line:276}),logo(),P(' ',{before:900,after:0}),P(String(val('prodi')).toUpperCase(),{bold:true,size:28,after:80}),P(String(val('fakultas')).toUpperCase(),{bold:true,size:28,after:80}),P(String(val('kampus')).toUpperCase(),{bold:true,size:28,after:80}),P(val('tahun'),{bold:true,size:24,after:80})];
+  sections.push(sec(cover,{page:{}}));
+  const bd={style:D.BorderStyle.SINGLE,size:4,color:'000000'};
+  const num=(n,a,b,sub)=>P([run(n+'.  ',{bold:false}),run(a+(b!==null?' : ':''))].concat(b!==null?[run(b,{bold:true})]:[]),{al:AL.LEFT,after:60,line:300,indent:{left:sub?1000:360,hanging:360}});
+  const persetujuan=[H1('HALAMAN PERSETUJUAN PROPOSAL',{pb:true}),P(' ',{after:120}),
+   num('1','Nama Kegiatan',keg),num('2','Bidang','Kemahasiswaan'),num('a','Ketua Pelaksana',val('ketua'),1),num('b','Nama Lengkap',val('ketua'),1),num('c','NIM',val('nim'),1),num('d','Jurusan/Prodi',val('prodi'),1),num('e','HP/Email',val('hp'),1),
+   num('3','Waktu Kegiatan',val('waktu')),num('4','Lokasi Kegiatan',val('lokasi')),num('5','Biaya Yang Diperlukan','Rp. '+val('biaya')),num('a','Sumber Dana Universitas','Rp. '+val('danaU'),1),num('b','Sumber Dana Lain','Rp. '+val('danaL'),1),
+   P(' ',{after:200}),P(val('kota')+', ................ '+val('tahun'),{al:AL.RIGHT,after:120}),P('Mengetahui,',{after:60}),sign([['Ketua Program Studi',...blank(4),'('+val('kaprodi')+')'],['Ketua Kegiatan',...blank(4),'('+val('ketua')+')']]),P(' ',{after:120}),P('Menyetujui,',{after:0}),P('Dekan',{after:0}),...blank(4),P('('+val('dekan')+')',{after:0})];
+  const front=[...persetujuan,...bodyKids(frB),...tocKids('DAFTAR ISI',{headingStyleRange:'1-3'})];
+  sections.push(sec(front,{footer:true,page:{pageNumbers:{start:2,formatType:D.NumberFormat.LOWER_ROMAN}}}));
+  const tail=[P(' ',{after:240}),P(val('kota')+', ................ '+val('tahun'),{al:AL.RIGHT,after:120}),P('Mengetahui,',{after:60}),sign([['Ketua Program Studi',...blank(4),'('+val('kaprodi')+')'],['Ketua Pelaksana',...blank(4),'('+val('ketua')+')']]),P(' ',{after:120}),P('Menyetujui,',{after:0}),P('Dekan',{after:0}),...blank(4),P('('+val('dekan')+')',{after:0})];
+  sections.push(sec([...bodyKids(bdB),...tail],{footer:true,page:{pageNumbers:{start:1,formatType:D.NumberFormat.DECIMAL}}}))}
+ const hs=(id,size,extra)=>({id,name:'Heading '+id.slice(-1),basedOn:'Normal',next:'Normal',quickFormat:true,run:Object.assign({font:F,size,bold:true,color:'000000'},extra||{}),paragraph:{spacing:{lineRule:D.LineRuleType.AUTO,before:200,after:100}}});
+ const cap=(id,name)=>({id,name,basedOn:'Normal',next:'Normal',quickFormat:false,run:{font:F,size:SZ-2,bold:true,color:'000000'}});
+ const doc=new D.Document({creator:'FaturOps',title:TT,description:DOCT[kind].name+' mengikuti template',features:{updateFields:true},
+  styles:{default:{document:{run:{font:F,size:SZ},paragraph:{spacing:{lineRule:D.LineRuleType.AUTO,line:K.line}}}},paragraphStyles:[hs('Heading1',SZ),hs('Heading2',SZ),hs('Heading3',SZ,{italics:false}),hs('Heading4',SZ,{italics:true}),cap('CapTabel','Caption Tabel'),cap('CapGambar','Caption Gambar')]},
+  sections});
+ return D.Packer.toBlob(doc)}
+
+/* ── Eksekusi tugas dokumen: AI menulis isi, template menata Word ── */
+const docClean=t=>String(t||'').replace(/^\s*```(?:markdown|md)?\s*\n([\s\S]*?)\n```\s*$/,'$1').trim();
+async function docWork(j){
+ const kind=j.type,K=DOCT[kind];
+ const ask=(p,mx)=>tv().claude([{role:'user',content:p}],SYS+DOC_RULES,mx,{web:true,tools:'web',timeout:170000});
+ if(kind!=='skripsi'){j.note='✍️ Menulis '+K.name+' sesuai template…';paint();return docClean(await ask(plainPrompt(kind,j),DOC_SPEC[kind].tokens))}
+ const seq=[{id:'depan',label:'halaman depan (motto, abstraksi, kata pengantar)',head:''}].concat(SK_BAB.map(b=>({id:b.id,label:b.label,head:'# '+b.h+'\n\n'})),[{id:'pustaka',label:'Daftar Pustaka',head:'# DAFTAR PUSTAKA\n\n'}]);
+ const parts=[];let out='';
+ for(let i=0;i<seq.length;i++){const s=seq[i];
+  j.note='⏳ Menulis '+s.label+' ('+(i+1)+' dari '+seq.length+')…';paint();
+  try{const r=docClean(await ask(skPrompt(j,s.id,skCtx(parts)),s.id==='pustaka'?4500:7000));parts.push(r);out+=s.head+r.replace(/^#\s+(BAB|DAFTAR PUSTAKA)[^\n]*\n+/i,'')+'\n\n'}
+  catch(e){out+=s.head+'> ⚠️ Bagian ini gagal dibuat ('+String(e.message).slice(0,100)+'). Tulis di kolom Revisi, mis. "Bab III: tulis ulang", untuk mengulang bagian ini.\n\n'}}
+ return out.trim()}
+async function reviseSkripsi(j,ins,id){
+ const R={i:1,ii:2,iii:3,iv:4,v:5,'1':1,'2':2,'3':3,'4':4,'5':5},RM=['','I','II','III','IV','V'],m=ins.match(/\bbab\s*(iv|v|iii|ii|i|[1-5])\b/i),b=$('jb-rvb');
+ let rx,tag;
+ if(m){const n=R[m[1].toLowerCase()];rx=new RegExp('(^|\\n)(# BAB '+RM[n]+' \\|[^\\n]*\\n)([\\s\\S]*?)(?=\\n# |$)');tag='BAB '+RM[n]}
+ else if(/daftar pustaka/i.test(ins)){rx=/(^|\n)(# DAFTAR PUSTAKA\n)([\s\S]*?)(?=\n# |$)/;tag='Daftar Pustaka'}
+ else{tt('Sebutkan bagian yang direvisi','Untuk skripsi, revisi dilakukan per bab. Contoh: "Bab III: tambahkan rumus Slovin" atau "Daftar Pustaka: tambah 5 jurnal".','warn');return}
+ const mm=rx.exec(j.result);if(!mm){tt('Bagian tidak ditemukan','Bagian itu belum ada di hasil.','warn');return}
+ b.disabled=true;b.textContent='⏳ Bekerja…';
+ try{const ai=await tv().claude([{role:'user',content:`Judul skripsi: "${j.title}"\nBagian saat ini (${tag}):\n\n${mm[3]}\n\n---\nInstruksi perbaikan: ${ins}\n\nTulis ulang SELURUH ${tag} yang sudah diperbaiki dengan struktur judul bagian yang sama (## untuk bagian, ### untuk sub-bagian${tag==='Daftar Pustaka'?'; daftar pustaka satu baris per rujukan diawali "- "':''}), tanpa judul BAB dan tanpa pembuka atau penutup.`}],SYS+DOC_RULES,7000,{web:true,tools:'web',timeout:170000});
+  const c=docClean(ai).replace(/^#\s+(BAB|DAFTAR PUSTAKA)[^\n]*\n+/i,'');if(!c)throw new Error('Balasan kosong');
+  j.result=j.result.replace(rx,(a,p1,p2)=>p1+p2+c+'\n');j.note='🤖 '+tag+' direvisi AI';save();paint();jbView(id);tt('Hasil diperbarui',tag+' selesai direvisi.','ok')}
+ catch(e){tt('Revisi gagal',e.message,'warn');b.disabled=false;b.textContent='Revisi'}}
+DOC_KINDS.forEach(k=>{HINT[k]=DOCT[k].hint;G[k]=t=>skeleton(k,{title:t})});
+window.TG_DOC={detect:docDetect,guide:chatGuide,DOCT,kinds:DOC_KINDS,toDocx:docBlob,
+ async download(kind,md,meta,title){saveBlob(await docBlob(kind,md,meta||docMetaLoad(kind),title),slug(title||DOCT[kind].name)+'.docx')},
+ openTask(kind,title,detail){try{navigate('jobs')}catch(e){state.activeView='jobs';render()}
+  setTimeout(()=>{const s=$('jb-t');if(!s)return;s.value=kind;jbType();const n=$('jb-n');if(n&&title)n.value=title;const d=$('jb-d');if(d&&detail)d.value=detail;n&&n.scrollIntoView({behavior:'smooth',block:'center'})},80)}};
 
 NAV[0].items.push({id:'jobs',label:'Pusat Tugas',icon:'🧰'});PAGE_META.jobs={t:'Pusat Tugas',s:'Tulis permintaan, dapatkan hasil siap pakai'};
 const _r=window.render;window.render=function(){if(state.activeView==='jobs'){renderNav();$('pgTitle').textContent=PAGE_META.jobs.t;$('pgSub').textContent=PAGE_META.jobs.s;if(!$('jb-list')){$('content').innerHTML=view();jbType()}paint();const rn=document.getElementById('runner');if(rn)rn.innerHTML='';return}return _r()};
@@ -5083,10 +5365,10 @@ if(window.createFilmPlayer){const cf=window.createFilmPlayer;window.createFilmPl
 if(typeof window.openProductionConfig==='function'){const op=window.openProductionConfig;window.openProductionConfig=function(id){try{prefetch(FILM_TEMPLATES[id])}catch(e){}return op.apply(this,arguments)}}
 
 /* ═══ v18: Berita, Artikel & Pembaruan (dikelola dari Dashboard ?fatur, tersinkron ke semua pengunjung) ═══ */
-const SITE_VERSION='v18';
+const SITE_VERSION='v20';
 const NEWS_TYPES={berita:['Berita','📰'],artikel:['Artikel','📝'],pembaruan:['Pembaruan','🚀']};
-const CHANGELOG=['Analisis pasar memakai harga langsung dari sumber data (kripto, kurs, valas, saham IDX)','Patur AI punya dua mode: Chat Bot dan Agent','Pusat Tugas bertambah jenis tugas termasuk Analisis Pasar','Suara memakai ElevenLabs saja','Berita, artikel, dan pembaruan dikelola dari Dashboard dan langsung tampil di semua perangkat'];
-const APP_VERSION='1.0.0';
+const CHANGELOG=['Pusat Tugas punya template Skripsi, Makalah Ilmiah, Jurnal, dan Proposal sesuai format kampus; hasil diunduh sebagai Word siap pakai','Patur AI menjawab dengan template yang sesuai saat diminta membuat skripsi, makalah, jurnal, atau proposal','Telepon AI bisa disela otomatis cukup dengan berbicara, tanpa klik','Agent lebih cerdas: memahami niat, memakai alat (web dan hitung), memeriksa ulang jawaban, dan mengingat nama serta catatan pengguna','Pembaruan otomatis: aplikasi memeriksa versi baru dan memuat ulang sendiri saat aman'];
+const APP_VERSION='1.1.0';
 const DEFAULT_NEWS=[{"id": "s1", "type": "berita", "title": "Selamat datang di FaturOps", "body": "FaturOps adalah platform automasi untuk produksi konten, riset, dan analisis. Semua fitur utama bisa diakses dari menu di sebelah kiri.", "pinned": true, "_d": "2026-12-14"}, {"id": "s2", "type": "berita", "title": "Patur AI kini punya dua mode", "body": "Mode Chat Bot untuk menjawab langsung, dan mode Agent yang merencanakan langkah, mencari data terkini bila perlu, lalu menyusun jawaban akhir.", "pinned": false, "_d": "2026-12-13"}, {"id": "s3", "type": "berita", "title": "Analisis Pasar: kripto realtime dan indikator harian", "body": "Harga kripto diambil dari sumber bursa dan diperbarui cepat. Saham, indeks, dan komoditas memakai data yang bisa tertunda, dengan indikator SMA dan RSI dari harga harian.", "pinned": false, "_d": "2026-12-12"}, {"id": "s4", "type": "berita", "title": "Suara AI kini diproses lebih aman", "body": "Permintaan suara dan AI sekarang diproses di server, sehingga kunci API tidak lagi tersimpan di browser pengunjung.", "pinned": false, "_d": "2026-12-11"}, {"id": "s5", "type": "pembaruan", "title": "Kabar Terbaru: berita, artikel, dan pembaruan", "body": "Konten di menu ini bisa ditambah, disematkan, dan dihapus dari Dashboard admin. Semua pengunjung melihat perubahan yang sama.", "pinned": false, "_d": "2026-12-14"}, {"id": "s6", "type": "pembaruan", "title": "Pusat Tugas punya 11 jenis tugas", "body": "Termasuk Rencana Harian 1 sampai 90 hari, Riset Realtime, Surat dan Email, Proposal Usaha, SOP, Soal dan Kuis, Terjemahan, Hitungan Excel, dan Analisis Pasar.", "pinned": false, "_d": "2026-12-13"}, {"id": "s7", "type": "pembaruan", "title": "Menu API Key menampilkan status server", "body": "Anda bisa melihat key AI, suara, dan batas harian yang sedang aktif. Nilai key tidak ditampilkan demi keamanan.", "pinned": false, "_d": "2026-12-12"}, {"id": "s8", "type": "pembaruan", "title": "Publikasi: akun, caption, dan hashtag diisi sendiri", "body": "Kolom akun, caption, dan hashtag dikosongkan agar setiap publikasi sesuai dengan kebutuhan Anda.", "pinned": false, "_d": "2026-12-11"}, {"id": "s9", "type": "artikel", "title": "Cara membuat rencana 30 hari di Pusat Tugas", "body": "Pilih jenis tugas Rencana Harian, lalu tulis tujuan dan jumlah hari di judul, misalnya \"Rencana 30 hari membangun toko online\". Sistem membuat rencana per 10 hari agar hasilnya lengkap dan tidak terpotong.", "pinned": false, "_d": "2026-12-14"}, {"id": "s10", "type": "artikel", "title": "Memahami SMA dan RSI untuk pemula", "body": "SMA adalah rata-rata harga dalam periode tertentu, sedangkan RSI mengukur kekuatan kenaikan dan penurunan harga pada skala 0 sampai 100. Keduanya membantu membaca tren, tetapi tidak menjamin arah harga berikutnya.", "pinned": false, "_d": "2026-12-13"}, {"id": "s11", "type": "artikel", "title": "Menulis caption yang efektif untuk media sosial", "body": "Mulai dengan kalimat yang langsung menarik perhatian, jelaskan manfaat atau cerita singkat, lalu tutup dengan ajakan yang jelas. Hashtag sebaiknya relevan dan tidak berlebihan.", "pinned": false, "_d": "2026-12-12"}, {"id": "s12", "type": "artikel", "title": "Mengapa API key tidak boleh dibagikan", "body": "API key memberi akses ke layanan berbayar atas nama Anda. Jika bocor, orang lain bisa memakainya dan menghabiskan saldo. Simpan key hanya di tempat yang aman, seperti secret server.", "pinned": false, "_d": "2026-12-11"}];
 DEFAULT_NEWS.forEach(x=>{x.date=Date.parse(x._d+"T09:00:00+07:00");delete x._d});
 let _vi=0;DEFAULT_NEWS.forEach(x=>{if(x.type==="pembaruan")x.ver=['0.9.0','0.9.1','0.9.2','1.0.0'][_vi++]||APP_VERSION});
@@ -5164,17 +5446,27 @@ const KPV=[
 ['xai','xAI (Grok)','https://api.x.ai/v1','grok-3-mini',/mini/i],
 ['together','Together AI','https://api.together.xyz/v1','meta-llama/Llama-3.3-70B-Instruct-Turbo',/8b|turbo/i],
 ['cerebras','Cerebras','https://api.cerebras.ai/v1','llama-3.3-70b',/8b/i],
+['nvidia','NVIDIA NIM','https://integrate.api.nvidia.com/v1','meta/llama-3.3-70b-instruct',/8b|nano|mini/i],
+['fireworks','Fireworks AI','https://api.fireworks.ai/inference/v1','accounts/fireworks/models/llama-v3p3-70b-instruct',/8b/i],
+['sambanova','SambaNova','https://api.sambanova.ai/v1','Meta-Llama-3.3-70B-Instruct',/8b/i],
+['huggingface','Hugging Face','https://router.huggingface.co/v1','meta-llama/Llama-3.3-70B-Instruct',/8b/i],
+['deepinfra','DeepInfra','https://api.deepinfra.com/v1/openai','meta-llama/Llama-3.3-70B-Instruct',/8b/i],
+['siliconflow','SiliconFlow','https://api.siliconflow.cn/v1','Qwen/Qwen2.5-72B-Instruct',/7b|8b/i],
+['perplexity','Perplexity','https://api.perplexity.ai','sonar',null],
+['cohere','Cohere','https://api.cohere.ai/compatibility/v1','command-r-plus',null],
+['ollama','Ollama (lokal)','http://localhost:11434/v1','',null],
+['lmstudio','LM Studio (lokal)','http://localhost:1234/v1','',null],
 ['pollinations','Pollinations (gratis, tanpa API key)','https://text.pollinations.ai/openai','openai',null],
 ['omniroute','OmniRoute (lokal)','http://localhost:20128/v1','',null],
 ['custom','Kustom (kompatibel OpenAI)','','',null]];
 const kpv=id=>KPV.find(x=>x[0]===id)||KPV[0];
-const kKeyless=id=>id==='pollinations'||id==='omniroute'||id==='custom';
+const kKeyless=id=>id==='pollinations'||id==='omniroute'||id==='custom'||id==='ollama'||id==='lmstudio';
 const KAI=window.__kai={models:[],status:'',msg:''};
 const kv=id=>{const e=document.getElementById(id);return e?String(e.value||'').trim():''};
 const kSavedKey=()=>cfg.aiKey||((cfg.aiPreset||'anthropic')==='anthropic'?(localStorage.getItem('tg_api')||''):'');
 const kMask=k=>k?(k.length>10?k.slice(0,4)+'…'+k.slice(-4):'••••'):'';
 const kCan=()=>{const S=window.TG_SYNC||{};return !(S.status==='ok'&&!S.owner)};
-const kDetect=k=>/^sk-ant-/.test(k)?'anthropic':/^sk-or-/.test(k)?'openrouter':/^gsk_/.test(k)?'groq':/^AIza/.test(k)?'gemini':/^xai-/.test(k)?'xai':/^csk-/.test(k)?'cerebras':/^sk-(proj-|svcacct-|admin-)?[A-Za-z0-9_-]{20,}/.test(k)?'openai':'';
+const kDetect=k=>/^nvapi-/.test(k)?'nvidia':/^pplx-/.test(k)?'perplexity':/^hf_/.test(k)?'huggingface':/^fw_/.test(k)?'fireworks':/^sk-ant-/.test(k)?'anthropic':/^sk-or-/.test(k)?'openrouter':/^gsk_/.test(k)?'groq':/^AIza/.test(k)?'gemini':/^xai-/.test(k)?'xai':/^csk-/.test(k)?'cerebras':/^sk-(proj-|svcacct-|admin-)?[A-Za-z0-9_-]{20,}/.test(k)?'openai':'';
 const kPillHtml=st=>{const m={aktif:['#16a34a','✅ Aktif'],ditolak:['#dc2626','❌ Key ditolak'],gagal:['#ca8a04','⚠️ Gagal dihubungi'],menguji:['#2563eb','⏳ Menguji…'],tersimpan:['#ca8a04','🟡 Tersimpan, belum diuji'],kosong:['#64748b','⚪ Belum diisi']};const x=m[st]||m.kosong;return `<span style="padding:3px 10px;border-radius:999px;background:${x[0]}22;color:${x[0]};font-weight:600;font-size:12px">${x[1]}</span>`};
 const kPaint=()=>{const a=document.getElementById('kai-pillw'),b=document.getElementById('kai-msg');if(a)a.innerHTML=kPillHtml(KAI.status||'kosong');if(b)b.textContent=KAI.msg||''};
 const kOpts=()=>KAI.models.length?'<option value="">— pilih dari daftar ('+KAI.models.length+' model) —</option>'+KAI.models.map(m=>'<option value="'+esc(m)+'">'+esc(m)+'</option>').join(''):'<option value="">Daftar model belum diambil (otomatis setelah key diisi)</option>';
@@ -5197,6 +5489,7 @@ window.kRenderAI=function(){const box=document.getElementById('kai');if(!box)ret
   <div class="field"><label class="label">API key${kKeyless(p)?' (opsional untuk penyedia ini)':''}</label><div style="display:flex;gap:6px"><input id="kai-key" class="input" type="text" data-secret="1" data-lpignore="true" autocomplete="off" oninput="kKeyIn(this.value)" placeholder="${key?(can?esc('Tersimpan: '+kMask(key)+' · isi untuk mengganti'):'Tersimpan (disembunyikan)'):'Tempel API key '+esc(P[1])}"${ro}><button type="button" class="btn btn-sm" onclick="var i=document.getElementById('kai-key');i.type=i.type==='password'?'text':'password'">👁</button></div></div>
   <div class="field"><label class="label">Model utama (tugas &amp; analisis)</label><input id="kai-m" class="input" list="kai-dl" value="${esc(cfg.aiModel||'')}" placeholder="${esc(P[3]||'ketik nama model')}"${ro}><select class="input" id="kai-ms" style="margin-top:6px" onchange="if(this.value)document.getElementById('kai-m').value=this.value"${ro}>${kOpts()}</select></div>
   <div class="field"><label class="label">Model cepat untuk chat Patur AI (opsional; kosong = otomatis)</label><input id="kai-f" class="input" list="kai-dl" value="${esc(cfg.aiModelChat||'')}" placeholder="kosong = otomatis"${ro}><select class="input" id="kai-fs" style="margin-top:6px" onchange="if(this.value)document.getElementById('kai-f').value=this.value"${ro}>${kOpts()}</select></div>
+  <div class="field"><label class="label">Proxy CORS (opsional; wajib untuk NVIDIA NIM bila browser memblokir)</label><input id="kai-px" class="input" value="${esc((window.AIPX&&AIPX.get())||'')}" placeholder="https://worker-anda.workers.dev" onchange="AIPX&&AIPX.set(this.value.trim())"${ro}><div class="card-desc" style="margin-top:4px">Tidak dipakai bila server mengizinkan browser. <a href="#" onclick="aidWorker();return false">📋 Salin kode Worker</a></div></div>
   <datalist id="kai-dl">${KAI.models.map(m=>'<option value="'+esc(m)+'">').join('')}</datalist>
   <div id="kai-msg" class="card-desc" style="margin-top:8px;white-space:pre-wrap">${esc(KAI.msg||'')}</div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
@@ -5223,8 +5516,8 @@ window.kModels=async silent=>{const say=t=>{KAI.msg=t;kPaint()};
  const key=kv('kai-key')||(p===(cfg.aiPreset||'anthropic')?kSavedKey():'');
  if(!key&&!kKeyless(p)){if(!silent)say('Tempel API key dulu, daftar model akan diambil otomatis.');return []}
  say('⏳ Mengambil daftar model dari '+base+' …');
- try{const h=an?{'x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'}:(key?{Authorization:'Bearer '+key}:{});
-  let r;try{r=await fetch(base+'/models'+(an?'?limit=1000':''),{headers:h})}catch(e){throw new Error('Tidak bisa menghubungi '+base+'. Periksa koneksi, URL (umumnya berakhiran /v1), atau CORS server.')}
+ try{const kk=window.AIPX?AIPX.clean(key):key,h=an?{'x-api-key':kk,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'}:(kk?{Authorization:'Bearer '+kk}:{});
+  let r;try{r=await (window.AIPX?AIPX.fetch(base+'/models'+(an?'?limit=1000':''),{headers:h}):fetch(base+'/models'+(an?'?limit=1000':''),{headers:h}))}catch(e){throw new Error(window.AIPX?AIPX.msg(base,e.viaProxy):'Tidak bisa menghubungi '+base+'. Periksa koneksi, URL (umumnya berakhiran /v1), atau CORS server.')}
   const d=await r.json().catch(()=>({}));
   if(!r.ok){const m=String((d.error&&(d.error.message||d.error))||'').slice(0,160);throw new Error(r.status===401||r.status===403?'API key ditolak server (salah atau tanpa akses). '+m:r.status===404?'Server ini tidak menyediakan daftar model. Ketik nama model secara manual. '+m:'HTTP '+r.status+' '+m)}
   let ids=[...new Set((d.data||d.models||(Array.isArray(d)?d:[])).map(m=>typeof m==='string'?m:(m.id||m.name)).filter(Boolean).map(s=>String(s).replace(/^models\//,'')))];
@@ -5420,13 +5713,14 @@ function brand(){NI.label=cfg.ai;PAGE_META.patur.t=cfg.ai;const n=document.query
 
 /* ── Patur AI ── */
 let chat=[];try{chat=JSON.parse(localStorage.getItem('tg_chat')||'[]')}catch(e){}
-const nb=b=>{b=String(b||'').trim().replace(/\/+$/,'').replace(/\/(chat\/completions|audio\/speech|messages)$/,'');try{const u=new URL(b),pa=u.pathname.replace(/\/+$/,'');if(/(^|\.)perplexity\.ai$/i.test(u.hostname))return b;if(!pa||/^\/(home|dashboard|admin|login|ui|app|console|settings|docs|index\.html)(\/.*)?$/i.test(pa))b=u.origin+'/v1'}catch(e){}return b};
+const nb=b=>{b=String(b||'').trim().replace(/\/+$/,'').replace(/\/(chat\/completions|audio\/speech|messages|models)$/,'');if(/^https?:\/\/(build|api|docs|catalog|org)\.nvidia\.com/i.test(b))b='https://integrate.api.nvidia.com/v1';try{const u=new URL(b),pa=u.pathname.replace(/\/+$/,'');if(/(^|\.)perplexity\.ai$/i.test(u.hostname))return b;if(!pa||/^\/(home|dashboard|admin|login|ui|app|console|settings|docs|index\.html)(\/.*)?$/i.test(pa))b=u.origin+'/v1'}catch(e){}return b};
 /* ── Mesin AI v10: streaming, retry, cadangan otomatis, pesan error jelas ── */
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-async function net(url,opt,base){if(/assemblyai\.com|deepgram\.com|speechmatics\.com|assemblyai/i.test(String(base)))throw new Error('Alamat ini adalah layanan transkripsi suara (speech-to-text), bukan layanan chat AI. Di Dashboard admin, Base URL dan API key Mesin AI harus dari penyedia chat (misalnya Anthropic, OpenAI, Gemini, OpenRouter, atau Groq). Kosongkan Base URL jika memakai penyedia otomatis.');try{return await fetch(url,opt)}catch(e){if(e&&e.name==='AbortError')throw e;let reach=false;try{await fetch(base,{mode:'no-cors',cache:'no-store'});reach=true}catch(x){}
+async function net(url,opt,base){if(/assemblyai\.com|deepgram\.com|speechmatics\.com|assemblyai/i.test(String(base)))throw new Error('Alamat ini adalah layanan transkripsi suara (speech-to-text), bukan layanan chat AI. Di Dashboard admin, Base URL dan API key Mesin AI harus dari penyedia chat (misalnya Anthropic, OpenAI, Gemini, OpenRouter, atau Groq). Kosongkan Base URL jika memakai penyedia otomatis.');try{return await (window.AIPX?AIPX.fetch(url,opt):fetch(url,opt))}catch(e){if(e&&e.name==='AbortError')throw e;if(window.AIPX&&(e.viaProxy||/nvidia\.com/i.test(String(base))))throw new Error(AIPX.msg(base,e.viaProxy));let reach=false;try{await fetch(base,{mode:'no-cors',cache:'no-store'});reach=true}catch(x){}
  throw new Error(reach?'Server '+base+' menyala, tetapi browser memblokir permintaan (CORS). Pastikan URL berakhiran /v1 (bukan alamat halaman dashboard) dan CORS aktif di server.':'Tidak bisa menghubungi '+base+'. Cek koneksi internet, URL (umumnya berakhiran /v1), serta firewall atau ekstensi. Catatan: localhost di HP berarti HP itu sendiri.')}}
 function errOf(status,d,text){const m=String((d&&d.error&&(d.error.message||d.error))||text||'').replace(/\s+/g,' ').slice(0,220);
- if(status===401||status===403)return new Error('API key ditolak server (salah, kedaluwarsa, atau tanpa akses). Periksa di menu API Key. '+m);
+ if(status===401||status===403)return new Error('API key ditolak server (salah, kedaluwarsa, atau tanpa akses ke model ini). Periksa di menu API Key.'+(/nvidia/i.test(String(eff().base))?' NVIDIA NIM: key harus berawalan nvapi- dan akun perlu akses ke model itu di build.nvidia.com.':'')+' '+m);
+ if(status===410)return new Error('Model ini sudah dihentikan penyedia (410). Pilih model lain di Mesin AI. '+m);
  if(status===404)return new Error('Model atau alamat API tidak ditemukan. Klik “Ambil daftar model” di Dashboard. '+m);
  if(status===429)return new Error('Batas pemakaian atau kuota AI tercapai (429). Coba lagi sebentar. '+m);
  if(status>=500)return new Error('Server AI sedang bermasalah ('+status+'). '+m);
@@ -5439,9 +5733,10 @@ async function readSSE(res,onData){const rd=res.body.getReader(),dec=new TextDec
 const keyOf=()=>cfg.aiKey||localStorage.getItem('tg_api')||'';
 const provReady=()=>!!(window.AID&&AID.get())||((cfg.aiType||'anthropic')==='anthropic'?!!keyOf():!!cfg.aiBase);
 let noWeb=false;
+const AIK=k=>window.AIPX?AIPX.clean(k):String(k||'').trim();
 function eff(){const c=window.AID&&AID.get();
- if(c)return {an:c.kind==='anthropic',base:c.base||'',key:c.key||'',model:c.model||'',fast:(c.fast&&c.fast!==c.model)?c.fast:'',alts:(c.alts||[]).slice()};
- return {an:(cfg.aiType||'anthropic')==='anthropic',base:cfg.aiBase||'',key:keyOf(),model:cfg.aiModel||localStorage.getItem('tg_model')||'',fast:cfg.aiModelChat||'',alts:String(cfg.aiAlts||'').split(',').filter(Boolean)}}
+ if(c)return {an:c.kind==='anthropic',base:c.base||'',key:AIK(c.key),model:c.model||'',fast:(c.fast&&c.fast!==c.model)?c.fast:'',alts:(c.alts||[]).slice()};
+ return {an:(cfg.aiType||'anthropic')==='anthropic',base:cfg.aiBase||'',key:AIK(keyOf()),model:cfg.aiModel||localStorage.getItem('tg_model')||'',fast:cfg.aiModelChat||'',alts:String(cfg.aiAlts||'').split(',').filter(Boolean)}}
 function modelFor(o){const E=eff(),an=E.an;
  if(o.fast&&E.fast)return {m:E.fast,implicit:false,main:E.model};
  if(an){const main=E.model||'claude-sonnet-5-5';
@@ -5449,6 +5744,7 @@ function modelFor(o){const E=eff(),an=E.an;
   return {m:main,implicit:false}}
  return {m:E.model,implicit:false}}
 async function viaProvider(msgs,sys,max,o){
+ if(o&&o.onDelta&&window.AIPX){const od=o.onDelta;let pv=0;o=Object.assign({},o,{onDelta:(t,full)=>{const v=AIPX.strip(full);if(v.length<pv)pv=0;const d=v.slice(pv);pv=v.length;if(d||!pv)od(d,v)}})}
  if(o.img)msgs=msgs.map((m,i)=>i===msgs.length-1?{role:m.role,content:[].concat(o.img).map(d=>({type:'image',source:{type:'base64',media_type:'image/jpeg',data:d}})).concat([{type:'text',text:m.content}])}:m);
   if(window.AI_API&&!provReady()){
   const sel0=modelFor(o),web0=!!o.web&&!noWeb;
@@ -5463,29 +5759,31 @@ async function viaProvider(msgs,sys,max,o){
  }
  const E0=eff(),an=E0.an,ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),o.timeout||120000);
  if(o.signal){if(o.signal.aborted)ctl.abort();else o.signal.addEventListener('abort',()=>ctl.abort())}
- let out='',sel=modelFor(o),useWeb=!!o.web&&!noWeb&&an&&(!E0.base||/anthropic\.com/i.test(E0.base)),tokKey='max_tokens';const alts=E0.alts.filter(x=>x&&x!==sel.m);let noRE=false,boost=0,fr='',rs=false;
+ let ovr={sys:0,cap:0},fixN=0,curMax=0,out='',sel=modelFor(o),useWeb=!!o.web&&!noWeb&&an&&(!E0.base||/anthropic\.com/i.test(E0.base)),tokKey='max_tokens';const alts=E0.alts.filter(x=>x&&x!==sel.m);let noRE=false,boost=0,fr='',rs=false;
  try{
-  for(let att=0;att<4;att++){
+  for(let att=0;att<8;att++){
    let r,base;
    if(an){const k=E0.key;if(!k)throw new Error('API key AI belum diisi. Isi di menu API Key → Mesin AI.');base=nb(E0.base||'https://api.anthropic.com/v1');
     const body={model:sel.m,max_tokens:max||2000,system:sys||'',messages:msgs};if(o.onDelta)body.stream=true;if(useWeb)body.tools=[{type:'web_search_20250305',name:'web_search',max_uses:3}];
     r=await net(base+'/messages',{method:'POST',signal:ctl.signal,headers:{'content-type':'application/json','x-api-key':k,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify(body)},base)}
    else{base=nb(E0.base);if(!base)throw new Error('Base URL AI kosong. Isi di menu API Key → Mesin AI.');if(!sel.m)throw new Error('Model AI belum dipilih. Tempel API key di menu API Key → Mesin AI.');
     const h={'content-type':'application/json'};if(E0.key)h.Authorization='Bearer '+E0.key;
-    const body={model:sel.m,messages:[{role:'system',content:sys||'Kamu asisten yang membantu.'}].concat(msgs)};let mx=boost||max||2000;if(!noRE&&/api\.openai\.com/i.test(base)&&/^(o\d|gpt-5)/i.test(sel.m)){body.reasoning_effort=o.fast?'low':'medium';mx+=4000}body[tokKey]=mx;if(o.onDelta)body.stream=true;
+    const body={model:sel.m,messages:window.AIPX?AIPX.msgs(sys,msgs,ovr.sys):[{role:'system',content:sys||'Kamu asisten yang membantu.'}].concat(msgs)};let mx=boost||max||2000;if(!noRE&&/api\.openai\.com/i.test(base)&&/^(o\d|gpt-5)/i.test(sel.m)){body.reasoning_effort=o.fast?'low':'medium';mx+=4000}if(ovr.cap)mx=Math.min(mx,ovr.cap);curMax=mx;body[tokKey]=mx;if(o.onDelta)body.stream=true;
     r=await net(base+'/chat/completions',{method:'POST',signal:ctl.signal,headers:h,body:JSON.stringify(body)},base)}
    if(!r.ok){const t=await r.text();let d;try{d=JSON.parse(t)}catch(e){}const msg=String((d&&d.error&&(d.error.message||d.error))||t);
     if(r.status===400&&useWeb&&/tool|web_search|not (enabled|supported)/i.test(msg)){noWeb=true;useWeb=false;continue}
     if(r.status===400&&!an&&tokKey==='max_tokens'&&/max_completion_tokens/i.test(msg)){tokKey='max_completion_tokens';continue}
+    if((r.status===400||r.status===422)&&!an&&fixN<3&&window.AIPX){const dg=AIPX.diag(msg,curMax,tokKey);if(dg){fixN++;if(dg.tok)tokKey=dg.tok;if(dg.sys)ovr.sys=1;if(dg.cap)ovr.cap=dg.cap;continue}}
     if(r.status===404&&sel.implicit){sel={m:sel.main,implicit:false};continue}
     if(r.status===400&&/reasoning_effort/i.test(msg)&&!noRE){noRE=true;continue}
-    if(alts.length&&(r.status===404||r.status===429||r.status>=500||(r.status===400&&/model|not found|does not exist|access/i.test(msg)))){sel={m:alts.shift(),implicit:false};continue}
+    if(alts.length&&(r.status===404||r.status===403||r.status===410||r.status===422||r.status===429||r.status>=500||(r.status===400&&/model|not found|does not exist|access/i.test(msg)))){sel={m:alts.shift(),implicit:false};continue}
     throw errOf(r.status,d,t)}
    out='';fr='';rs=false;
    if(o.onDelta){let sErr='';await readSSE(r,ev=>{if(an){if(ev.type==='content_block_delta'&&ev.delta&&ev.delta.type==='text_delta'&&ev.delta.text){out+=ev.delta.text;o.onDelta(ev.delta.text,out)}else if(ev.type==='error')sErr=(ev.error&&ev.error.message)||'stream error'}
      else{const c=ev.choices&&ev.choices[0],t=c&&c.delta&&c.delta.content;if(c&&c.finish_reason)fr=c.finish_reason;if(c&&c.delta&&(c.delta.reasoning_content||c.delta.reasoning))rs=true;if(t){out+=t;o.onDelta(t,out)}else if(ev.error)sErr=ev.error.message||String(ev.error)}});
     if(sErr&&!out)throw new Error('Server AI sedang bermasalah: '+sErr)}
    else{const d=await r.json();out=an?(d.content||[]).map(c=>c.text||'').join(''):(d.choices&&d.choices[0]&&d.choices[0].message&&d.choices[0].message.content)||'';if(Array.isArray(out))out=out.map(x=>typeof x==='string'?x:(x&&x.text)||'').join('');const c0=!an&&d.choices&&d.choices[0];if(c0){fr=c0.finish_reason||'';const m0=c0.message||{};rs=!!(m0.reasoning_content||m0.reasoning)}}
+   if(!an&&window.AIPX)out=AIPX.strip(out);
    if(!out.trim()&&!an&&!boost&&(rs||fr==='length')){boost=Math.min(16000,Math.max((max||2000)*4,4000));continue}
    if(!out.trim()&&!an&&alts.length){sel={m:alts.shift(),implicit:false};boost=0;continue}
    if(!out.trim())throw new Error('Server AI membalas kosong. Coba lagi.');
@@ -5513,6 +5811,8 @@ CARA BERPIKIR (kerjakan sebelum menulis, jangan tampilkan proses mentahnya):
 4. Uji kesimpulanmu: cari satu alasan terkuat mengapa jawabanmu bisa salah, periksa, lalu perbaiki sebelum menjawab.
 5. Bedakan fakta, inferensi, dan opini. Beri tingkat keyakinan (tinggi, sedang, rendah) untuk klaim penting. Jangan mengarang fakta, angka, atau sumber; bila tidak yakin atau datanya bisa sudah berubah, katakan terus terang.
 6. Kritis terhadap premis pengguna: bila premisnya keliru atau ada risiko yang terlewat, sampaikan dengan sopan dan beri alternatif.
+7. Pesan singkat yang merujuk sebelumnya (itu, tadi, lanjut, yang kedua) harus ditafsirkan dari riwayat percakapan; jangan bertanya balik bila acuannya sudah jelas.
+8. Jawab dulu persoalannya; tawarkan lanjutan hanya bila benar-benar membantu.
 
 BENTUK JAWABAN:
 - Obrolan atau pertanyaan sederhana: jawab langsung dan singkat (1 sampai 4 kalimat), tanpa judul.
@@ -5520,7 +5820,7 @@ BENTUK JAWABAN:
 - Bahasa Indonesia yang jelas dan natural, tanpa basa-basi pembuka atau penutup.
 ${hard?'- Pertanyaan ini tergolong berat: berikan jawaban yang mendalam, teliti, dan lengkap dengan contoh konkret.':'- Pertanyaan ini ringan: utamakan kecepatan dan keringkasan.'}
 
-Jawabanmu juga dibacakan dengan suara, jadi pakai kalimat yang enak didengar; hindari tabel besar dan blok kode panjang kecuali memang perlu. Markdown ringan (daftar, tebal) boleh. Kamu menjawab hanya dengan teks dan suara. Bila pengguna meminta file Word, Excel, PowerPoint, atau TXT, beri tahu bahwa file dibuat di menu Pusat Tugas (🧰) dan bantu merumuskan judul dan isinya. Bila pengguna meminta video, arahkan ke menu Permintaan Video (✨). Konteks website: ${Object.keys(FILM_TEMPLATES).length} film tersedia dan ${state.tasks.length} tugas produksi.`};
+Jawabanmu juga dibacakan dengan suara, jadi pakai kalimat yang enak didengar; hindari tabel besar dan blok kode panjang kecuali memang perlu. Markdown ringan (daftar, tebal) boleh. Kamu menjawab hanya dengan teks dan suara. Bila pengguna meminta file Word, Excel, PowerPoint, atau TXT, beri tahu bahwa file dibuat di menu Pusat Tugas (🧰) dan bantu merumuskan judul dan isinya. Bila pengguna meminta video, arahkan ke menu Permintaan Video (✨). Konteks website: ${Object.keys(FILM_TEMPLATES).length} film tersedia dan ${state.tasks.length} tugas produksi.${memText()}`};
 const SUG=['Jelaskan cara kerja AI dengan bahasa sederhana','Beri 5 ide konten Instagram untuk toko kopi','Apa kabar berita teknologi hari ini?','Bantu aku latihan bahasa Inggris 5 menit'];
 /* v36: pilih model sesuai kesulitan, web hanya bila perlu, kalkulator instan */
 const HARD_RX=/hitung|berapa|total|persen|rumus|bunga|cicil|rata-rata|statistik|probabilitas|integral|turunan|persamaan|algoritma|kode|program|debug|script|\bsql\b|regex|analisis|analisa|bandingkan|perbandingan|strategi|evaluasi|kelebihan|kekurangan|risiko|investasi|keputusan|rencana|mengapa|kenapa|bagaimana cara|buktikan|optimasi|prioritas|simulasi|skenario|estimasi|proyeksi|audit|review|kritik|logika|paradoks|teka-teki|\d\s*[-+*/^×÷]\s*\d/i;
@@ -5559,7 +5859,7 @@ function browserSay(t){return new Promise(res=>{try{if(!('speechSynthesis' in wi
   (window.__tgu=window.__tgu||[]).push(u);if(window.__tgu.length>8)window.__tgu.shift();
   let done=false;const fin=()=>{if(!done){done=true;clearTimeout(tm);res()}};u.onend=fin;u.onerror=fin;const tm=setTimeout(fin,Math.max(4000,t.length*110));speechSynthesis.speak(u)}catch(e){res()}})}
 /* ── Tampilan ── */
-const aiLabel=()=>provReady()?({anthropic:'Claude',omniroute:'OmniRoute',openai:'OpenAI',openrouter:'OpenRouter',groq:'Groq',gemini:'Gemini',custom:'AI kustom'}[cfg.aiPreset||'anthropic']||'AI'):(window.TG_CLOUD?'Gemini (cloud)':'belum aktif');
+const aiLabel=()=>provReady()?({anthropic:'Claude',omniroute:'OmniRoute',openai:'OpenAI',openrouter:'OpenRouter',groq:'Groq',gemini:'Gemini',custom:'AI kustom'}[cfg.aiPreset||'anthropic']||(window.AID&&AID.P[cfg.aiPreset]&&AID.P[cfg.aiPreset][0])||'AI'):(window.TG_CLOUD?'Gemini (cloud)':'belum aktif');
 const viewPatur=()=>`<div class="pa" id="pa-root">
 <div class="pa-head"><div class="pa-ava">🤖</div><div class="pa-ht"><b>${esc(cfg.ai)}</b><span id="pa-st">${esc(aiLabel())} · teks &amp; suara</span></div>
 <button class="pa-callbtn" onclick="paCall()" title="Telepon AI: ngobrol langsung dengan suara" aria-label="Telepon AI">📞<span>Telepon</span></button><div class="pa-tools"><button class="pa-tb" id="pa-sp" onclick="paToggle('speak')" title="Bacakan jawaban">🔊<i>Suara</i></button><button class="pa-tb" id="pa-ai" onclick="paToggle('ai')" title="Suara AI yang lebih natural (butuh internet & kuota)">✨<i>Natural</i></button><button class="pa-tb" id="pa-vm" onclick="paToggle('vm')" title="Mode bicara: ngobrol tanpa mengetik">🎧<i>Bicara</i></button><button class="pa-tb" id="pa-mode" onclick="paModeToggle()" title="Ganti mode: Chat Bot atau Agent">💬<i>Chat Bot</i></button><button class="pa-tb" onclick="paClear()" title="Bersihkan obrolan">🗑<i>Hapus</i></button></div></div>
@@ -5570,7 +5870,7 @@ function bubble(m,i,live){const u=m.role==='user';
  if(u)return `<div class="pa-m u"><div class="pa-b">${esc(m.content).replace(/\n/g,'<br>')}</div></div>`;
  const body=m.pending&&!m.content?'<span class="pa-dots"><i></i><i></i><i></i></span>':(m.error?`<span class="pa-err">${esc(m.content)}</span>`:TGMD(m.content));
  const last=i===chat.length-1;
- return `<div class="pa-m a"><div class="pa-ava s">🤖</div><div class="pa-b"${live?' id="pa-live"':''}><div class="md">${body}</div>${m.pending?'':`<div class="pa-ac"><button onclick="paRead(${i})" title="Dengarkan">🔊 Dengarkan</button><button onclick="paCopy(${i})">📋 Salin</button>${last&&!m.error?'<button onclick="paRegen()">🔄 Ulangi</button>':''}${m.error?'<button onclick="paRegen()">🔄 Coba lagi</button>':''}</div>`}</div></div>`}
+ return `<div class="pa-m a"><div class="pa-ava s">🤖</div><div class="pa-b"${live?' id="pa-live"':''}>${m.trace&&m.trace.length&&!m.pending?'<details class="pa-tr"><summary>🧭 Langkah kerja agent ('+m.trace.length+')</summary><ol>'+m.trace.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol></details>':''}<div class="md">${body}</div>${m.pending?'':`<div class="pa-ac"><button onclick="paRead(${i})" title="Dengarkan">🔊 Dengarkan</button><button onclick="paCopy(${i})">📋 Salin</button>${last&&!m.error?'<button onclick="paRegen()">🔄 Ulangi</button>':''}${m.error?'<button onclick="paRegen()">🔄 Coba lagi</button>':''}${m.doc&&!m.error?'<button onclick="paDocWord('+i+')" title="Unduh Word mengikuti template">⬇️ Unduh Word (template)</button><button onclick="paDocTask('+i+')" title="Buat versi lengkap di Pusat Tugas">🧰 Buat lengkap di Pusat Tugas</button>':''}</div>`}</div></div>`}
 function emptyH(){return `<div class="pa-empty"><div class="pa-hero">🤖</div><h3>Halo! Saya ${esc(cfg.ai)}</h3><p>Tanya apa saja. Ketik atau bicara, jawabannya muncul dalam teks dan suara.</p><button class="pa-callhero" onclick="paCall()">📞 Telepon ${esc(cfg.ai)}</button><div class="pa-sug">${SUG.map((s,i)=>`<button onclick="paSug(${i})">${esc(s)}</button>`).join('')}</div></div>`}
 function paint(){const l=g('pa-log');if(!l)return;l.innerHTML=chat.length?chat.map((m,i)=>bubble(m,i,m.pending)).join(''):emptyH();l.scrollTop=l.scrollHeight;mark()}
 function mark(){const s=(id,on)=>{const e=g(id);if(e)e.classList.toggle('on',!!on)};s('pa-sp',spokenOn());s('pa-ai',aiVoice());s('pa-vm',voiceMode());s('pa-mic',listening);const md=g('pa-mode');if(md)md.innerHTML=paMode()==='agent'?'🤖<i>Agent</i>':'💬<i>Chat Bot</i>';
@@ -5579,7 +5879,7 @@ function mark(){const s=(id,on)=>{const e=g(id);if(e)e.classList.toggle('on',!!o
  const mic=g('pa-mic');if(mic&&!SR)mic.style.opacity='.4';try{callSync()}catch(e){}}
 let raf=0;function live(full){const el=g('pa-live');if(!el||raf)return;raf=requestAnimationFrame(()=>{raf=0;const e=g('pa-live');if(!e)return;const l=g('pa-log'),near=l.scrollHeight-l.scrollTop-l.clientHeight<90;e.firstChild.innerHTML=TGMD(full)||'<span class="pa-dots"><i></i><i></i><i></i></span>';if(near)l.scrollTop=l.scrollHeight})}
 const autosize=()=>{const i=g('pa-in');if(!i)return;i.style.height='auto';i.style.height=Math.min(140,i.scrollHeight)+'px'};
-const saveChat=()=>{try{localStorage.setItem('tg_chat',JSON.stringify(chat.filter(m=>!m.pending).slice(-40).map(m=>({role:m.role,content:m.content,error:m.error?1:undefined}))))}catch(e){}};
+const saveChat=()=>{try{localStorage.setItem('tg_chat',JSON.stringify(chat.filter(m=>!m.pending).slice(-40).map(m=>({role:m.role,content:m.content,error:m.error?1:undefined,doc:m.doc,dt:m.dt}))))}catch(e){}};
 chat=chat.filter(m=>m&&m.content!==undefined);
 window.paSug=i=>paSend(SUG[i]);
 window.paToggle=k=>{const key={speak:'tg_pa_speak',ai:'tg_pa_ai',vm:'tg_pa_vm'}[k],cur={speak:spokenOn(),ai:aiVoice(),vm:voiceMode()}[k];lset(key,cur?'0':'1');
@@ -5596,15 +5896,19 @@ window.paMic=()=>{if(callOn)return;if(!SR)return tt('Mikrofon belum didukung','G
  try{rec.start()}catch(e){listening=false;mark()}};
 window.paStop=()=>{try{ctl&&ctl.abort()}catch(e){}SP.reset();stopMic()};
 window.paSend=async txt=>{if(busy){paStop();return}const i=g('pa-in'),t=String(typeof txt==='string'?txt:(i?i.value:'')).trim();if(!t)return;if(i){i.value='';autosize()}
- SP.reset();stopMic();chat.push({role:'user',content:t});run()};
+ SP.reset();stopMic();memLearn(t);chat.push({role:'user',content:t});run()};
 async function run(){if(paMode()==='agent')return agentRun();chat.push({role:'assistant',content:'',pending:true});busy=true;ctl=new AbortController();paint();
- const hist=chat.slice(0,-1).filter(m=>!m.error).slice(-14).map(m=>({role:m.role,content:m.content})),me=chat[chat.length-1];let full='';
+ const hist=chat.slice(0,-1).filter(m=>!m.error).slice(-20).map(m=>({role:m.role,content:m.content})),me=chat[chat.length-1];let full='';
  const q=String((hist[hist.length-1]||{}).content||''),lc=localCalc(q);
  if(lc){me.content=lc;delete me.pending;busy=false;ctl=null;saveChat();paint();SP.feed(lc,true);setTimeout(()=>{if(!SP.playing&&!SP.q.length)SP.idle()},50);return}
  const hard=isHard(q)||(hist.length>2&&q.length<=40&&/^(lanjut|terus|kenapa|mengapa|jelaskan|contohnya|detail|rinci|lebih|maksud|bagaimana|kok|yang|itu|tadi)/i.test(q.trim())&&isHard((hist[hist.length-3]||{}).content));
- try{full=await claude(hist,sysChat(hard),hard?3500:1500,{fast:!hard,web:needsWeb(q),signal:ctl.signal,onDelta:(d,all)=>{full=all;me.content=all;live(all);SP.feed(all,false)}});me.content=full;SP.feed(full,true)}
+ const dk=(window.TG_DOC&&TG_DOC.detect(q))||null;if(dk){me.doc=dk;me.dt=q}
+ try{full=await claude(hist,sysChat(hard||!!dk)+(dk?TG_DOC.guide(dk):''),dk?6000:(hard?3500:1500),{fast:!hard&&!dk,web:needsWeb(q)||!!dk,signal:ctl.signal,onDelta:(d,all)=>{full=all;me.content=all;live(all);SP.feed(all,false)}});me.content=full;SP.feed(full,true)}
  catch(e){if(e&&e.name==='AbortError'){if(!full)chat.pop();else me.content=full}else if(full){me.content=full;SP.feed(full,true)}else{me.content='⚠️ '+e.message;me.error=1}}
  delete me.pending;busy=false;ctl=null;saveChat();paint();setTimeout(()=>{if(!SP.playing&&!SP.q.length)SP.idle()},50)}
+const docTitleOf=m=>String(m.dt||'').replace(/^(tolong\s+|bantu(in)?\s+)*(buat(kan)?|bikin|susun(kan)?|tulis(kan)?|siapkan|rancang)\s+(saya\s+|aku\s+)?(sebuah\s+)?(skripsi|makalah( ilmiah)?|karya ilmiah|jurnal( ilmiah| penelitian)?|artikel ilmiah|naskah publikasi|proposal( kegiatan)?)\s*(tentang|mengenai|dengan judul|berjudul|:)?\s*/i,'').trim().slice(0,160)||'Judul belum diisi';
+window.paDocWord=async i=>{const m=chat[i];if(!m||!m.doc||!window.TG_DOC)return;try{tt('Membuat Word…','Mengikuti template '+TG_DOC.DOCT[m.doc].name+'.');await TG_DOC.download(m.doc,m.content,null,docTitleOf(m));tt('File siap','Unduhan Word dimulai. Isi identitas lengkap di menu Pusat Tugas.')}catch(e){tt('Gagal membuat Word',e.message,'warn')}};
+window.paDocTask=i=>{const m=chat[i];if(!m||!m.doc||!window.TG_DOC)return;TG_DOC.openTask(m.doc,docTitleOf(m),'')};
 window.paRegen=()=>{if(busy)return;while(chat.length&&chat[chat.length-1].role==='assistant')chat.pop();if(!chat.length)return;SP.reset();run()};
 window.paCopy=i=>{const m=chat[i];if(!m)return;(navigator.clipboard?navigator.clipboard.writeText(m.content):Promise.reject()).then(()=>tt('Disalin','Jawaban tersalin.')).catch(()=>tt('Gagal menyalin','Salin manual dari teks.','warn'))};
 window.paRead=i=>{const m=chat[i];if(!m)return;SP.reset();SP.first=false;SP.q.push(...String(m.content).split(/(?<=[.!?…])\s+|\n+/).map(speakable).filter(Boolean));SP.pump()};
@@ -5613,46 +5917,74 @@ window.paClear=()=>{paStop();chat=[];localStorage.removeItem('tg_chat');busy=fal
 function paMode(){return ls('tg_pa_mode','chat')==='agent'?'agent':'chat'}
 window.paModeToggle=()=>{if(busy)return;const m=paMode()==='agent'?'chat':'agent';lset('tg_pa_mode',m);mark();
  tt(m==='agent'?'Mode Agent aktif':'Mode Chat Bot aktif',m==='agent'?'Agent merencanakan langkah, mencari data terkini bila perlu, lalu menyusun jawaban.':'Chat Bot menjawab langsung.')};
+/* ═══ v19: Agent lebih cerdas — memahami niat, merencanakan, memakai alat (web, hitung, pikir), menulis, lalu memeriksa ulang ═══ */
+function memGet(){try{return JSON.parse(ls('tg_pa_mem','{}'))||{}}catch(e){return{}}}
+function memLearn(t){t=String(t||'');if(/lupakan semua|hapus ingatan/i.test(t)){lset('tg_pa_mem','{}');return}
+ const m={};let x;
+ if(x=t.match(/\b(?:nama(?:ku| saya)|panggil (?:aku|saya)|aku dipanggil)\s+(?:adalah\s+|itu\s+)?([A-Za-zÀ-ÿ]{2,20})/i))m.nama=x[1];
+ if(x=t.match(/\b(?:aku|saya)\s+(?:seorang\s+)?(mahasiswa|dosen|guru|pelajar|siswa|karyawan|pengusaha|freelancer|programmer|desainer)\b/i))m.peran=x[1].toLowerCase();
+ if(x=t.match(/\b(?:ingat(?:lah)? bahwa|catat bahwa)\s+(.{4,160})/i)){const a=memGet().catatan||[];a.push(x[1].trim());m.catatan=a.slice(-8)}
+ if(Object.keys(m).length)lset('tg_pa_mem',JSON.stringify(Object.assign(memGet(),m)))}
+function memText(){const m=memGet(),a=[];if(m.nama)a.push('Nama pengguna: '+m.nama);if(m.peran)a.push('Peran pengguna: '+m.peran);(m.catatan||[]).forEach(c=>a.push('Catatan dari pengguna: '+c));
+ return a.length?'\n\nYANG KAMU INGAT TENTANG PENGGUNA (pakai secara wajar, jangan disebut-sebut tanpa perlu):\n- '+a.join('\n- '):''}
+const jsonFrom=t=>{const m=String(t||'').match(/\{[\s\S]*\}/);if(!m)return null;try{return JSON.parse(m[0])}catch(e){return null}};
+window.tgBusy=()=>!!(callOn||busy||listening||SP.playing||SP.q.length);
 async function agentRun(){
  chat.push({role:'assistant',content:'',pending:true});busy=true;ctl=new AbortController();paint();
- const me=chat[chat.length-1];
- const hist=chat.slice(0,-1).filter(m=>!m.error).slice(-14).map(m=>({role:m.role,content:m.content}));
- const task=hist[hist.length-1].content;
- const show=t=>{me.content=t;paint()};
- let done=false;
+ const me=chat[chat.length-1],sig=ctl.signal;
+ const hist=chat.slice(0,-1).filter(m=>!m.error).slice(-20).map(m=>({role:m.role,content:m.content}));
+ const task=String((hist[hist.length-1]||{}).content||'');
+ const recent=hist.slice(-7,-1).map(m=>(m.role==='user'?'Pengguna: ':'AI: ')+String(m.content).slice(0,500)).join('\n')||'(awal percakapan)';
+ const log=[];const show=cur=>{me.content=log.map(l=>'✅ '+l).join('\n')+(log.length&&cur?'\n':'')+(cur||'');paint()};
+ const dk=(window.TG_DOC&&TG_DOC.detect(task))||null;if(dk){me.doc=dk;me.dt=task}
+ let done=false,streamed=false;
  try{
-  show('🧭 Menyusun rencana kerja...');
-  const raw=await claude([{role:'user',content:`Pesan pengguna: """${task}"""\nBuat rencana kerja singkat, 2 sampai 4 langkah, untuk menjawab pesan ini sebaik-baiknya.\nBalas HANYA JSON array tanpa teks lain, format: [{"langkah":"...","cari_web":true}]\ncari_web = true hanya jika butuh data terkini atau fakta yang bisa berubah.`}],'Kamu perencana tugas yang kritis dan teliti. Pecah masalah menjadi langkah yang benar-benar perlu. Balas hanya JSON valid.',600,{fast:true,signal:ctl.signal});
-  let plan=[];
-  try{plan=JSON.parse(String(raw).replace(/^[^\[]*/,'').replace(/[^\]]*$/,''))}catch(e){}
-  if(!Array.isArray(plan)||!plan.length)plan=[{langkah:'Jawab dari pengetahuan',cari_web:false}];
-  plan=plan.slice(0,4);
-  const notes=[];
-  for(let k=0;k<plan.length;k++){
-   const st=plan[k]||{};
-   show(`⚙️ Langkah ${k+1} dari ${plan.length}: ${st.langkah||''}`);
-   if(st.cari_web){
-    const r=await claude([{role:'user',content:`Tugas pengguna: ${task}\nLangkah ini: ${st.langkah}\nCari informasi terkini dari web, lalu rangkum temuan penting beserta sumbernya. Bahasa Indonesia, ringkas.`}],sysChat(),1200,{fast:true,web:true,tools:'web',signal:ctl.signal});
-    notes.push(`Langkah ${k+1} (${st.langkah}):\n${r}`);
-   }else notes.push(`Langkah ${k+1} (${st.langkah}): dikerjakan dari pengetahuan.`);
-  }
-  show('✍️ Menyusun jawaban akhir...');
-  const fin=await claude([{role:'user',content:`Pesan pengguna: """${task}"""\n\nHasil kerja agent:\n${notes.join('\n\n')}\n\nSusun jawaban akhir yang mendalam, terstruktur, dan jelas dalam Bahasa Indonesia. Urutan: **Jawaban inti**, **Penalaran** (langkah bernomor), **Bukti dan perhitungan** (hitung ulang semua angka), **Risiko dan asumsi**, **Langkah berikutnya**. Periksa silang temuan antar langkah, tandai yang saling bertentangan, dan beri tingkat keyakinan (tinggi, sedang, rendah). Sertakan sumber bila memakai data web. Jika ada data yang tidak pasti, katakan terus terang.`}],sysChat(true),3500,{fast:false,signal:ctl.signal});
-  me.content=String(fin||'').trim()||'⚠️ Agent tidak menghasilkan jawaban. Coba lagi.';
-  if(!String(fin||'').trim())me.error=1;
-  done=true;
+  const lc=localCalc(task);
+  if(lc){me.content=lc;done=true}
+  else{
+   show('🧭 Memahami permintaan dan menyusun rencana…');
+   let P=null;
+   try{P=jsonFrom(await claude([{role:'user',content:`Percakapan sebelumnya:\n${recent}\n\nPesan pengguna: """${task}"""\n\nAlat yang tersedia: cari_web (pencarian web terkini), hitung (perhitungan teliti dengan pengecekan ulang), pikir (penalaran mandiri).\nBalas HANYA JSON valid dengan skema: {"niat":"obrolan|fakta|analisis|hitungan|keputusan|kode|dokumen","kesulitan":1,"asumsi":["..."],"langkah":[{"langkah":"...","alat":"cari_web|hitung|pikir","kueri":"kata kunci pencarian bila alat cari_web"}]}\nAturan: kesulitan 1 sampai 5; 1 sampai 4 langkah; cari_web hanya untuk data terkini atau fakta yang bisa berubah; obrolan ringan cukup satu langkah pikir; bila pesan merujuk percakapan sebelumnya (itu, tadi, lanjut), tafsirkan dulu acuannya.`}],'Kamu perencana tugas yang kritis dan teliti. Pecah masalah menjadi langkah yang benar-benar perlu. Balas hanya JSON valid.',700,{fast:true,signal:sig}))}catch(e){if(e&&e.name==='AbortError')throw e}
+   if(!P||!Array.isArray(P.langkah)||!P.langkah.length)P={niat:'obrolan',kesulitan:isHard(task)?3:1,langkah:[{langkah:'Menjawab dengan penalaran mandiri',alat:needsWeb(task)?'cari_web':'pikir',kueri:task.slice(0,120)}]};
+   const kes=Math.max(1,Math.min(5,+P.kesulitan||2)),niat=String(P.niat||''),steps=P.langkah.slice(0,4);
+   if(dk&&!steps.some(s=>s&&s.alat==='cari_web')){steps.unshift({langkah:'Mencari sumber rujukan ilmiah yang nyata untuk topik ini',alat:'cari_web',kueri:task.slice(0,120)+' jurnal'});steps.length=Math.min(steps.length,4)}
+   log.push('Rencana: '+(niat||'umum')+' · tingkat kesulitan '+kes+'/5');
+   const notes=[];
+   for(let k=0;k<steps.length;k++){const st=steps[k]||{},alat=/^(cari_web|hitung|pikir)$/.test(st.alat)?st.alat:'pikir';
+    show(`⚙️ Langkah ${k+1} dari ${steps.length}: ${st.langkah||''}`);
+    try{let r;const prev=notes.join('\n\n')||'-';
+     if(alat==='cari_web')r=await claude([{role:'user',content:`Tugas pengguna: ${task}\nLangkah ini: ${st.langkah}\nKata kunci: ${st.kueri||task}\nCari informasi terkini dari web, lalu rangkum temuan penting beserta sumber dan tanggalnya. Jangan mengarang; bila tidak ketemu, katakan. Bahasa Indonesia, ringkas.`}],sysChat(),1200,{fast:true,web:true,tools:'web',signal:sig});
+     else if(alat==='hitung')r=await claude([{role:'user',content:`Tugas pengguna: ${task}\nLangkah ini: ${st.langkah}\nCatatan sebelumnya:\n${prev}\nKerjakan perhitungan dengan teliti: tulis rumus, isi nilai, hitung langkah demi langkah, lalu hitung ulang dengan cara berbeda. Periksa satuan dan kasus tepi. Beri hasil akhir yang jelas.`}],sysChat(true),1500,{fast:false,signal:sig});
+     else r=await claude([{role:'user',content:`Tugas pengguna: ${task}\nLangkah ini: ${st.langkah}\nCatatan sebelumnya:\n${prev}\nKerjakan langkah ini dengan penalaran tertib. Pisahkan fakta, asumsi, dan inferensi. Tulis catatan kerja ringkas (bukan jawaban akhir).`}],sysChat(),1000,{fast:true,signal:sig});
+     notes.push(`Langkah ${k+1} [${alat}] ${st.langkah||''}:\n${String(r||'').trim()}`);log.push((st.langkah||'Langkah '+(k+1))+' ('+alat.replace('_',' ')+')')}
+    catch(e){if(e&&e.name==='AbortError')throw e;notes.push(`Langkah ${k+1} [${alat}] gagal: ${String(e.message).slice(0,120)}`);log.push((st.langkah||'Langkah '+(k+1))+' (gagal, dilanjutkan)')}}
+   const asm=Array.isArray(P.asumsi)&&P.asumsi.length?'\nAsumsi dari perencana: '+P.asumsi.join('; '):'';
+   const style=kes<=2&&!dk?'Jawab ringkas dan langsung (1 sampai 5 kalimat) bila pertanyaannya sederhana.':'Susun dengan urutan: **Jawaban inti**, **Penalaran** (langkah bernomor), **Perhitungan** (hitung ulang semua angka), **Risiko dan asumsi**, **Langkah berikutnya**, beri tingkat keyakinan (tinggi, sedang, rendah), dan sertakan sumber bila memakai data web. Pakai hanya bagian yang relevan; periksa silang temuan antar langkah dan tandai yang bertentangan.';
+   const fin=`Pesan pengguna: """${task}"""\n\nPercakapan sebelumnya:\n${recent}\n\nHasil kerja agent:\n${notes.join('\n\n')}${asm}\n\nSusun jawaban akhir dalam Bahasa Indonesia. ${style} Jangan menyalin catatan kerja apa adanya dan jangan menyebut kata "langkah agent". Bila ada data yang tidak pasti, katakan terus terang.`;
+   const sys=sysChat(kes>=3||!!dk)+(dk?TG_DOC.guide(dk):''),mx=dk?6000:(kes>=3?3500:1800);
+   me.trace=log.slice();
+   if(kes>=3&&!dk&&/hitungan|analisis|keputusan|kode/.test(niat)){
+    show('✍️ Menyusun jawaban…');
+    let out=String(await claude([{role:'user',content:fin}],sys,mx,{fast:false,signal:sig})||'').trim();
+    show('🔎 Memeriksa ulang jawaban…');
+    try{const rv=String(await claude([{role:'user',content:`Kamu pengulas independen yang sangat kritis. PERTANYAAN: """${task}"""\n\nCATATAN KERJA:\n${notes.join('\n\n').slice(0,6000)}\n\nDRAF JAWABAN:\n${out}\n\nPeriksa: (1) hitung ulang setiap angka dan rumus; (2) klaim tanpa dasar atau asumsi tersembunyi; (3) bagian pertanyaan yang terlewat; (4) kontradiksi dengan catatan kerja. Jika draf sudah benar, balas persis satu kata: OK. Jika ada kesalahan, balas dengan JAWABAN LENGKAP yang sudah diperbaiki (bukan daftar kritik), dengan format yang sama.`}],'Kamu pengulas yang teliti dan jujur.',mx,{fast:false,signal:sig})||'').trim();
+     if(!/^OK\b/i.test(rv)&&rv.length>=out.length*.5){out=rv;me.trace.push('Pemeriksaan ulang menemukan dan memperbaiki kekeliruan')}else me.trace.push('Pemeriksaan ulang: tidak ditemukan kesalahan')}
+    catch(e){if(e&&e.name==='AbortError')throw e}
+    me.content=out||'⚠️ Agent tidak menghasilkan jawaban. Coba lagi.';if(!out)me.error=1;done=true}
+   else{
+    show('✍️ Menyusun jawaban…');let full='';
+    const o=await claude([{role:'user',content:fin}],sys,mx,{fast:kes<=2&&!dk,signal:sig,onDelta:(d,all)=>{streamed=true;full=all;me.content=all;live(all);SP.feed(all,false)}});
+    me.content=String(o||full).trim()||'⚠️ Agent tidak menghasilkan jawaban. Coba lagi.';if(!String(o||full).trim())me.error=1;done=true}}
  }catch(e){
-  if(e&&e.name==='AbortError'){chat.pop();}
-  else{me.content='⚠️ '+e.message;me.error=1;done=true}
- }
+  if(e&&e.name==='AbortError'){if(!streamed)chat.pop()}
+  else{me.content='⚠️ '+e.message;me.error=1;done=true}}
  delete me.pending;busy=false;ctl=null;saveChat();paint();
  if(done&&!me.error)SP.feed(me.content,true);
- setTimeout(()=>{if(!SP.playing&&!SP.q.length)SP.idle()},50);
-}
+ setTimeout(()=>{if(!SP.playing&&!SP.q.length)SP.idle()},50)}
 document.addEventListener('keydown',e=>{if(e.target&&e.target.id==='pa-in'){if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();paSend()}}});
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='pa-in')autosize()});
 /* ── Telepon AI: ngobrol langsung dengan suara, seperti Gemini Live ── */
-let callOn=false,callMuted=false,callRec=null,callListening=false,callT0=0,callTick=0,callGen=0,callWL=null,callRingT=0,callUserTxt='',callCapMode='',callErrs=0;
+let callOn=false,callMuted=false,callRec=null,callListening=false,callT0=0,callTick=0,callGen=0,callWL=null,callRingT=0,callUserTxt='',callCapMode='',callErrs=0,callTurnId=0,callMic=null,callVad=null,callAiTxt='',callAiEnd=0,callAiOn=false,callAiT0=0,callEchoPk=0,callVadN=0,callBargeAt=0,callMonT=0;
 const sysCall=()=>{const d=new Date().toLocaleString('id-ID',{dateStyle:'full',timeStyle:'short'});
  return `Kamu adalah ${cfg.ai}, teman ngobrol lewat TELEPON suara di ${cfg.studio}. Tanggal dan waktu sekarang: ${d} (WIB).
 
@@ -5663,14 +5995,15 @@ ATURAN PANGGILAN:
 - Tulis angka, satuan, dan singkatan seperti cara mengucapkannya.
 - Boleh bertanya balik satu pertanyaan pendek agar obrolan mengalir.
 - Bila pengguna pamit atau bilang sudah cukup, balas singkat dan ramah.
-- Tetap jujur, kritis, dan akurat untuk hitungan dan fakta. Bila tidak yakin, katakan.`};
+- Tetap jujur, kritis, dan akurat untuk hitungan dan fakta. Bila tidak yakin, katakan.
+- Bila pengguna minta dokumen panjang (skripsi, makalah ilmiah, jurnal, proposal), katakan singkat bahwa dokumen lengkapnya dibuat lewat menu Pusat Tugas atau obrolan teks, lalu tawarkan membahas kerangkanya secara lisan.${memText()}`};
 const callFmt=s=>{s=Math.max(0,Math.floor(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
 function callState(){if(!callOn)return'idle';if(!callT0)return'ring';if(busy&&!SP.playing&&!SP.q.length)return'think';if(SP.playing||SP.q.length)return'speak';return'listen'}
 function callSync(){const o=g('pa-call');if(!o)return;const st=callState();o.dataset.st=st;o.classList.toggle('muted',callMuted);
- const lab={ring:'Menghubungkan…',think:'Berpikir…',speak:'Sedang berbicara · ketuk untuk menyela',listen:callMuted?'Mikrofon dimatikan':(callListening?'Mendengarkan…':'Siap mendengarkan')}[st]||'';
+ const lab={ring:'Menghubungkan…',think:bargeOn()?'Berpikir… (bicara saja untuk menyela)':'Berpikir…',speak:bargeOn()?'Berbicara · bicara saja untuk menyela':'Sedang berbicara · ketuk untuk menyela',listen:callMuted?'Mikrofon dimatikan':(callListening?'Mendengarkan…':'Siap mendengarkan')}[st]||'';
  const s=g('pc-st');if(s)s.textContent=lab;
  const m=g('pc-mute');if(m){m.classList.toggle('on',callMuted);m.firstChild.textContent=callMuted?'🔇':'🎤';m.lastChild.textContent=callMuted?'Aktifkan':'Bisukan'}
- const n=g('pc-nat');if(n)n.classList.toggle('on',aiVoice())}
+ const n=g('pc-nat');if(n)n.classList.toggle('on',aiVoice());const bg=g('pc-bg');if(bg)bg.classList.toggle('on',bargeOn())}
 function callCap(mode,text){callCapMode=mode;const c=g('pc-cap');if(!c)return;
  const t=mode==='ai'?speakable(text):String(text||'');const s=t.length>240?'…'+t.slice(-240):t;
  c.className='pc-cap '+mode;c.textContent=s||''}
@@ -5679,37 +6012,63 @@ function ringTone(on){clearInterval(callRingT);callRingT=0;if(!on)return;
   [[440,0],[480,0]].forEach(([f,d])=>{const o=A.createOscillator(),v=A.createGain();o.type='sine';o.frequency.value=f;v.gain.setValueAtTime(0,t+d);v.gain.linearRampToValueAtTime(.07,t+d+.03);v.gain.setValueAtTime(.07,t+d+.7);v.gain.linearRampToValueAtTime(0,t+d+.78);o.connect(v);v.connect(A.destination);o.start(t+d);o.stop(t+d+.8)})}catch(e){}};
  beep();callRingT=setInterval(beep,1800)}
 function callPing(up){try{const A=actx();if(A.state==='suspended')A.resume();const t=A.currentTime;[up?[660,0]:[520,0],up?[880,.11]:[390,.11]].forEach(([f,d])=>{const o=A.createOscillator(),v=A.createGain();o.type='sine';o.frequency.value=f;v.gain.setValueAtTime(0,t+d);v.gain.linearRampToValueAtTime(.08,t+d+.02);v.gain.linearRampToValueAtTime(0,t+d+.16);o.connect(v);v.connect(A.destination);o.start(t+d);o.stop(t+d+.18)})}catch(e){}}
+/* ── v19: menyela otomatis (barge-in). Mikrofon tetap aktif saat AI berpikir atau berbicara; begitu pengguna bersuara, jawaban AI langsung dihentikan ── */
+const bargeOn=()=>ls('tg_pa_barge','1')!=='0';
+const wdOf=s=>String(s||'').toLowerCase().replace(/[^a-z0-9\u00c0-\u024f\s]/g,' ').split(/\s+/).filter(w=>w.length>=2);
+const aiActive=()=>busy||SP.playing||SP.q.length>0;
+function callEcho(t){const act=aiActive(),tail=!act&&Date.now()-callAiEnd<1200;if(!act&&!tail)return false;
+ const u=wdOf(t);if(!u.length)return true;const ai=new Set(wdOf(callAiTxt));let hit=0;u.forEach(w=>{if(ai.has(w))hit++});return hit/u.length>=(act?.55:.8)}
+function callBarge(){if(!callOn||!callT0||callMuted||!bargeOn()||!aiActive())return;
+ callBargeAt=Date.now();callEchoPk=0;try{ctl&&ctl.abort()}catch(e){}SP.reset();callSync();
+ if(!callListening&&!(callRec&&callRec.__live))setTimeout(callListen,60)}
+async function callVadStart(){if(callMic||!bargeOn()||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent))return;
+ try{callMic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+  const AC=window.AudioContext||window.webkitAudioContext,ac=new AC(),src=ac.createMediaStreamSource(callMic),an=ac.createAnalyser();an.fftSize=1024;src.connect(an);callVad={ac,an,buf:new Float32Array(1024)}}catch(e){callMic=null;callVad=null}}
+function callVadStop(){try{callMic&&callMic.getTracks().forEach(t=>t.stop())}catch(e){}try{callVad&&callVad.ac.close()}catch(e){}callMic=null;callVad=null}
+function callMon(){if(!callOn||!callT0)return;const ai=aiActive();if(ai)callAiEnd=Date.now();
+ if(ai&&!callAiOn){callAiOn=true;callAiT0=Date.now();callEchoPk=0}else if(!ai)callAiOn=false;
+ if(!callVad||callMuted||!ai||!bargeOn()){callVadN=0;return}
+ callVad.an.getFloatTimeDomainData(callVad.buf);let sum=0;const b=callVad.buf;for(let i=0;i<b.length;i++)sum+=b[i]*b[i];const rms=Math.sqrt(sum/b.length);
+ if(Date.now()-callAiT0<800){callEchoPk=Math.max(callEchoPk,rms);callVadN=0;return}
+ const thr=Math.max(.05,callEchoPk*2.2+.01);
+ if(rms>thr&&Date.now()-callBargeAt>1500){if(++callVadN>=4){callVadN=0;callBarge()}}
+ else{callVadN=0;callEchoPk=Math.max(rms,callEchoPk*.985)}}
 function callListen(){
- if(!callOn||!callT0||callMuted||busy||callListening||SP.playing||SP.q.length||!SR)return;
+ if(!callOn||!callT0||callMuted||callListening||!SR)return;
+ if(!bargeOn()&&aiActive())return;
  if(callRec&&callRec.__live)return;
- const gen=callGen;let fin='';const r=new SR();r.__live=true;r.lang='id-ID';r.interimResults=true;r.continuous=false;r.maxAlternatives=1;callRec=r;
+ const gen=callGen;let fin='',spoke=false,votes=0;const r=new SR();r.__live=true;r.lang='id-ID';r.interimResults=true;r.continuous=false;r.maxAlternatives=1;callRec=r;
  r.onstart=()=>{callListening=true;callUserTxt='';callSync()};
- r.onresult=e=>{let it='';fin='';for(let i=0;i<e.results.length;i++){const x=e.results[i];if(x.isFinal)fin+=x[0].transcript;else it+=x[0].transcript}callUserTxt=(fin+' '+it).trim();callErrs=0;callCap('me',callUserTxt)};
+ r.onresult=e=>{let it='',isF=false;fin='';for(let i=0;i<e.results.length;i++){const x=e.results[i];if(x.isFinal){fin+=x[0].transcript;isF=true}else it+=x[0].transcript}
+  const txt=(fin+' '+it).trim();callUserTxt=txt;callErrs=0;
+  if(callEcho(txt)){votes=0;return}
+  spoke=true;callCap('me',txt);
+  if(aiActive()){votes++;if(votes>=2||isF||wdOf(txt).length>=3)callBarge()}};
  r.onerror=e=>{callListening=false;r.__live=false;if(gen!==callGen||!callOn)return;
   if(e.error==='not-allowed'||e.error==='service-not-allowed'){tt('Mikrofon','Izin mikrofon ditolak. Izinkan mikrofon di pengaturan browser lalu telepon lagi.','warn');paCallEnd(true);return}
-  if(e.error==='audio-capture'){tt('Mikrofon','Mikrofon tidak ditemukan.','warn');paCallEnd(true);return}
+  if(e.error==='audio-capture'){if(callMic){callVadStop();return}tt('Mikrofon','Mikrofon tidak ditemukan.','warn');paCallEnd(true);return}
   if(e.error==='network'){callErrs++;if(callErrs===2)tt('Pengenalan suara','Butuh koneksi internet yang stabil. Mencoba lagi…','warn')}};
  r.onend=()=>{callListening=false;r.__live=false;if(gen!==callGen||!callOn||callMuted){callSync();return}
-  const t=(fin||callUserTxt).trim();callSync();
-  if(t){callTurn(t)}else if(!busy&&!SP.playing&&!callMuted){setTimeout(callListen,callErrs>1?1800:350)}};
+  const t=spoke?(fin||callUserTxt).trim():'';callSync();
+  if(t&&!callEcho(t)){callTurn(t)}else if(!callMuted){setTimeout(callListen,callErrs>1?1800:300)}};
  try{r.start()}catch(e){callListening=false;r.__live=false;setTimeout(callListen,900)}}
 async function callTurn(t){
- if(!callOn)return;SP.reset();
+ if(!callOn)return;const myId=++callTurnId;try{ctl&&ctl.abort()}catch(e){}SP.reset();callAiTxt='';memLearn(t);
  chat.push({role:'user',content:t});chat.push({role:'assistant',content:'',pending:true});
  busy=true;ctl=new AbortController();callUserTxt='';callCap('me',t);callSync();
  const me=chat[chat.length-1],hist=chat.slice(0,-1).filter(m=>!m.error).slice(-14).map(m=>({role:m.role,content:m.content}));let full='';
- try{full=await claude(hist,sysCall(),700,{fast:true,web:needsWeb(t),signal:ctl.signal,onDelta:(d,all)=>{full=all;me.content=all;callCap('ai',all);SP.feed(all,false);callSync()}});me.content=full;SP.feed(full,true)}
+ try{full=await claude(hist,sysCall(),700,{fast:true,web:needsWeb(t),signal:ctl.signal,onDelta:(d,all)=>{full=all;me.content=all;callAiTxt=all;callCap('ai',all);SP.feed(all,false);callSync()}});me.content=full;callAiTxt=full;SP.feed(full,true)}
  catch(e){if(e&&e.name==='AbortError'){if(!full){const i=chat.indexOf(me);if(i>=0)chat.splice(i,1)}else me.content=full}
   else if(full){me.content=full;SP.feed(full,true)}
-  else{me.content='⚠️ '+e.message;me.error=1;callCap('ai','Maaf, ada gangguan. Coba ucapkan lagi ya.');SP.feed('Maaf, ada gangguan. Coba ucapkan lagi ya.',true)}}
- delete me.pending;busy=false;ctl=null;saveChat();if(g('pa-log'))paint();callSync();
+  else{me.content='⚠️ '+e.message;me.error=1;callAiTxt='Maaf, ada gangguan. Coba ucapkan lagi ya.';callCap('ai',callAiTxt);SP.feed(callAiTxt,true)}}
+ delete me.pending;if(myId===callTurnId){busy=false;ctl=null}saveChat();if(g('pa-log'))paint();callSync();
  setTimeout(()=>{if(callOn&&!SP.playing&&!SP.q.length)SP.idle()},60)}
 function callBuild(){
  const o=document.createElement('div');o.id='pa-call';o.className='pc';o.dataset.st='ring';o.setAttribute('role','dialog');o.setAttribute('aria-label','Panggilan suara dengan '+cfg.ai);
  o.innerHTML=`<div class="pc-top"><div class="pc-who"><b>${esc(cfg.ai)}</b><span id="pc-st">Menghubungkan…</span></div><div class="pc-time" id="pc-time">00:00</div></div>
-<div class="pc-stage" onclick="paCallTap()" title="Ketuk untuk menyela"><div class="pc-orb"><i></i><i></i><i></i><u></u><b>🤖</b></div></div>
+<div class="pc-stage" onclick="paCallTap()" title="Bicara atau ketuk untuk menyela"><div class="pc-orb"><i></i><i></i><i></i><u></u><b>🤖</b></div></div>
 <div class="pc-cap" id="pc-cap"></div>
-<div class="pc-bar"><button id="pc-mute" onclick="paCallMute()" aria-label="Bisukan mikrofon"><span>🎤</span><em>Bisukan</em></button><button id="pc-nat" onclick="paCallNat()" aria-label="Suara natural"><span>✨</span><em>Natural</em></button><button id="pc-int" onclick="paCallTap()" aria-label="Sela"><span>✋</span><em>Sela</em></button><button class="end" onclick="paCallEnd()" aria-label="Akhiri panggilan"><span>📞</span><em>Akhiri</em></button></div>`;
+<div class="pc-bar"><button id="pc-mute" onclick="paCallMute()" aria-label="Bisukan mikrofon"><span>🎤</span><em>Bisukan</em></button><button id="pc-nat" onclick="paCallNat()" aria-label="Suara natural"><span>✨</span><em>Natural</em></button><button id="pc-bg" onclick="paCallBarge()" aria-label="Sela otomatis"><span>🗣</span><em>Sela otomatis</em></button><button id="pc-int" onclick="paCallTap()" aria-label="Sela"><span>✋</span><em>Sela</em></button><button class="end" onclick="paCallEnd()" aria-label="Akhiri panggilan"><span>📞</span><em>Akhiri</em></button></div>`;
  document.body.appendChild(o)}
 window.paCall=async()=>{
  if(callOn)return;
@@ -5724,16 +6083,18 @@ window.paCall=async()=>{
  setTimeout(()=>{if(!callOn||gen!==callGen)return;ringTone(false);callPing(true);callT0=Date.now();
   clearInterval(callTick);callTick=setInterval(()=>{const e=g('pc-time');if(e)e.textContent=callFmt((Date.now()-callT0)/1000)},500);
   const hi=chat.length?`Halo lagi! Aku ${cfg.ai}. Lanjut ngobrol apa nih?`:`Halo! Aku ${cfg.ai}. Mau ngobrol apa hari ini?`;
-  callCap('ai',hi);SP.reset();SP.first=false;SP.feed(hi,true);callSync()},1700)};
+  callCap('ai',hi);callAiTxt=hi;SP.reset();SP.first=false;SP.feed(hi,true);callSync();
+  callVadStart();clearInterval(callMonT);callMonT=setInterval(callMon,100);setTimeout(callListen,500)},1700)};
 window.paCallEnd=silent=>{if(!callOn)return;callOn=false;callGen++;
  try{callRec&&callRec.abort()}catch(e){}callListening=false;try{ctl&&ctl.abort()}catch(e){}SP.reset();busy=false;
- clearInterval(callTick);ringTone(false);try{callWL&&callWL.release()}catch(e){}callWL=null;
+ clearInterval(callTick);clearInterval(callMonT);callVadStop();callAiOn=false;ringTone(false);try{callWL&&callWL.release()}catch(e){}callWL=null;
  const dur=callT0?(Date.now()-callT0)/1000:0,o=g('pa-call');if(callT0)callPing(false);
  if(o){o.classList.add('out');setTimeout(()=>{try{o.remove()}catch(e){}},260)}
  callT0=0;if(g('pa-log'))paint();mark();
  if(!silent&&dur>1)tt('Panggilan berakhir','Durasi '+callFmt(dur)+'. Isi percakapan tersimpan di obrolan.')};
 window.paCallMute=()=>{if(!callOn||!callT0)return;callMuted=!callMuted;
  if(callMuted){try{callRec&&callRec.abort()}catch(e){}callListening=false}else setTimeout(callListen,150);callSync()};
+window.paCallBarge=()=>{lset('tg_pa_barge',bargeOn()?'0':'1');if(bargeOn()){callVadStart();setTimeout(callListen,100);tt('Sela otomatis aktif','Cukup bicara untuk menyela AI. Pakai headset agar paling akurat.')}else{callVadStop();tt('Sela otomatis mati','Ketuk layar atau tombol Sela untuk menyela.')}callSync()};
 window.paCallNat=()=>{lset('tg_pa_ai',aiVoice()?'0':'1');if(aiVoice()&&prov()==='browser')tt('Suara natural','Belum ada penyedia suara AI yang aktif, jadi memakai suara browser.','info');callSync();mark()};
 window.paCallTap=()=>{if(!callOn||!callT0)return;
  if(busy||SP.playing||SP.q.length){try{ctl&&ctl.abort()}catch(e){}SP.reset();setTimeout(()=>{if(callOn&&!busy){callMuted=false;callSync();callListen()}},250);callSync();return}
@@ -5748,6 +6109,7 @@ const I=(id,l,v,t)=>`<div class="field"><label class="label">${l}</label><input 
 function viewAdmin(){const ig=typeof IG!=='undefined'?IG:{};return `<div id="ad-root" class="grid g2" style="align-items:start">
 ${cloudCard()}
 <div class="card"><div class="card-title">🏷 Identitas</div>${I('ai','Nama AI',cfg.ai)}${I('studio','Nama studio',cfg.studio)}</div>
+<div class="card"><div class="card-title">🔄 Pembaruan otomatis</div><p class="card-desc">Aplikasi memeriksa versi baru tiap 5 menit dan memuat ulang sendiri saat Anda tidak sedang menelepon, menunggu jawaban, atau mengetik. Versi sekarang: ${APP_VERSION} (${SITE_VERSION}).</p><label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" ${window.tgUpdOn&&tgUpdOn()?'checked':''} onchange="tgAutoUpd(this.checked)"> Aktifkan pembaruan otomatis</label><button class="btn btn-sm" onclick="tgCheckUpdate(true)">🔍 Cek sekarang</button></div>
 ${window.aidView?window.aidView():'<div class="card" id="aid-card" style="margin-bottom:12px"><div class="card-title">⚡ Mesin AI</div><p class="card-desc">Memuat…</p></div>'}
 <div class="card" id="keycard"><div class="card-title">🔑 API Key (tersimpan aman di server)</div><p class="card-desc">Key AI dan suara disimpan sebagai secret di Cloudflare, sehingga tidak tampil di browser. Status di bawah diambil langsung dari server.</p><div id="kst" class="card-desc">Memeriksa…</div><img src="/__keystatus__" alt="" style="display:none" onerror="window.loadKeyStatus&&loadKeyStatus()"><p class="card-desc" style="margin-top:10px">Untuk mengubah key: buka Cloudflare → worker → Settings → Variables and Secrets.</p></div><div class="card"><div class="card-title">🔊 Suara karakter (TTS)</div><p class="card-desc">Pilih penyedia suara dan isi key-nya. Pakai yang mana saja.</p>
 <div class="field"><label class="label">Penyedia</label><select class="input" id="ad-tts" onchange="adTtsShow(this.value)">${[['auto','Otomatis (pakai key yang terisi)'],['browser','Suara browser (gratis, tanpa key)'],['openai','OpenAI'],['compat','Kompatibel OpenAI (key apa saja)'],['gemini','Google Gemini'],['gcloud','Google Cloud'],['azure','Microsoft Azure'],['eleven','ElevenLabs'],['nvidia','NVIDIA Magpie']].map(o=>`<option value="${o[0]}" ${(cfg.tts||'auto')===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></div>
@@ -6419,8 +6781,51 @@ ollama:['Ollama (lokal)','http://localhost:11434/v1'],
 lmstudio:['LM Studio (lokal)','http://localhost:1234/v1'],
 custom:['Kustom (kompatibel OpenAI)','']};
 const KEYLESS=['pollinations','omniroute','ollama','lmstudio'];
-const BAD=/detector|gliner|pii|clip|translate|calibration|decider|topic-control|safety|cosmos|reward|nemoguard|starcoder|embed|whisper|tts|audio|speech|transcri|image|dall|sora|veo|imagen|moderat|guard|rerank|realtime|live|ocr|parse|retriev|deplot|kosmos|fuyu|neva|sdxl|stable-diff|flux|riva|canary|parakeet|magpie|maxine|studiovoice|bge-|nvclip|grounding|bevformer|sparsedrive|segment|nv-embed|arctic-embed|colpali|vista|trellis|genmol|molmim|diffdock|esm|evo2|fourcastnet|corrdiff|usdcode|usdsearch/i;
-const norm=u=>String(u||'').trim().replace(/\/+$/,'').replace(/\/(chat\/completions|models|messages)$/,'');
+const BAD=/detector|gliner|pii|clip|translate|calibration|decider|topic-control|safety|cosmos|reward|nemoguard|starcoder|embed|whisper|tts|audio|speech|transcri|image|dall|sora|veo|imagen|moderat|guard|rerank|realtime|ocr|parse|retriev|deplot|kosmos|fuyu|neva|sdxl|stable-diff|flux|riva|canary|parakeet|magpie|maxine|studiovoice|bge-|nvclip|grounding|bevformer|sparsedrive|segment|nv-embed|arctic-embed|colpali|vista|trellis|genmol|molmim|diffdock|(?:^|[^a-z])esm|evo2|fourcastnet|corrdiff|usdcode|usdsearch/i;
+const ck=k=>String(k||'').replace(/\s+/g,'').replace(/^bearer/i,'').replace(/^["'`]+|["'`]+$/g,'');
+const norm=u=>{u=String(u||'').trim().replace(/\/+$/,'').replace(/\/(chat\/completions|models|messages)$/,'');if(/^https?:\/\/(build|api|docs|catalog|org)\.nvidia\.com/i.test(u)||/^https?:\/\/integrate\.api\.nvidia\.com\/?$/i.test(u))u='https://integrate.api.nvidia.com/v1';return u};
+/* ── Jalur proxy CORS: NVIDIA NIM (dan sebagian penyedia) tidak mengizinkan panggilan langsung dari browser ── */
+const PXK='tg_ai_proxy',NOCORS=/(^|\.)nvidia\.com$/i;
+const hostOf=u=>{try{return new URL(u).hostname}catch(e){return ''}};
+const isLocal=h=>/^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|\[?::1)/i.test(h)||/\.local$/i.test(h);
+const pxGet=()=>{try{return (localStorage.getItem(PXK)||'').trim()}catch(e){return ''}};
+const pxSet=v=>{try{v?localStorage.setItem(PXK,v):localStorage.removeItem(PXK)}catch(e){}};
+const pxUrl=u=>{const p=pxGet();if(!p||isLocal(hostOf(u)))return '';if(p.includes('{url}'))return p.replace('{url}',encodeURIComponent(u));return p+(p.includes('?')?'&':'?')+'url='+encodeURIComponent(u)};
+const pxPre=u=>NOCORS.test(hostOf(u))?pxUrl(u):'';
+async function pxFetch(url,opt){const pre=pxPre(url);
+ try{return await fetch(pre||url,opt)}
+ catch(e){if(!(e instanceof TypeError))throw e;if(pre){e.viaProxy=true;throw e}const px=pxUrl(url);if(!px)throw e;
+  try{return await fetch(px,opt)}catch(x){if(x instanceof TypeError)x.viaProxy=true;throw x}}}
+function corsMsg(base,viaProxy){const h=hostOf(base);
+ if(viaProxy)return 'Proxy CORS ('+pxGet().slice(0,60)+') tidak bisa dihubungi atau menolak permintaan ke '+h+'. Periksa alamat Worker proxy dan pastikan host '+h+' ada di daftar yang diizinkan (kode Worker dari tombol “Salin kode Worker” sudah memuatnya).';
+ if(NOCORS.test(h))return 'NVIDIA NIM ('+h+') tidak mengizinkan panggilan langsung dari browser (server tidak mengirim header CORS). Website lain yang berhasil biasanya memakai server perantara. Solusi: isi kolom “Proxy CORS” di Mesin AI dengan Worker gratis Anda (tombol “Salin kode Worker”), lalu hubungkan lagi.';
+ return 'Browser tidak bisa menghubungi '+base+' (internet, alamat salah, atau diblokir CORS). Jika server ini memang tidak mengizinkan browser, isi “Proxy CORS” di Mesin AI.'}
+function workerCode(){const hs=[...new Set(Object.values(P).map(v=>hostOf(v[1])).filter(x=>x&&!isLocal(x)&&!/ACCOUNT_ID/.test(x)))];
+return `// Cloudflare Worker: proxy CORS untuk API AI (tempel di workers.cloudflare.com → Deploy)
+const OK=${JSON.stringify(hs)};
+export default{async fetch(req){
+ const rh=req.headers.get('access-control-request-headers')||'authorization,content-type,x-api-key,anthropic-version,anthropic-dangerous-direct-browser-access';
+ const cors={'access-control-allow-origin':req.headers.get('origin')||'*','access-control-allow-headers':rh,'access-control-allow-methods':'GET,POST,OPTIONS','access-control-max-age':'86400','vary':'origin'};
+ if(req.method==='OPTIONS')return new Response(null,{status:204,headers:cors});
+ let u;try{u=new URL(new URL(req.url).searchParams.get('url'))}catch(e){return new Response('url salah',{status:400,headers:cors})}
+ if(u.protocol!=='https:'||!OK.some(h=>u.hostname===h||u.hostname.endsWith('.'+h)))return new Response('host tidak diizinkan',{status:403,headers:cors});
+ const h=new Headers(req.headers);['origin','referer','host','cookie'].forEach(k=>h.delete(k));
+ const r=await fetch(u,{method:req.method,headers:h,body:req.method==='GET'||req.method==='HEAD'?undefined:req.body});
+ const o=new Headers(r.headers);for(const k in cors)o.set(k,cors[k]);
+ return new Response(r.body,{status:r.status,headers:o})}}`}
+/* diagnosis error 400/422 khusus model: kembalikan perbaikan yang perlu dicoba */
+function diag(m,cur,tokKey){m=String(m||'');
+ if(tokKey==='max_tokens'&&/max_completion_tokens/i.test(m))return {tok:'max_completion_tokens'};
+ if(/system/i.test(m)&&/(role|message|prompt|instruction)/i.test(m)&&/(not support|unsupport|only|invalid|not allowed|does not|don't|cannot|must)/i.test(m))return {sys:1};
+ if(cur>256&&/max_tokens|max_completion_tokens|context|too (large|many|long)|maximum|exceed|less than or equal|at most/i.test(m)){
+  const ns=(m.match(/\d[\d,]{2,}/g)||[]).map(x=>+x.replace(/,/g,'')).filter(n=>n>=256&&n<cur),hm=/(<=|less than|at most|no more than|maximum[^.]{0,30}(?:is|of))/i.test(m);
+  return {cap:(ns.length===1&&hm)?ns[0]:Math.max(256,Math.floor(cur/2))}}
+ return null}
+function pmsgs(sys,msgs,merge){sys=sys||'Kamu asisten yang membantu.';if(!merge)return [{role:'system',content:sys}].concat(msgs);
+ const a=msgs.map(x=>x),i=a.findIndex(x=>x.role==='user');if(i<0)return [{role:'user',content:sys}].concat(a);
+ const u=a[i];a[i]={role:'user',content:Array.isArray(u.content)?[{type:'text',text:sys+'\n\n'}].concat(u.content):sys+'\n\n'+u.content};return a}
+const strip=t=>{t=String(t||'');if(/<think>/i.test(t))t=t.replace(/<think>[\s\S]*?<\/think>\s*/gi,'').replace(/<think>[\s\S]*$/i,'');else if(/<\/think>/i.test(t))t=t.replace(/^[\s\S]*?<\/think>\s*/i,'');return t};
+window.AIPX={get:pxGet,set:pxSet,url:pxUrl,pre:pxPre,fetch:pxFetch,msg:corsMsg,code:workerCode,diag,msgs:pmsgs,strip,clean:ck,host:hostOf};
 const getLocal=()=>{try{const c=JSON.parse(localStorage.getItem(LS)||'null');return c&&c.base&&c.model?c:null}catch(e){return null}};
 const put=c=>{try{c?localStorage.setItem(LS,JSON.stringify(c)):localStorage.removeItem(LS);return true}catch(e){return false}};
 /* bila belum ada pengaturan lokal, pakai pengaturan bersama dari cloud (cfg) */
@@ -6435,30 +6840,35 @@ function fromCfg(){const T=window.TGV,C=T&&T.cfg;if(!C)return null;
  return {kind,base,key,model:mdl,fast:C.aiModelChat||'',alts:String(C.aiAlts||'').split(',').filter(Boolean),list:[],derived:true}}
 const get=()=>getLocal()||fromCfg();
 const guess=k=>/^nvapi-/.test(k)?['nvidia']:/^pplx-/.test(k)?['perplexity']:/^hf_/.test(k)?['huggingface']:/^(ghp_|gho_|github_pat_)/.test(k)?['copilot']:/^fw_/.test(k)?['fireworks']:/^sk-ant-/.test(k)?['anthropic']:/^sk-or-/.test(k)?['openrouter']:/^gsk_/.test(k)?['groq']:/^(AIza|AQ\.)/.test(k)?['gemini']:/^xai-/.test(k)?['xai']:/^csk-/.test(k)?['cerebras']:/^sk-(proj|svcacct)-/.test(k)?['openai']:/^sk-/.test(k)?['openai','deepseek']:[];
-function head(c){const h={'content-type':'application/json'};if(c.kind==='anthropic')Object.assign(h,{'x-api-key':c.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'});else if(c.key)h.Authorization='Bearer '+c.key;return h}
+function head(c){const h={'content-type':'application/json'};if(c.kind==='anthropic')Object.assign(h,{'x-api-key':ck(c.key),'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'});else if(c.key)h.Authorization='Bearer '+ck(c.key);return h}
 async function call(c,path,body,signal){
  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),body?90000:20000),stop=()=>ctl.abort();
  if(signal){if(signal.aborted)stop();else signal.addEventListener('abort',stop)}
- try{const r=await fetch(c.base+path,{method:body?'POST':'GET',headers:head(c),body:body&&JSON.stringify(body),signal:ctl.signal});
+ try{const r=await pxFetch(c.base+path,{method:body?'POST':'GET',headers:head(c),body:body&&JSON.stringify(body),signal:ctl.signal});
   const x=await r.text();let d=null;try{d=JSON.parse(x)}catch(e){}
-  if(!r.ok){const er=d&&(Array.isArray(d)?d[0]&&d[0].error:d.error||d);const m=String((er&&(er.message||er))||x).slice(0,200);
-   const e=new Error((r.status===401||r.status===403?'API key ditolak. ':r.status===429?'Kuota atau batas pemakaian habis. ':r.status===404?'Model atau alamat tidak ditemukan. ':'')+'HTTP '+r.status+': '+m);e.status=r.status;throw e}
+  if(!r.ok){const er=d&&(Array.isArray(d)?d[0]&&d[0].error:d.error||d);const m=String((er&&(er.message||er.detail||er.title||er))||x).slice(0,260);
+   const e=new Error((r.status===401||r.status===403?'API key ditolak atau tanpa akses ke model/layanan ini. ':r.status===429?'Kuota atau batas pemakaian habis. ':r.status===404?'Model atau alamat tidak ditemukan. ':'')+'HTTP '+r.status+': '+m);e.status=r.status;throw e}
   if(!d)throw new Error('Alamat ini tidak membalas data API. Periksa Base URL (biasanya berakhiran /v1).');return d}
- catch(e){if(signal&&signal.aborted)throw e;if(e.name==='AbortError')throw new Error('Waktu habis saat menghubungi '+c.base);if(e instanceof TypeError)throw new Error('Browser tidak bisa menghubungi '+c.base+' (internet, alamat salah, atau diblokir CORS).');throw e}
+ catch(e){if(signal&&signal.aborted)throw e;if(e.name==='AbortError')throw new Error('Waktu habis saat menghubungi '+c.base);if(e instanceof TypeError){const x=new Error(corsMsg(c.base,e.viaProxy));x.cors=true;throw x}throw e}
  finally{clearTimeout(t)}}
 async function ask(c,model,msgs,sys,max,signal){
  if(c.kind==='anthropic'){const d=await call(c,'/messages',{model,max_tokens:max,system:sys||'',messages:msgs},signal);return (d.content||[]).map(x=>x.text||'').join('')}
  msgs=msgs.map(m=>Array.isArray(m.content)?{role:m.role,content:m.content.map(x=>x.type==='image'?{type:'image_url',image_url:{url:'data:'+x.source.media_type+';base64,'+x.source.data}}:x)}:m);
- const body={model,messages:[{role:'system',content:sys||'Kamu asisten yang membantu.'}].concat(msgs),max_tokens:max};let d;
- try{d=await call(c,'/chat/completions',body,signal)}
- catch(e){if(!/max_completion_tokens/.test(e.message))throw e;delete body.max_tokens;body.max_completion_tokens=max;d=await call(c,'/chat/completions',body,signal)}
+ const body={model,messages:pmsgs(sys,msgs,false),max_tokens:max};let d,tk='max_tokens',fx=0,cm=false;
+ for(;;){
+  try{d=await call(c,'/chat/completions',body,signal);break}
+  catch(e){if((e.status!==400&&e.status!==422)||++fx>4)throw e;
+   const dg=diag(e.message,body[tk]||max,tk);if(!dg)throw e;
+   if(dg.tok){const v=body[tk];delete body[tk];tk=dg.tok;body[tk]=v}
+   if(dg.sys){cm=true;body.messages=pmsgs(sys,msgs,true)}
+   if(dg.cap)body[tk]=Math.min(body[tk],dg.cap)}}
  if(!d.choices||!d.choices[0])throw new Error('Balasan server bukan format chat.');
  const ch=d.choices[0],mm=ch.message||{};let out=mm.content;if(Array.isArray(out))out=out.map(x=>typeof x==='string'?x:(x&&x.text)||'').join('');out=out||'';
  /* model berpikir (Qwen, Nemotron, Kimi, GLM …): jawaban kosong karena token habis untuk berpikir → ulangi dengan batas lebih besar */
- if(!String(out).trim()&&(mm.reasoning_content||mm.reasoning||ch.finish_reason==='length')&&!body._boost&&max<16000){
+ out=strip(out);if(!String(out).trim()&&(mm.reasoning_content||mm.reasoning||ch.finish_reason==='length')&&!body._boost&&max<16000){
   const b2=Object.assign({},body,{_boost:1});const k=b2.max_completion_tokens?'max_completion_tokens':'max_tokens';b2[k]=Math.min(16000,Math.max(max*4,4000));delete b2._boost;
-  const d2=await call(c,'/chat/completions',b2,signal),m2=(d2.choices&&d2.choices[0]&&d2.choices[0].message)||{};let o2=m2.content;if(Array.isArray(o2))o2=o2.map(x=>typeof x==='string'?x:(x&&x.text)||'').join('');return o2||''}
- return out}
+  const d2=await call(c,'/chat/completions',b2,signal),m2=(d2.choices&&d2.choices[0]&&d2.choices[0].message)||{};let o2=m2.content;if(Array.isArray(o2))o2=o2.map(x=>typeof x==='string'?x:(x&&x.text)||'').join('');return strip(o2||'')}
+ return strip(out)}
 async function models(c){const d=await call(c,c.kind==='anthropic'?'/models?limit=1000':'/models');return (Array.isArray(d)?d:d.data||d.models||[]).map(m=>String(typeof m==='string'?m:m.id||m.name||'').replace(/^models\//,'')).filter(Boolean)}
 
 /* ── Urutan model: skor keluarga + versi, dari yang terbaik ke yang terendah ── */
@@ -6466,7 +6876,7 @@ const FAM=[[/mythos|fable/i,100],[/nemotron.*ultra/i,90],[/nemotron.*super/i,80]
 const FASTRX=/haiku|(?:^|[^a-z])mini|flash|small|8b|instant|nano|lite/i;
 const ver=m=>{const s=String(m).replace(/\d{8}/g,'').replace(/-\d{4}-\d{2}-\d{2}/g,'').replace(/\d+b\b/gi,'');const x=s.match(/(?:^|[^\d.])(\d{1,2})(?:[.-](\d{1,2}))?(?!\d)/);return x?Math.min(10,parseFloat(x[1]+(x[2]?'.'+x[2]:''))):0};
 const score=m=>{let s=30;for(const [r,v] of FAM)if(r.test(m)){s=v;break}if(/(?:^|[^a-z])mini|nano|lite|small|8b|instant/i.test(m)&&s>60)s-=35;if(/nano/i.test(m))s-=10;if(/preview|exp|beta|alpha/i.test(m))s-=1;return s+ver(m)*4};
-const rank=list=>[...new Set(list)].filter(m=>!BAD.test(m)).sort((a,b)=>score(b)-score(a)||a.length-b.length||b.localeCompare(a,undefined,{numeric:true}));
+const rank=list=>{const u=[...new Set(list)],f=u.filter(m=>!BAD.test(m));return (f.length?f:u).slice().sort((a,b)=>score(b)-score(a)||a.length-b.length||b.localeCompare(a,undefined,{numeric:true}))};
 
 /* ── simpan ke pengaturan bersama (cfg) agar Patur AI, Pusat Tugas, dan cloud memakai yang sama ── */
 function applyCfg(c,push){const T=window.TGV;if(!T||!T.cfg)return;const C=T.cfg,an=c.kind==='anthropic';
@@ -6476,8 +6886,8 @@ function applyCfg(c,push){const T=window.TGV;if(!T||!T.cfg)return;const C=T.cfg,
  if(push){const S=window.TG_SYNC;if(S&&S.status==='ok'&&!S.owner)return;try{window.TG_PUSH&&window.TG_PUSH(true)}catch(e){}}}
 
 async function connect(o,say){
- const key=String(o.key||'').trim(),url=norm(o.base),pick=o.provider||'auto';
- let kinds=pick!=='auto'?[pick]:url?[Object.keys(P).find(k=>P[k][1]&&url.startsWith(P[k][1]))||(/anthropic\.com/.test(url)?'anthropic':'custom')]:guess(key);
+ const key=ck(o.key),url=norm(o.base),pick=o.provider||'auto';
+ let kinds=pick!=='auto'?[pick]:url?[Object.keys(P).find(k=>P[k][1]&&(url.startsWith(P[k][1])||(hostOf(url)&&hostOf(url)===hostOf(P[k][1]))))||(/anthropic\.com/.test(url)?'anthropic':'custom')]:guess(key);
  if(!kinds.length)throw new Error('Jenis key tidak dikenali. Buka "Pengaturan lanjutan" lalu pilih Penyedia, atau isi Base URL.');
  if(!key&&!KEYLESS.includes(kinds[0]))throw new Error('Isi API key dulu.');
  let last;
@@ -6488,19 +6898,20 @@ async function connect(o,say){
    if(/ACCOUNT_ID/.test(base)){last=new Error('Ganti ACCOUNT_ID di URL dengan ID akun Cloudflare Anda.');continue}
    if(location.protocol==='https:'&&/^http:\/\/(?!localhost|127\.)/.test(base)){last=new Error('Website https tidak boleh memakai alamat http://. Gunakan https://');continue}
    const c={kind,base,key};say('Menghubungi '+P[kind][0]+' …');
-   let list=[];try{list=await models(c)}catch(e){last=e}
+   let list=[];try{list=await models(c)}catch(e){last=e;if(e.cors&&!o.model&&!(P[kind][2]||[]).length){throw e}}
    if(!list.length)list=(P[kind][2]||[]).slice();if(!list.length&&!o.model)continue
    const ranked=rank(list),cand=[...new Set([o.model,...ranked].filter(Boolean))].slice(0,kind==='nvidia'||kind==='openrouter'||kind==='huggingface'?18:8);
-   let main='',n=0;
+   let main='',n=0,manErr=null;
    for(let i=0;i<cand.length&&!main;i+=3){const grp=cand.slice(i,i+3);say('Menguji model '+grp[0]+' ('+Math.min(i+1,cand.length)+'/'+cand.length+') …');
-    const rs=await Promise.all(grp.map(m=>ask(c,m,[{role:'user',content:'Balas satu kata: ok'}],'',600).then(t=>String(t).trim()?m:'',e=>{last=e;return e.status===401?'401':''})));
+    const rs=await Promise.all(grp.map(m=>ask(c,m,[{role:'user',content:'Balas satu kata: ok'}],'',600).then(t=>String(t).trim()?m:'',e=>{last=e;if(m===o.model)manErr=e;return e.status===401?'401':''})));
     if(rs.includes('401'))break;main=rs.find(x=>x&&x!=='401')||''}
+   if(!main&&o.model&&manErr&&manErr.status&&![401,403,404].includes(manErr.status)){main=o.model;c.warn=manErr.message}
    if(!main)continue;
    let fast=o.fast||'';
    if(!fast){const f=ranked.find(m=>FASTRX.test(m)&&m!==main&&score(m)<=score(main));
     if(f){say('Menguji model cepat '+f+' …');try{const tf=await ask(c,f,[{role:'user',content:'Balas satu kata: ok'}],'',600);if(String(tf).trim())fast=f}catch(e){}}}
    if(!fast)fast=main;
-   Object.assign(c,{model:main,auto:main,fast,list:ranked.slice(0,300),alts:ranked.filter(m=>m!==main).slice(0,5),at:Date.now()});
+   Object.assign(c,{model:main,auto:(o.model&&main===o.model&&ranked[0])||main,pin:(o.model&&main===o.model)?main:undefined,all:[...new Set(list)].slice(0,600),fast,list:ranked.slice(0,300),alts:ranked.filter(m=>m!==main).slice(0,5),at:Date.now()});
    if(!put(c))throw new Error('Browser menolak menyimpan data (mode privat atau penyimpanan penuh).');
    applyCfg(c,true);
    return c}}
@@ -6517,7 +6928,7 @@ window.AID={get,chat,connect,P,rank};
 const h=s=>String(s==null?'':s).replace(/[&<>"]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x]));
 let draft=null,msg='',busy=false,showKey=false;
 const $=id=>document.getElementById(id);
-const form=()=>({provider:($('aid-p')||{}).value||'auto',base:(($('aid-b')||{}).value||'').trim(),key:(($('aid-k')||{}).value||'').trim(),model:'',fast:''});
+const form=()=>({provider:($('aid-p')||{}).value||'auto',base:(($('aid-b')||{}).value||'').trim(),key:(($('aid-k')||{}).value||'').trim(),model:(($('aid-mm')||{}).value||'').trim(),fast:''});
 function inner(){const c=get(),d=draft||{provider:(c&&P[c.kind])?c.kind:'auto',base:c?c.base:'',key:''};
  const pn=c?(P[c.kind]||P.custom)[0]:'';
  const opts=[['auto',['Otomatis (dari API key)']],...Object.entries(P)].map(([k,v])=>`<option value="${k}" ${k===d.provider?'selected':''}>${h(v[0])}</option>`).join('');
@@ -6526,14 +6937,19 @@ function inner(){const c=get(),d=draft||{provider:(c&&P[c.kind])?c.kind:'auto',b
  ${c&&(c.list||[]).length>1&&!draft?`<div class="field"><label class="label">Model</label><select id="aid-m" class="input" onchange="aidModel(this.value)"><option value="">Otomatis (terbaik)</option>${c.list.map(m=>`<option value="${h(m)}" ${c.pin===m?'selected':''}>${h(m)}</option>`).join('')}</select></div>`:''}
  <div class="field"><label class="label">URL</label><input id="aid-b" class="input" type="text" autocomplete="off" value="${h(d.base)}" placeholder="Terisi otomatis"></div>
  <div class="field"><label class="label">API key</label><div style="position:relative"><input id="aid-k" class="input" type="${showKey?'text':'password'}" autocomplete="new-password" data-lpignore="true" value="${h(d.key)}" placeholder="${c?'Tersimpan':'Tempel API key'}" style="padding-right:44px"><button type="button" onclick="aidEye()" title="Lihat / sembunyikan" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;cursor:pointer;font-size:18px;line-height:1">${showKey?'🙈':'👁'}</button></div></div>
- <div class="card-desc" style="margin:8px 0;min-height:18px">${busy||msg?h(msg):(c?'✅ '+h(pn)+' · '+h(c.model):'')}</div>
+ <div class="field"><label class="label">Model manual (opsional, ID persis)</label><input id="aid-mm" class="input" list="aid-ml" type="text" autocomplete="off" value="${h(d.model||'')}" placeholder="mis. meta/llama-3.1-70b-instruct · kosong = otomatis"><datalist id="aid-ml">${((c&&(c.all||c.list))||[]).slice(0,600).map(m=>'<option value="'+h(m)+'">').join('')}</datalist></div>
+ <div class="field"><label class="label">Proxy CORS (opsional)</label><input id="aid-px" class="input" type="text" autocomplete="off" value="${h(pxGet())}" placeholder="https://worker-anda.workers.dev (untuk NVIDIA NIM bila diblokir browser)"><div class="card-desc" style="margin-top:4px">NVIDIA NIM tidak mengizinkan panggilan langsung dari browser. <a href="#" onclick="aidWorker();return false">📋 Salin kode Worker</a> lalu deploy gratis di Cloudflare dan tempel alamatnya di sini.</div></div>
+ <div class="card-desc" style="margin:8px 0;min-height:18px">${busy||msg?h(msg):(c?'✅ '+h(pn)+' · '+h(c.model)+(c.warn?' ⚠️ '+h(c.warn):''):'')}</div>
  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-sm btn-primary" onclick="aidGo()" ${busy?'disabled':''}>🔌 Hubungkan</button>${c?'<button class="btn btn-sm" onclick="aidTest()">🧪 Tes</button><button class="btn btn-sm" onclick="aidDel()">🗑 Hapus</button>':''}</div>`}
 const paint=()=>{const e=$('aid-card');if(e)e.innerHTML=inner()};
 const say=t=>{msg=t;paint()};
 let baseAuto=false,autoT=null;
+window.aidWorker=async()=>{const c=workerCode();let ok=false;try{await navigator.clipboard.writeText(c);ok=true}catch(e){}
+ if(!ok){try{const t=document.createElement('textarea');t.value=c;document.body.appendChild(t);t.select();ok=document.execCommand('copy');t.remove()}catch(e){}}
+ msg=ok?'✅ Kode Worker disalin. Buka dash.cloudflare.com → Workers → Create → tempel kode → Deploy, lalu tempel alamat *.workers.dev di kolom Proxy CORS.':'Salin manual dari jendela berikut.';if(!ok)prompt('Salin kode Worker:',c);paint()};
 window.aidEye=()=>{draft=form();showKey=!showKey;paint()};
 window.aidProv=v=>{const b=$('aid-b');if(!b)return;baseAuto=true;b.value=(v==='auto'||v==='custom')?'':P[v][1];draft=form();if(KEYLESS.includes(v)&&!busy)run(form())};
-document.addEventListener('input',e=>{const t=e.target;if(!t||!/^aid-/.test(t.id))return;if(t.id==='aid-b')baseAuto=false;
+document.addEventListener('input',e=>{const t=e.target;if(!t||!/^aid-/.test(t.id))return;if(t.id==='aid-b')baseAuto=false;if(t.id==='aid-px'){pxSet(t.value.trim());return}
  if(t.id==='aid-k'&&($('aid-p')||{}).value==='auto'){const g=guess(t.value.trim()),b=$('aid-b');if(b&&(baseAuto||!b.value)){b.value=g.length===1?P[g[0]][1]:'';baseAuto=g.length===1}}
  draft=form();
  /* hubungkan otomatis begitu key selesai ditempel */
@@ -6783,16 +7199,10 @@ window.cmCopy=c=>{(navigator.clipboard?navigator.clipboard.writeText(c):Promise.
 window.cmShare=c=>{const g=S.cur&&S.groups.find(x=>x.id===c),txt=`Gabung grup "${g?g.name:'Komunitas'}" di ${document.title.split(' — ')[0]} dengan kode: ${c}`;
  if(navigator.share)navigator.share({text:txt}).catch(()=>{});else cmCopy(c)};
 window.cmInfo=()=>{const c=S.cur;if(!c||c.type!=='group')return;const g=S.groups.find(x=>x.id===c.id)||c.data||{},u=U(),own=u&&g.ownerUid===u.uid;
- modal(`<div class="nm-h"><b>${E(g.emoji||'👥')} ${E(g.name||'Grup')}</b><p>${E(g.desc||'Tanpa deskripsi')}</p></div><div class="nm-list"><div class="card-desc">Kode undangan</div><div class="cm-code">${E(c.id)}</div><div class="card-desc">${(g.members||[]).length} anggota · dibuat oleh ${E(g.ownerName||'-')}${own?' (Anda)':''}</div></div><div class="nm-f">${own?'<button class="btn btn-red" onclick="cmDelete()">🗑️ Hapus grup</button>':'<button class="btn btn-red" onclick="cmLeave()">🚪 Keluar grup</button>'}<button class="btn" onclick="cmCopy('${E(c.id)}')">📋 Salin kode</button><button class="btn btn-primary" onclick="cmShare('${E(c.id)}')">📤 Bagikan</button></div>`)};
+ modal(`<div class="nm-h"><b>${E(g.emoji||'👥')} ${E(g.name||'Grup')}</b><p>${E(g.desc||'Tanpa deskripsi')}</p></div><div class="nm-list"><div class="card-desc">Kode undangan</div><div class="cm-code">${E(c.id)}</div><div class="card-desc">${(g.members||[]).length} anggota · dibuat oleh ${E(g.ownerName||'-')}${own?' (Anda)':''}</div></div><div class="nm-f"><button class="btn btn-red" onclick="cmLeave()">🚪 Keluar grup</button><button class="btn" onclick="cmCopy('${E(c.id)}')">📋 Salin kode</button><button class="btn btn-primary" onclick="cmShare('${E(c.id)}')">📤 Bagikan</button></div>`)};
 window.cmLeave=async()=>{const c=S.cur,u=U();if(!c||c.type!=='group'||!u)return;if(!confirm('Keluar dari grup ini? Anda bisa bergabung lagi dengan kode yang sama.'))return;
  try{const f=await fs();await f.m.updateDoc(f.m.doc(f.db,'community_groups',c.id),{members:f.m.arrayRemove(u.uid)});closeM();cmBack();T('Anda keluar dari grup','','ok')}
  catch(e){T('Gagal keluar',errText(e),'warn')}};
-window.cmDelete=async()=>{const c=S.cur,u=U();if(!c||c.type!=='group'||!u)return;
- const g=S.groups.find(x=>x.id===c.id)||c.data||{};
- if(g.ownerUid!==u.uid){T('Tidak diizinkan','Hanya pembuat grup yang bisa menghapus grup ini.','warn');return}
- if(!confirm('Hapus grup "'+(g.name||'ini')+'" secara permanen? Semua anggota akan kehilangan akses.'))return;
- try{const f=await fs();await f.m.deleteDoc(f.m.doc(f.db,'community_groups',c.id));closeM();cmBack();T('Grup dihapus','','ok')}
- catch(e){const t=errText(e);if(t==='RULES'){closeM();S.err='RULES';paintAll()}else T('Gagal menghapus grup',t,'warn')}};
 window.cmProfile=()=>{modal(`<div class="nm-h"><b>👤 Nama tampilan</b><p>Nama ini muncul di pesan Anda di Komunitas.</p></div><div class="nm-list"><input class="input" id="cm-pn" maxlength="24" value="${E(myName())}"></div><div class="nm-f"><button class="btn" onclick="cmClose()">Batal</button><button class="btn btn-primary" onclick="cmSaveName()">Simpan</button></div>`);
  const i=$('cm-pn');if(i){i.addEventListener('keydown',e=>{if(e.key==='Enter')cmSaveName()});i.select()}};
 window.cmSaveName=()=>{const v=(($('cm-pn')||{}).value||'').trim();try{if(v)localStorage.setItem('tg_cm_name',v);else localStorage.removeItem('tg_cm_name')}catch(e){}closeM();T('Nama tersimpan',myName(),'ok')};
@@ -6821,6 +7231,47 @@ window.render=function(){
 /* halaman Publikasi sudah dihapus: bila tersimpan sebagai halaman aktif, pindah ke Dashboard */
 if(state.activeView==='ig'){state.activeView='dashboard';try{save()}catch(e){}}
 try{renderNav();render()}catch(e){}
+})();
+</script>
+<script>
+/* ═══ v19: Pembaruan otomatis — cek versi baru berkala, lalu muat ulang saat aman ═══ */
+(function(){
+ const KEY='tg_autoupd',on=()=>{try{return localStorage.getItem(KEY)!=='0'}catch(e){return true}};
+ const cur=(document.querySelector('meta[name="tg-build"]')||{}).content||'';
+ let base='',lastChk=0,busyChk=false,bar=null,cd=0,found=null;
+ const sigOf=r=>[r.headers.get('etag'),r.headers.get('last-modified')].filter(Boolean).join('|');
+ async function head(r){try{const rd=r.body.getReader(),dec=new TextDecoder();let t='';for(;;){const x=await rd.read();if(x.done)break;t+=dec.decode(x.value,{stream:true});if(t.length>6000||/<\/head>/i.test(t))break}try{rd.cancel()}catch(e){}return t}catch(e){try{return await r.text()}catch(e2){return ''}}}
+ async function probe(){
+  try{const r=await fetch(location.pathname+'?_v='+Date.now(),{cache:'no-store',headers:{Range:'bytes=0-6143'}});
+   if(r.ok||r.status===206){const t=await head(r),m=t.match(/<meta name="tg-build" content="([^"]+)"/);return {build:m?m[1]:'',sig:sigOf(r)}}}catch(e){}
+  try{const r=await fetch(location.pathname,{method:'HEAD',cache:'no-store'});if(r.ok)return {build:'',sig:sigOf(r)}}catch(e){}
+  return null}
+ const safe=()=>{try{if(window.tgBusy&&tgBusy())return false;if(window.RUN&&RUN())return false;const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&String(a.value||'').trim().length>0&&a.type!=='file')return false;if(document.querySelector('.rec-on,.recording,[data-recording="1"]'))return false}catch(e){}return true};
+ function ui(html){if(!bar){bar=document.createElement('div');bar.id='tg-upd';bar.setAttribute('role','status');bar.style.cssText='position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:100000;max-width:92vw;background:#101728;color:#eaf0ff;border:1px solid #3d5280;border-radius:14px;padding:10px 14px;box-shadow:0 12px 40px rgba(0,0,0,.6);font:13.5px/1.4 system-ui,sans-serif;display:flex;gap:10px;align-items:center;flex-wrap:wrap';document.body.appendChild(bar)}bar.innerHTML=html}
+ function hide(){clearInterval(cd);cd=0;if(bar){bar.remove();bar=null}}
+ const btn='style="background:#4f8cff;color:#fff;border:0;border-radius:9px;padding:6px 12px;cursor:pointer;font:inherit"',ghost='style="background:transparent;color:#c5d1e8;border:1px solid #3d5280;border-radius:9px;padding:6px 12px;cursor:pointer;font:inherit"';
+ window.tgUpdNow=()=>{try{sessionStorage.setItem('tg_upd_try',found&&(found.build||found.sig)||'1')}catch(e){}location.reload()};
+ window.tgUpdLater=()=>{hide();found=found&&Object.assign(found,{snooze:Date.now()+30*60000})};
+ function offer(){if(!found||(found.snooze&&Date.now()<found.snooze))return;
+  let tried='';try{tried=sessionStorage.getItem('tg_upd_try')||''}catch(e){}
+  if(tried&&tried===(found.build||found.sig))return;
+  if(!on()||!safe()){ui('🔄 <span>Versi baru FaturOps tersedia.</span><button '+btn+' onclick="tgUpdNow()">Muat ulang</button><button '+ghost+' onclick="tgUpdLater()">Nanti</button>');return}
+  let s=10;ui('🔄 <span>Versi baru tersedia. Memuat ulang dalam <b id="tg-upd-s">'+s+'</b> dtk…</span><button '+btn+' onclick="tgUpdNow()">Sekarang</button><button '+ghost+' onclick="tgUpdLater()">Tunda</button>');
+  clearInterval(cd);cd=setInterval(()=>{if(!safe()){clearInterval(cd);offer();return}s--;const e=document.getElementById('tg-upd-s');if(e)e.textContent=s;if(s<=0){clearInterval(cd);tgUpdNow()}},1000)}
+ async function check(manual){if(busyChk||(!manual&&!on()))return;busyChk=true;lastChk=Date.now();
+  try{const p=await probe();if(!p){if(manual&&window.toast)toast('Pembaruan','Tidak bisa memeriksa versi. Periksa koneksi internet.','warn');return}
+   if(!base)base=p.sig;
+   const newer=(p.build&&cur&&p.build!==cur)||(!p.build&&base&&p.sig&&p.sig!==base);
+   if(newer){if(!found||found.build!==p.build||found.sig!==p.sig)found={build:p.build,sig:p.sig};offer()}
+   else if(manual&&window.toast)toast('Sudah terbaru','Anda memakai versi terbaru ('+(cur||'tanpa penanda')+').','ok')}
+  finally{busyChk=false}}
+ window.tgCheckUpdate=check;
+ window.tgAutoUpd=v=>{try{localStorage.setItem(KEY,v?'1':'0')}catch(e){}if(v)check(true);else{hide();if(window.toast)toast('Pembaruan otomatis mati','Anda tetap bisa memeriksa manual.','info')}};
+ window.tgUpdOn=on;
+ setTimeout(()=>check(false),8000);
+ setInterval(()=>{if(found)offer();else check(false)},5*60000);
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-lastChk>60000)check(false)});
+ window.addEventListener('online',()=>check(false));
 })();
 </script>
 </body>
