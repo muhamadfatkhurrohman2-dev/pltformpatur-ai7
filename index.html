@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8"><meta name="tg-build" content="2026-12-21.2">
+<meta charset="UTF-8"><meta name="tg-build" content="2026-12-21.8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%20width%3D%22100%25%22%20height%3D%22100%25%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22fo%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%237c3aed%22/%3E%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%23db2777%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23f59e0b%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2217%22%20fill%3D%22url%28%23fo%29%22/%3E%3Cpath%20d%3D%22M19%2049V16h27M19%2032h19%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Ccircle%20cx%3D%2244%22%20cy%3D%2245%22%20r%3D%226%22%20fill%3D%22%23fde68a%22/%3E%3C/svg%3E">
 <meta name="theme-color" content="#06080f">
@@ -5679,23 +5679,23 @@ async function fromCloud(r){const mime=(r&&r.mime)||'',ab=r&&r.data?r.data:r;if(
  if(/wav|mpeg|mp3|ogg|webm|mp4|aac/i.test(mime)&&!/L16|pcm/i.test(mime))return actx().decodeAudioData(ab.slice(0));const m=/rate=(\d+)/i.exec(mime);return pcmBuf(ab,m?+m[1]:24000)}
 let gmList=null;
 async function gmModels(){if(gmList)return gmList;try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200&key='+encodeURIComponent(cfg.gmKey)),d=await r.json();gmList=(d.models||[]).map(m=>m.name.replace(/^models\//,'')).filter(n=>/tts/i.test(n)).sort((a,b)=>(/flash/i.test(b)-/flash/i.test(a))||(/preview/i.test(a)-/preview/i.test(b)))}catch(e){gmList=[]}return gmList}
-async function gemTTS(text,who){if(!cfg.gmKey)throw new Error('API key Gemini kosong');const voice=pick(GMV,cfg.gmVoice,who),models=[cfg.gmModel];let lastErr;
+async function gemTTS(text,who){const gk=tClean(cfg.gmKey);if(!gk)throw new Error('API key Gemini kosong');const voice=vPick(cfg.gmVoice,GMV,who,'Kore'),models=[cfg.gmModel||'gemini-2.5-flash-preview-tts'];let lastErr;
  for(let i=0;i<models.length;i++){const m=models[i];
   for(let a=0;a<2;a++){
-   const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(m)+':generateContent?key='+encodeURIComponent(cfg.gmKey),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:cfg.kid?'Ucapkan dengan suara anak kecil Indonesia yang ceria, polos, dan sangat jelas: '+text:text}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:voice}}}}})}).catch(e=>{throw new Error('Tidak bisa menghubungi Gemini: '+short(e.message))});
+   const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(m)+':generateContent?key='+encodeURIComponent(gk),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:cfg.kid?'Ucapkan dengan suara anak kecil Indonesia yang ceria, polos, dan sangat jelas: '+text:text}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:voice}}}}})}).catch(e=>{throw new Error('Tidak bisa menghubungi Gemini: '+short(e.message))});
    const d=await r.json().catch(()=>({}));
    if(r.ok){const part=(((d.candidates||[])[0]||{}).content||{}).parts;const pt=part&&part.find(x=>x.inlineData);if(!pt){lastErr=new Error('Gemini tidak mengembalikan audio');break}
     const bin=atob(pt.inlineData.data),u8=new Uint8Array(bin.length);for(let k=0;k<bin.length;k++)u8[k]=bin.charCodeAt(k);if(m!==cfg.gmModel){cfg.gmModel=m;saveCfg()}return fromCloud({data:u8.buffer,mime:pt.inlineData.mimeType||'audio/L16;rate=24000'})}
-   lastErr=new Error('Gemini '+r.status+': '+short(d.error&&d.error.message));
+   lastErr=tHint('Gemini TTS',r.status,(d.error&&d.error.message)||'');
    if(r.status===429&&a===0){await new Promise(x=>setTimeout(x,1300));continue}
-   if((r.status===404||r.status===400)&&models.length===1){(await gmModels()).filter(x=>x!==m).slice(0,3).forEach(x=>models.push(x))}
+   if((r.status===404||r.status===400)&&models.length===1){gmList=null;(await gmModels()).filter(x=>x!==m).slice(0,3).forEach(x=>models.push(x))}
    break}}
  throw lastErr}
 async function synthRaw(text,who,p){const t=norm(text);try{return await synth0(t,who,p)}catch(e){throw e}}
 
 const actx=()=>(window.Aud&&Aud.c)||(window._pc||(window._pc=new (window.AudioContext||window.webkitAudioContext)()));
 const tnb=b=>String(b||'').trim().replace(/\/+$/,'').replace(/\/(chat\/completions|audio\/speech|audio\/synthesize)$/,'');
-const prov=()=>{if(window.MYVOICE&&MYVOICE.get()&&(!cfg.tts||cfg.tts==='auto'))return 'mine';const t=cfg.tts,ok={compat:()=>tnb(cfg.cpBase||cfg.aiBase),openai:()=>cfg.oaKey,gemini:()=>cfg.gmKey,gcloud:()=>cfg.gcKey,azure:()=>cfg.azKey,eleven:()=>cfg.elKey||window.TTS_API,nvidia:()=>tnb(cfg.nvBase)};
+const prov=()=>{if(window.MYVOICE&&MYVOICE.get()&&(!cfg.tts||cfg.tts==='auto'))return 'mine';const t=cfg.tts,ok={compat:()=>tnb(cfg.cpBase||cfg.aiBase),openai:()=>cfg.oaKey,gemini:()=>cfg.gmKey,gcloud:()=>cfg.gcKey,azure:()=>cfg.azKey,eleven:()=>cfg.elKey||window.TTS_API,nvidia:()=>!!(cfg.nvKey||tnb(cfg.nvBase))};
  if(t==='browser')return 'browser';if(!t||t==='auto'){for(const k of ['eleven','openai','gemini','gcloud','azure'])if(ok[k]())return k;if(cfg.cpKey&&ok.compat())return 'compat'}
  if(t&&t!=='auto'&&ok[t]&&ok[t]())return t;return (window.TTS_PROVIDER&&window.TTS_PROVIDER!=='browser'&&window.TTS_API)?'eleven':'browser'};/* v34: default suara browser (gratis, tanpa API key) */
 const pick=(l,m,w)=>{const i='PBKNGSM'.indexOf(w||'P');if(i<=0)return m;const r=l.filter(v=>v!==m);return r.length?r[(i-1)%r.length]:m};
@@ -5712,7 +5712,7 @@ async function synth(text,who,p){const b=await synthRaw(text,who,p);return p==='
 
 const tClean=k=>String(k||'').replace(/\s+/g,'').replace(/^bearer/i,'').replace(/^["'`]+|["'`]+$/g,'');
 function tHint(label,st,body){let m=String(body||'');try{const j=JSON.parse(m);const e=j.error||j.detail||j;m=(typeof e==='string'?e:(e.message||e.detail&&(e.detail.message||e.detail)||JSON.stringify(e)))}catch(_){}m=String(m).replace(/\s+/g,' ').slice(0,200);
- const tip=st===401||st===403?'API key salah, belum aktif, atau tidak punya izin untuk layanan suara/TTS (pada ElevenLabs aktifkan izin Text to Speech di pengaturan key).':st===402?'Paket/saldo penyedia belum mencukupi untuk suara ini (mis. suara berbayar atau kuota habis).':st===404?'Model, suara, atau jalur endpoint tidak ditemukan. Periksa Base URL (biasanya berakhiran /v1), nama model, dan jalur /audio/speech.':st===429?'Kuota atau batas permintaan penyedia habis. Tunggu sebentar atau cek kuota di akun penyedia.':st===400||st===422?'Permintaan ditolak penyedia: nama suara atau model kemungkinan tidak cocok dengan penyedia ini.':st>=500?'Server penyedia sedang bermasalah. Coba lagi sebentar.':'';
+ const tip=st===401||st===403?'API key salah, belum aktif, atau tidak punya izin untuk layanan suara/TTS '+(/Eleven/.test(label)?' Di ElevenLabs aktifkan izin Text to Speech pada key.':''):st===402?'Paket/saldo penyedia belum mencukupi untuk suara ini (mis. suara berbayar atau kuota habis).':st===404?'Model, suara, atau jalur endpoint tidak ditemukan. Periksa Base URL (biasanya berakhiran /v1), nama model, dan jalur /audio/speech.':st===429?'Kuota atau batas permintaan penyedia habis. Tunggu sebentar atau cek kuota di akun penyedia.':st===400||st===422?'Permintaan ditolak penyedia: nama suara atau model kemungkinan tidak cocok dengan penyedia ini.':st>=500?'Server penyedia sedang bermasalah. Coba lagi sebentar.':'';
  const e=new Error(label+' ('+st+'): '+(m||'tanpa keterangan')+(tip?' → '+tip:''));e.status=st;return e}
 async function tNet(label,url,opt){let r;try{r=await fetch(url,opt)}catch(e){const loc=/^http:\/\/(localhost|127\.)/.test(url);throw new Error(label+': tidak bisa terhubung ke '+url.replace(/^(https?:\/\/[^/]+).*/,'$1')+'. Penyebab umum: alamat salah, server lokal belum jalan'+(loc?' (atau belum mengizinkan CORS)':'')+', penyedia memblokir pemanggilan dari browser (CORS), atau internet putus. Jika penyedia memblokir browser, jalankan lewat proxy/Worker sendiri.')}return r}
 async function tDecode(r,label){const ct=(r.headers.get('content-type')||'').toLowerCase();let ab;
@@ -5726,7 +5726,9 @@ const vPick=(str,defList,who,first)=>{const a=String(str||'').split(',').map(x=>
 async function synth0(text,who,p){
  if(p==='mine')return actx().decodeAudioData(await MYVOICE.tts(text));
  if(p==='cloud')return fromCloud(await TG_CLOUD.tts(text,pick(GMV,'Sulafat',who)));
- if(p==='nvidia'){const base=tnb(cfg.nvBase);if(!base)throw new Error('Alamat NVIDIA NIM suara kosong');const vs=String(cfg.nvVoice||'').split(',').map(x=>x.trim()).filter(Boolean),fd=new FormData(),hd={};fd.append('language',cfg.nvLang||'en-US');fd.append('text',text);fd.append('encoding','LINEAR_PCM');fd.append('sample_rate_hz','44100');fd.append('voice',pick(vs,vs[0]||'Magpie-Multilingual.EN-US.Aria',who));const r=await fetch(base+'/v1/audio/synthesize',{method:'POST',headers:hd,body:fd});if(!r.ok)throw new Error('NVIDIA suara '+r.status+': '+(await r.text()).slice(0,140));return actx().decodeAudioData(await r.arrayBuffer());}
+ if(p==='nvidia'){const base=tnb(cfg.nvBase)||'https://integrate.api.nvidia.com';const vs=vList(cfg.nvVoice,['Magpie-Multilingual.EN-US.Aria']),v0=vPick(cfg.nvVoice,vs,who,'Magpie-Multilingual.EN-US.Aria'),voice=v0.indexOf('.')<0?'Magpie-Multilingual.EN-US.'+v0.charAt(0).toUpperCase()+v0.slice(1).toLowerCase():v0,lm=/^[^.]+\.([A-Za-z]{2}-[A-Za-z]{2})\./.exec(voice),lang=(cfg.nvLang&&!lm)?cfg.nvLang:(lm?lm[1].slice(0,2).toLowerCase()+'-'+lm[1].slice(3).toUpperCase():'en-US'),fd=new FormData(),hd={},nk=tClean(cfg.nvKey);if(nk)hd.Authorization='Bearer '+nk;fd.append('language',lang);fd.append('text',text);fd.append('voice',voice);fd.append('sample_rate_hz','22050');
+  const u0=base+'/v1/audio/synthesize',px=(!tnb(cfg.nvBase)&&window.AIPX&&AIPX.url)?AIPX.url(u0):'';let r;try{r=await tNet('NVIDIA NIM suara',px||u0,{method:'POST',headers:hd,body:fd})}catch(e){if(!tnb(cfg.nvBase))throw new Error('NVIDIA NIM suara: server NVIDIA tidak bisa dihubungi langsung dari browser (diblokir CORS). Isi kolom "Proxy CORS" di Mesin AI dengan Worker Cloudflare Anda (https://nvidia-nim.….workers.dev), lalu tes lagi.');throw e}
+  if(!r.ok){const tx=await r.text();const er=tHint('NVIDIA NIM suara',r.status,tx);if(r.status===404||r.status===405)er.message+=' → Endpoint suara hosted NVIDIA ini tidak tersedia lewat HTTP biasa untuk key Anda. Layanan hosted Magpie resminya memakai gRPC: pakai alamat NIM sendiri atau jembatan nim_proxy.py di kolom Alamat.';throw er}return tDecode(r,'NVIDIA NIM suara');}
  if(p==='compat'){let base=tnb(cfg.cpBase||cfg.aiBase);if(!base)throw new Error('Base URL TTS kosong. Isi alamat API penyedia suara.');const vs=vList(cfg.cpVoice,['alloy']),h={'content-type':'application/json'},kk=tClean(cfg.cpKey||(cfg.cpBase?'':cfg.aiKey));
   if(kk){const hm=String(cfg.cpHdr||'').split(':'),hn=hm[0].trim();if(/^[A-Za-z0-9-]+$/.test(hn))h[hn]=(hm.length>1?hm.slice(1).join(':').trim()+' ':'')+kk;else h.Authorization='Bearer '+kk}
   const pth=String(cfg.cpPath||'/audio/speech').replace(/^\/?/,'/'),voice=vPick(cfg.cpVoice,vs,who,'alloy'),mdl=cfg.cpModel||'tts-1';
@@ -5882,7 +5884,7 @@ window.kRenderAI=function(){const box=document.getElementById('kai');if(!box)ret
  box.innerHTML=`<div class="card-desc" style="margin:0 0 10px">Login: <b>${esc((window.auth&&window.auth.currentUser&&window.auth.currentUser.email)||'belum login')}</b> · ${d.isAdmin?'✅ admin, bisa mengubah':'🔒 bukan admin, hanya bisa melihat'}</div>
   <div class="card" style="margin:10px 0">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><b>🔑 Mesin AI (Patur AI)</b><span id="kai-pillw">${kPillHtml(KAI.status)}</span></div>
-  <p class="card-desc">Sama dengan Mesin AI di Dashboard admin. Tempel API key: jenisnya terdeteksi otomatis, Base URL terisi otomatis, lalu daftar model diambil dari server dan Anda tinggal memilih. Klik “Simpan &amp; aktifkan” untuk menyimpan dan menguji langsung.</p>
+  <p class="card-desc">Tempel API key: jenis dan URL terdeteksi otomatis, lalu pilih model.</p>
   <div class="field"><label class="label">Penyedia</label><select class="input" id="kai-prov" onchange="kProv(this.value)"${ro}>${KPV.map(o=>`<option value="${o[0]}" ${o[0]===p?'selected':''}>${esc(o[1])}</option>`).join('')}</select></div>
   <div class="field"><label class="label">Base URL (otomatis sesuai penyedia)</label><input id="kai-base" class="input" value="${esc(base)}" placeholder="https://alamat-anda/v1"${ro}>
    <div class="card-desc" style="margin-top:4px">Terisi otomatis. Ubah hanya bila memakai server sendiri. Akhiran /chat/completions atau /messages dibersihkan otomatis. <a href="#" onclick="kBaseAuto();return false">↺ Isi ulang otomatis</a></div></div>
@@ -5956,7 +5958,7 @@ window.kDel=()=>{if(!kCan())return;if(!confirm('Hapus API key AI yang tersimpan?
 
 /* v29: menu API Key (status key yang tersimpan di server) */
 window.viewKeys=function(){return `<div class="card"><div class="card-title">🔑 API Key &amp; Penyedia</div>
- <p class="card-desc">Mesin AI memakai pengaturan yang sama dengan Dashboard admin dan disinkronkan lewat cloud. Key tidak pernah ditampilkan penuh setelah disimpan.</p>
+ <p class="card-desc">Disinkronkan lewat cloud.</p>
  <div id="kpage"><div class="card-desc">Memuat…</div></div>
 </div>`};
 const PP=[['NVIDIA NIM','https://integrate.api.nvidia.com/v1','meta/llama-3.3-70b-instruct'],['xAI Grok','https://api.x.ai/v1','grok-3-mini'],['DeepSeek','https://api.deepseek.com/v1','deepseek-chat'],['Mistral','https://api.mistral.ai/v1','mistral-large-latest'],['Together AI','https://api.together.xyz/v1','meta-llama/Llama-3.3-70B-Instruct-Turbo'],['Fireworks','https://api.fireworks.ai/inference/v1','accounts/fireworks/models/llama-v3p3-70b-instruct'],['Cerebras','https://api.cerebras.ai/v1','llama-3.3-70b'],['SambaNova','https://api.sambanova.ai/v1','Meta-Llama-3.3-70B-Instruct'],['Perplexity','https://api.perplexity.ai','sonar'],['Moonshot Kimi','https://api.moonshot.ai/v1','kimi-k2-0905-preview'],['Alibaba Qwen (DashScope)','https://dashscope-intl.aliyuncs.com/compatible-mode/v1','qwen-plus'],['Zhipu GLM','https://open.bigmodel.cn/api/paas/v4','glm-4-flash'],['SiliconFlow','https://api.siliconflow.cn/v1','Qwen/Qwen2.5-72B-Instruct'],['Hugging Face Router','https://router.huggingface.co/v1','meta-llama/Llama-3.3-70B-Instruct'],['Ollama (lokal)','http://localhost:11434/v1','llama3.2'],['LM Studio (lokal)','http://localhost:1234/v1','']];
@@ -5985,7 +5987,7 @@ window.loadKeysPage=async(test)=>{const el=document.getElementById('kpage');if(!
   <div class="card" style="margin:10px 0">
    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><b>🔑 Mesin AI (Patur AI)</b><span id="ai-pill">${pill(ai.status)}</span></div>
    <div class="card-desc" style="margin:4px 0 10px">Login: <b>${esc((window.auth&&window.auth.currentUser&&window.auth.currentUser.email)||'belum login')}</b> · ${d.isAdmin?'✅ admin, bisa mengubah':'🔒 bukan admin, hanya bisa melihat'}</div>
-   <p class="card-desc">Tempel API key apa saja: jenisnya terdeteksi otomatis (Claude, OpenAI, Gemini, OpenRouter, Groq, xAI, dll). Penyedia lain bisa dipilih manual, atau pakai Kustom dengan URL kompatibel OpenAI. Bila nama model salah, klik “Ambil daftar model dari server”. Sumber key: ${src(ai)}.</p>
+   <p class="card-desc">Tempel API key apa saja; jenisnya terdeteksi otomatis. Sumber key: ${src(ai)}.</p>
    <div class="field"><label class="label">Penyedia</label><select class="input" id="sel-ai" onchange="setProvider('ai',this.value)"${ro}>${AI_OPTS.map(([v,l])=>opt(v,l,aiP)).join('')}</select></div>
    <div class="field"><label class="label">Preset cepat (penyedia lain, otomatis memakai mode Kustom)</label><select class="input" id="pp-ai" onchange="ppPick(this.value)"${ro}><option value="">Pilih penyedia untuk mengisi URL dan model…</option>${PP.map((x,i)=>`<option value="${i}">${x[0]}</option>`).join('')}</select></div>
    <div class="field"><label class="label">Base URL</label><input id="b-ai" class="input" value="${esc(c['base_'+aiP]||BASE[aiP]||'')}" placeholder="https://alamat-anda/v1"${ro}></div>
@@ -6523,7 +6525,7 @@ ${cloudCard()}
 <div class="card"><div class="card-title">🏷 Identitas</div>${I('ai','Nama AI',cfg.ai)}${I('studio','Nama studio',cfg.studio)}</div>
 <div class="card"><div class="card-title">🔄 Pembaruan otomatis</div><p class="card-desc">Aplikasi memeriksa versi baru tiap 5 menit dan memuat ulang sendiri saat Anda tidak sedang menelepon, menunggu jawaban, atau mengetik. Versi sekarang: ${APP_VERSION} (${SITE_VERSION}).</p><label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" ${window.tgUpdOn&&tgUpdOn()?'checked':''} onchange="tgAutoUpd(this.checked)"> Aktifkan pembaruan otomatis</label><button class="btn btn-sm" onclick="tgCheckUpdate(true)">🔍 Cek sekarang</button></div>
 ${window.aidView?window.aidView():'<div class="card" id="aid-card" style="margin-bottom:12px"><div class="card-title">⚡ Mesin AI</div><p class="card-desc">Memuat…</p></div>'}
-<div class="card" id="keycard"><div class="card-title">🔑 API Key (tersimpan aman di server)</div><p class="card-desc">Key AI dan suara disimpan sebagai secret di Cloudflare, sehingga tidak tampil di browser. Status di bawah diambil langsung dari server.</p><div id="kst" class="card-desc">Memeriksa…</div><img src="/__keystatus__" alt="" style="display:none" onerror="window.loadKeyStatus&&loadKeyStatus()"><p class="card-desc" style="margin-top:10px">Untuk mengubah key: buka Cloudflare → worker → Settings → Variables and Secrets.</p></div><div class="card"><div class="card-title">🔊 Suara karakter (TTS)</div><p class="card-desc">Pilih penyedia suara dan isi key-nya. Pakai yang mana saja.</p>
+<div class="card" id="keycard"><div class="card-title">🔑 API Key (tersimpan aman di server)</div><p class="card-desc">Key disimpan sebagai secret di Cloudflare.</p><div id="kst" class="card-desc">Memeriksa…</div><img src="/__keystatus__" alt="" style="display:none" onerror="window.loadKeyStatus&&loadKeyStatus()"></div><div class="card"><div class="card-title">🔊 Suara karakter (TTS)</div><p class="card-desc">Pilih penyedia suara dan isi key-nya. Pakai yang mana saja.</p>
 <div class="field"><label class="label">Penyedia</label><select class="input" id="ad-tts" onchange="adTtsShow(this.value)">${[['auto','Otomatis (pakai key yang terisi)'],['browser','Suara browser (gratis, tanpa key)'],['openai','OpenAI'],['compat','Kompatibel OpenAI (key apa saja)'],['gemini','Google Gemini'],['gcloud','Google Cloud'],['azure','Microsoft Azure'],['eleven','ElevenLabs'],['nvidia','NVIDIA Magpie']].map(o=>`<option value="${o[0]}" ${(cfg.tts||'auto')===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></div>
 <div data-tg="openai" style="${cfg.tts==='openai'?'':'display:none'}">${I('ok','API key',cfg.oaKey,'password')}${I('ov','Suara (nova, onyx, shimmer…)',cfg.oaVoice)}</div>
 <div data-tg="compat" style="${cfg.tts==='compat'?'':'display:none'}"><div class="field"><label class="label">Preset</label><select class="input" id="ad-cpp" onchange="adTtsPre(this.value)"><option value="">Pilih preset…</option><option value="openai">OpenAI</option><option value="kokoro">Kokoro (lokal)</option><option value="ai">Sama dengan Mesin AI</option></select></div>${I('cb','Alamat API (mis. http://localhost:20128/v1)',cfg.cpBase)}${I('ck','API key',cfg.cpKey,'password')}${I('cm','Model',cfg.cpModel)}${I('cv','Suara (pisahkan koma)',cfg.cpVoice)}</div>
@@ -6535,13 +6537,13 @@ ${window.aidView?window.aidView():'<div class="card" id="aid-card" style="margin
 <details style="margin:8px 0"><summary style="cursor:pointer">Lainnya</summary><div class="field"><label class="label">Gaya suara</label><select class="input" id="ad-kid"><option value="1" ${cfg.kid?'selected':''}>👧 Anak kecil (jelas &amp; ceria)</option><option value="0" ${cfg.kid?'':'selected'}>Normal</option></select></div>${I('pt','Tinggi suara anak (1.0–1.6)',cfg.kp,'number')}</details>
 <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-sm" onclick="adTest('tts')">🧪 Tes suara</button><button class="btn btn-sm" onclick="adPrep()">⚡ Siapkan suara semua template</button></div></div>
 <div class="card"><div class="card-title">🎞 Kualitas &amp; Instagram</div>${I('vb','Bitrate video (Mbps, 4–20)',cfg.vbps,'number')}${I('iu','Username IG',ig.username||'')}${I('ic','Caption default',ig.caption||'')}${I('iw','Webhook URL',ig.webhook||'')}${I('ii','IG User ID',ig.uid||'')}${I('it','IG access token',ig.token||'','password')}</div>
-<div class="card" style="grid-column:1/-1"><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-primary btn-lg" onclick="adSave()">💾 Simpan semua</button><button class="btn btn-red" onclick="adReset()">🗑 Reset semua video</button></div><p class="card-desc" style="margin-top:10px">Catatan: pengaturan tersimpan di browser ini dan otomatis di cloud (kartu Sinkronisasi Cloud di atas). Parameter ?fatur bukan pengaman: hanya akun pemilik yang bisa mengubah pengaturan cloud, tetapi jangan membuka dashboard di perangkat umum.</p></div></div>`}
+<div class="card" style="grid-column:1/-1"><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-primary btn-lg" onclick="adSave()">💾 Simpan semua</button><button class="btn btn-red" onclick="adReset()">🗑 Reset semua video</button></div><p class="card-desc" style="margin-top:10px">Jangan buka dashboard di perangkat umum.</p></div></div>`}
 const PRE={anthropic:['https://api.anthropic.com/v1','claude-sonnet-5-5'],omniroute:['http://localhost:20128/v1',''],openai:['https://api.openai.com/v1','gpt-4o-mini'],openrouter:['https://openrouter.ai/api/v1','openai/gpt-4o-mini'],groq:['https://api.groq.com/openai/v1','llama-3.3-70b-versatile'],gemini:['https://generativelanguage.googleapis.com/v1beta/openai','gemini-2.5-flash'],deepseek:['https://api.deepseek.com/v1','deepseek-chat'],mistral:['https://api.mistral.ai/v1','mistral-small-latest'],xai:['https://api.x.ai/v1','grok-3-mini'],together:['https://api.together.xyz/v1','meta-llama/Llama-3.3-70B-Instruct-Turbo'],cerebras:['https://api.cerebras.ai/v1','llama-3.3-70b'],custom:['',''],pollinations:['https://text.pollinations.ai/openai','openai']};
 window.adTtsShow=v=>{document.querySelectorAll('[data-tg]').forEach(e=>{e.style.display=e.dataset.tg===v?'':'none'})};
 window.adTtsPre=k=>{const T={openai:['https://api.openai.com/v1','tts-1','alloy,nova,onyx,shimmer'],kokoro:['http://localhost:8880/v1','kokoro','af_bella,am_adam,af_sky'],ai:['','tts-1','alloy']}[k];if(!T)return;g('ad-cb').value=T[0];g('ad-cm').value=T[1];g('ad-cv').value=T[2]};
 window.adPreset=k=>{g('ad-ab').value=PRE[k][0];g('ad-am').value=PRE[k][1]};
 const V=id=>{const e=g('ad-'+id);return e?e.value.trim():''};
-const sigT=()=>JSON.stringify([cfg.tts,cfg.gmKey,cfg.gmModel,cfg.gmVoice,cfg.oaKey,cfg.oaVoice,cfg.elKey,cfg.elVoice,cfg.gcKey,cfg.gcVoice,cfg.azKey,cfg.azRegion,cfg.azVoice,cfg.cpBase,cfg.cpKey,cfg.cpModel,cfg.cpVoice,cfg.cpPath,cfg.cpHdr,cfg.nvBase,cfg.nvVoice,cfg.nvLang,cfg.kid,cfg.kp]);let lastSig=sigT();
+const sigT=()=>JSON.stringify([cfg.tts,cfg.gmKey,cfg.gmModel,cfg.gmVoice,cfg.oaKey,cfg.oaVoice,cfg.elKey,cfg.elVoice,cfg.gcKey,cfg.gcVoice,cfg.azKey,cfg.azRegion,cfg.azVoice,cfg.cpBase,cfg.cpKey,cfg.cpModel,cfg.cpVoice,cfg.cpPath,cfg.cpHdr,cfg.nvKey,cfg.nvBase,cfg.nvVoice,cfg.nvLang,cfg.kid,cfg.kp]);let lastSig=sigT();
 window.adSave=q=>{cfg.ai=V('ai')||D.ai;cfg.studio=V('studio')||D.studio;cfg.tts=V('tts');cfg.gmKey=V('gk');cfg.gmModel=V('gm')||D.gmModel;cfg.gmVoice=V('gv')||D.gmVoice;cfg.oaKey=V('ok');cfg.oaVoice=V('ov')||D.oaVoice;cfg.elKey=V('ek');cfg.elVoice=V('ev')||D.elVoice;cfg.gcKey=V('gck');cfg.gcVoice=V('gcv')||D.gcVoice;cfg.azKey=V('azk');cfg.azRegion=V('azr')||D.azRegion;cfg.azVoice=V('azv')||D.azVoice;cfg.kid=+V('kid');cfg.kp=Math.max(1,Math.min(1.6,+V('pt')||1.28));cfg.vbps=Math.max(4,Math.min(20,+V('vb')||8));saveCfg();
  if(g('ad-ap')){cfg.aiPreset=V('ap')||'anthropic';cfg.aiType=cfg.aiPreset==='anthropic'?'anthropic':'openai';cfg.aiBase=V('ab');cfg.aiKey=V('ak');cfg.aiModel=V('am');cfg.aiModelChat=V('amc')}cfg.cpBase=V('cb');cfg.cpKey=V('ck');cfg.cpModel=V('cm')||'tts-1';cfg.cpVoice=V('cv')||'alloy';if(g('ad-nb')){cfg.nvBase=V('nb');cfg.nvVoice=V('nv')||D.nvVoice;cfg.nvLang=V('nl')||D.nvLang}saveCfg();
  if(g('ad-ap')&&cfg.aiType==='anthropic'){localStorage.setItem('tg_api',cfg.aiKey);localStorage.setItem('tg_model',cfg.aiModel||'claude-sonnet-5-5')}
@@ -6558,7 +6560,7 @@ const kt=id=>{const e=g('kt-'+id);return e?e.value.trim():''};
 const ktk=id=>tClean(kt(id));
 const KI=(id,l,v,t,ph,lst)=>`<div class="field"><label class="label">${l}</label><input class="input" id="kt-${id}" type="${t||'text'}" ${lst?'list="'+lst+'"':''} ${t==='password'?`oninput="ttsDetect(this,'${id}')" autocomplete="new-password"`:'autocomplete="off"'} data-lpignore="true" value="${esc(v||'')}" placeholder="${esc(ph||'')}"></div>`;
 window.ttsCardHTML=()=>{const t=cfg.tts||'auto';setTimeout(()=>ttsNeed(t),0);return `<div class="card" id="kt-card" style="margin:10px 0"><div class="card-title">🔊 Suara / TTS (API key suara)</div>
-<p class="card-desc">Pilih penyedia suara lalu tempel API key-nya. Mode <b>Kustom</b> menerima penyedia apa saja, lokal maupun jarak jauh, selama endpoint-nya mengikuti format OpenAI <code>/audio/speech</code> (alamat jalur dan header key bisa diubah). Key disimpan di browser ini dan ikut sinkron cloud bila aktif.</p>
+<p class="card-desc">Pilih penyedia dan tempel API key. <b>Kustom</b> menerima penyedia apa saja berformat OpenAI <code>/audio/speech</code>, lokal atau jarak jauh.</p>
 <div class="field"><label class="label">Penyedia suara</label><select class="input" id="kt-tts" onchange="ttsShow(this.value);ttsNeed(this.value)">${KTP.map(o=>`<option value="${o[0]}" ${t===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select></div>
 <div id="kt-need" class="card-desc" style="margin:-4px 0 10px"></div>
 <div data-kt="openai" style="${t==='openai'?'':'display:none'}">${KI('ok','API key OpenAI',cfg.oaKey,'password')}${KI('ov','Suara',cfg.oaVoice,'text','nova, alloy, onyx…')}</div>
@@ -6569,18 +6571,112 @@ ${KI('cb','Alamat API (Base URL)',cfg.cpBase,'text','https://api.penyedia.com/v1
 <div data-kt="gemini" style="${t==='gemini'?'':'display:none'}">${KI('gk','API key Gemini',cfg.gmKey,'password')}${KI('gv','Suara',cfg.gmVoice,'text','Kore, Puck, Leda…')}${KI('gm','Model',cfg.gmModel)}</div>
 <div data-kt="gcloud" style="${t==='gcloud'?'':'display:none'}">${KI('gck','API key Google Cloud TTS',cfg.gcKey,'password')}${KI('gcv','Suara (pisahkan koma)',cfg.gcVoice,'text','id-ID-Wavenet-A')}</div>
 <div data-kt="azure" style="${t==='azure'?'':'display:none'}">${KI('azk','API key Azure Speech',cfg.azKey,'password')}${KI('azr','Region',cfg.azRegion,'text','southeastasia')}${KI('azv','Suara (pisahkan koma)',cfg.azVoice,'text','id-ID-ArdiNeural')}</div>
-<div data-kt="nvidia" style="${t==='nvidia'?'':'display:none'}">${KI('nb','Alamat penghubung',cfg.nvBase,'text','http://localhost:9100')}${KI('nv','Suara',cfg.nvVoice)}${KI('nl','Bahasa',cfg.nvLang,'text','en-US')}</div>
+<div data-kt="nvidia" style="${t==='nvidia'?'':'display:none'}">${KI('nk','API key NVIDIA (nvapi-…)',cfg.nvKey,'password')}${KI('nb','Alamat khusus (opsional; kosong = langsung ke server NVIDIA pakai API key)',cfg.nvBase,'text','kosong, atau http://localhost:9100')}${KI('nv','Suara (pisahkan koma)',cfg.nvVoice,'text','Magpie-Multilingual.EN-US.Aria','kt-vl')}<div style="margin:6px 0"><button class="btn btn-sm" onclick="ttsPing()">🔌 Cek jembatan / NIM lokal</button> </div><div class="card-desc">Alamat kosong = langsung ke server NVIDIA dengan API key. Bila diblokir CORS, isi Proxy CORS di Mesin AI. Bisa juga isi alamat NIM sendiri atau <a href="#" onclick="ttsNimCode();return false">📋 nim_proxy.py</a>.</div></div>
 <div id="kt-st" class="card-desc" style="margin:8px 0;min-height:18px"></div>
 <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-sm btn-primary" onclick="ttsSave()">💾 Simpan</button><button class="btn btn-sm" onclick="ttsVoices()">📋 Ambil daftar suara</button><button class="btn btn-sm" onclick="ttsTest()">🧪 Tes suara</button></div></div>`};
-const KNEED={auto:'Isi key di salah satu penyedia; yang terisi dipakai otomatis.',browser:'Tidak butuh apa pun. Suara ini tidak ikut terekam di video.',compat:'Butuh: Alamat API (Base URL, biasanya berakhiran /v1), Model, dan Suara. API key hanya bila penyedia mewajibkan (server lokal biasanya tidak).',openai:'Butuh: API key OpenAI (sk-…) yang akun-nya punya saldo dan akses model suara. Suara: nova, alloy, onyx, shimmer, echo, fable.',eleven:'Butuh: API key ElevenLabs (sk_…) dengan izin Text to Speech, dan Voice ID (dari Voices di akun ElevenLabs). Beberapa suara perpustakaan hanya untuk paket berbayar.',gemini:'Butuh: API key Gemini (AIza… dari Google AI Studio), nama suara (Kore, Puck, Leda…), dan model TTS (mis. gemini-2.5-flash-preview-tts).',gcloud:'Butuh: API key Google Cloud dengan Cloud Text-to-Speech API diaktifkan dan penagihan aktif, dan nama suara (mis. id-ID-Wavenet-A).',azure:'Butuh: key Azure Speech, Region yang sama dengan resource (mis. southeastasia), dan nama suara (mis. id-ID-ArdiNeural).',nvidia:'Butuh: alamat penghubung NIM/proxy yang sedang berjalan (mis. http://localhost:9100).'};
+const KNEED={auto:'Yang key-nya terisi dipakai otomatis.',browser:'Tanpa key. Tidak ikut terekam di video.',compat:'Butuh: Base URL (berakhiran /v1), model, suara. Key bila diwajibkan.',openai:'Butuh: key OpenAI (sk-…) dan nama suara (nova, alloy, onyx…).',eleven:'Butuh: key ElevenLabs (sk_…) dengan izin Text to Speech, dan Voice ID.',gemini:'Butuh: key Gemini (AIza…), nama suara (Kore, Puck…), model TTS.',gcloud:'Butuh: key Google Cloud (API Text-to-Speech aktif) dan nama suara.',azure:'Butuh: key Azure Speech, Region, dan nama suara.',nvidia:'Butuh: key nvapi-… dan nama suara Magpie. Tidak mendukung bahasa Indonesia.'};
 window.ttsDetect=(inp,field)=>{const k=tClean(inp.value);if(k.length<20)return;let to='',pre='';
- if(/^sk_[a-f0-9]{30,}$/i.test(k))to='eleven';else if(/^AIza[\w-]{30,}$/.test(k))to='gemini';else if(/^gsk_/.test(k)){to='compat';pre='groq'}else if(/^sk-(proj-|svcacct-)?[\w-]{30,}$/.test(k)&&!/^sk-or-|^sk-ant-/.test(k))to='openai';else if(/^[a-f0-9]{32}$/i.test(k)&&field!=='azk')to='azure';
+ if(/^sk_[a-f0-9]{30,}$/i.test(k))to='eleven';else if(/^AIza[\w-]{30,}$/.test(k))to='gemini';else if(/^nvapi-/.test(k))to='nvidia';else if(/^gsk_/.test(k)){to='compat';pre='groq'}else if(/^sk-(proj-|svcacct-)?[\w-]{30,}$/.test(k)&&!/^sk-or-|^sk-ant-/.test(k))to='openai';else if(/^[a-f0-9]{32}$/i.test(k)&&field!=='azk')to='azure';
  const cur=g('kt-tts').value;if(!to||(to===cur&&!pre)||(cur==='gcloud'&&to==='gemini'))return;
- const names={eleven:'ElevenLabs',gemini:'Google Gemini',compat:'Groq (Kustom)',openai:'OpenAI',azure:'Azure Speech'};
- g('kt-tts').value=to;ttsShow(to);const dst={eleven:'ek',gemini:'gk',compat:'ck',openai:'ok',azure:'azk'}[to];const d=g('kt-'+dst);if(d){d.value=k;if(inp!==d)inp.value=''}if(pre)ttsPre(pre);
+ const names={nvidia:'NVIDIA NIM',eleven:'ElevenLabs',gemini:'Google Gemini',compat:'Groq (Kustom)',openai:'OpenAI',azure:'Azure Speech'};
+ g('kt-tts').value=to;ttsShow(to);const dst={nvidia:'nk',eleven:'ek',gemini:'gk',compat:'ck',openai:'ok',azure:'azk'}[to];const d=g('kt-'+dst);if(d){d.value=k;if(inp!==d)inp.value=''}if(pre)ttsPre(pre);
  ktSay('🔎 Key terdeteksi sebagai '+names[to]+', penyedia diganti otomatis.'+(to==='azure'?' Isi juga Region.':'')+' Klik Simpan lalu Tes suara.')};
 window.ttsNeed=v=>{const e=g('kt-need');if(e)e.textContent='ℹ️ '+(KNEED[v]||'')};
 const ktSay=m=>{const e=g('kt-st');if(e)e.textContent=m};
+window.NIM_CODE=String.raw`#!/usr/bin/env python3
+# Jembatan suara NVIDIA NIM (cloud hosted, API key) -> HTTP biasa untuk browser.
+# Pasang:  pip install nvidia-riva-client
+# Jalankan: python3 nim_proxy.py           (port 9100)
+# Di website: Penyedia suara = NVIDIA, Alamat = http://localhost:9100, API key = nvapi-...
+# Key dikirim dari browser pada tiap permintaan (header Authorization), atau isi env NVIDIA_API_KEY.
+import argparse, io, json, os, sys, wave
+from email.parser import BytesParser
+from email.policy import default as _pol
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import urlparse, parse_qs
+
+ap = argparse.ArgumentParser()
+ap.add_argument('--port', type=int, default=int(os.environ.get('PORT', 9100)))
+ap.add_argument('--host', default='0.0.0.0' if os.environ.get('PORT') else '127.0.0.1')
+ap.add_argument('--server', default='grpc.nvcf.nvidia.com:443', help='alamat gRPC (cloud) atau NIM lokal, mis. localhost:50051')
+ap.add_argument('--no-ssl', action='store_true', help='untuk NIM lokal tanpa TLS')
+ap.add_argument('--function-id', default='877104f7-e885-42b9-8de8-f6e4c6303969', help='function-id model di build.nvidia.com')
+ap.add_argument('--rate', type=int, default=22050)
+A = ap.parse_args()
+try:
+    import riva.client
+except Exception:
+    print('Pasang dulu: pip install nvidia-riva-client'); sys.exit(1)
+
+def service(key):
+    meta = [['function-id', A.function_id]] if not A.no_ssl else []
+    if key: meta.append(['authorization', 'Bearer ' + key])
+    return riva.client.SpeechSynthesisService(riva.client.Auth(use_ssl=not A.no_ssl, uri=A.server, metadata_args=meta))
+
+def synth(key, text, voice, lang):
+    r = service(key).synthesize(text, voice_name=voice, language_code=lang,
+                                encoding=riva.client.AudioEncoding.LINEAR_PCM, sample_rate_hz=A.rate)
+    b = io.BytesIO()
+    with wave.open(b, 'wb') as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(A.rate); w.writeframes(r.audio)
+    return b.getvalue()
+
+def lang_of(voice, default='en-US'):
+    p = (voice or '').split('.')
+    return p[1].replace('_', '-').title().replace('-Us', '-US') if len(p) > 2 and '-' in p[1] else default
+
+class H(BaseHTTPRequestHandler):
+    def _cors(self):
+        self.send_header('Access-Control-Allow-Origin', '*')
+        self.send_header('Access-Control-Allow-Headers', '*')
+        self.send_header('Access-Control-Allow-Methods', 'GET,POST,OPTIONS')
+        self.send_header('Access-Control-Allow-Private-Network', 'true')
+    def _send(self, code, body, ct='application/json'):
+        if isinstance(body, (dict, list)): body = json.dumps(body).encode()
+        elif isinstance(body, str): body = body.encode()
+        self.send_response(code); self._cors()
+        self.send_header('Content-Type', ct); self.send_header('Content-Length', str(len(body))); self.end_headers(); self.wfile.write(body)
+    def do_OPTIONS(self): self._send(204, b'')
+    def _key(self):
+        a = self.headers.get('Authorization', '')
+        return (a[7:] if a.lower().startswith('bearer ') else a).strip() or os.environ.get('NVIDIA_API_KEY', '')
+    def do_GET(self):
+        p = urlparse(self.path).path
+        if p.endswith('/health/ready') or p == '/': return self._send(200, {'status': 'ready'})
+        if p.endswith('/audio/list_voices'):
+            v = ['Magpie-Multilingual.EN-US.Aria', 'Magpie-Multilingual.EN-US.Sofia', 'Magpie-Multilingual.EN-US.Jason', 'Magpie-Multilingual.EN-US.Leo', 'Magpie-Multilingual.ES-US.Isabela', 'Magpie-Multilingual.FR-FR.Pascal', 'Magpie-Multilingual.DE-DE.Aria', 'Magpie-Multilingual.JA-JP.Aria', 'Magpie-Multilingual.VI-VN.Aria']
+            return self._send(200, {'voices': v})
+        self._send(404, {'error': 'tidak ditemukan'})
+    def do_POST(self):
+        n = int(self.headers.get('Content-Length') or 0); raw = self.rfile.read(n); ct = self.headers.get('Content-Type', '')
+        f = {}
+        try:
+            if 'multipart' in ct:
+                m = BytesParser(policy=_pol).parsebytes(b'Content-Type: ' + ct.encode() + b'\r\n\r\n' + raw)
+                for part in m.iter_parts():
+                    nm = part.get_param('name', header='content-disposition')
+                    if nm: f[nm] = part.get_payload(decode=True).decode('utf-8', 'replace')
+            elif 'json' in ct: f = json.loads(raw or b'{}')
+            else: f = {k: v[0] for k, v in parse_qs(raw.decode()).items()}
+            text = f.get('text') or f.get('input') or ''
+            voice = f.get('voice') or 'Magpie-Multilingual.EN-US.Aria'
+            if '.' not in voice: voice = 'Magpie-Multilingual.EN-US.' + voice.capitalize()
+            lang = f.get('language') or lang_of(voice)
+            if not text: return self._send(400, {'error': 'text kosong'})
+            if not self._key() and not A.no_ssl: return self._send(401, {'error': 'API key NVIDIA kosong (isi di website atau env NVIDIA_API_KEY)'})
+            self._send(200, synth(self._key(), text, voice, lang), 'audio/wav')
+        except Exception as e:
+            msg = str(e)
+            code = 401 if 'UNAUTHENTICATED' in msg or 'Unauthenticated' in msg else 403 if 'PERMISSION' in msg else 500
+            self._send(code, {'error': msg[:400]})
+    def log_message(self, *a): pass
+
+print('Jembatan NVIDIA NIM berjalan di http://%s:%d  (gRPC: %s)' % (A.host, A.port, A.server))
+ThreadingHTTPServer((A.host, A.port), H).serve_forever()
+`;
+window.ttsNimCode=async()=>{let ok=false;try{await navigator.clipboard.writeText(NIM_CODE);ok=true}catch(e){}if(!ok){try{const t=document.createElement('textarea');t.value=NIM_CODE;document.body.appendChild(t);t.select();ok=document.execCommand('copy');t.remove()}catch(e){}}ktSay(ok?'✅ Kode jembatan disalin. Simpan sebagai nim_proxy.py, jalankan: pip install nvidia-riva-client lalu python3 nim_proxy.py':'Salin manual dari jendela berikut.');if(!ok)prompt('Salin kode nim_proxy.py:',NIM_CODE)};
+window.ttsPing=async()=>{ttsSave(true);const base=tnb(cfg.nvBase);if(!base)return ktSay(cfg.nvKey?'ℹ️ Mode API key langsung ke server NVIDIA (tanpa server lokal). Klik Tes suara untuk menguji.':'⚠️ Tempel API key NVIDIA (nvapi-…) dulu.');ktSay('Memeriksa '+base+' …');
+ try{const r=await tNet('NVIDIA',base+'/v1/health/ready',{});if(!r.ok)throw new Error('NVIDIA ('+r.status+'): server menjawab tetapi belum siap.');ktSay('✅ Terhubung ke '+base+(cfg.nvKey?' · API key terisi, akan dikirim sebagai Bearer.':' · tanpa API key (mode lokal).')+' Klik Tes suara.')}catch(e){ktSay('⚠️ '+e.message+(/tidak bisa terhubung/.test(e.message)?' Jalankan dulu nim_proxy.py (atau NIM Docker Anda), lalu coba lagi.':''))}};
 window.ttsShow=v=>{document.querySelectorAll('[data-kt]').forEach(e=>{e.style.display=e.dataset.kt===v?'':'none'});ttsNeed(v)};setTimeout(()=>{},0);
 window.ttsPre=k=>{const x=KTC.find(a=>a[0]===k);if(!x)return;const set=(i,v)=>{const e=g('kt-'+i);if(e)e.value=v};set('cb',x[2]);set('cm',x[3]);set('cv',x[4]);ktSay('Preset terisi. Tempel API key (bila perlu) lalu Simpan.')};
 window.ttsSave=q=>{if(!g('kt-tts'))return;const had=sigT();
@@ -6591,14 +6687,15 @@ window.ttsSave=q=>{if(!g('kt-tts'))return;const had=sigT();
  if(g('kt-gk')){cfg.gmKey=ktk('gk');cfg.gmVoice=kt('gv')||D.gmVoice;cfg.gmModel=kt('gm')||D.gmModel}
  if(g('kt-gck')){cfg.gcKey=ktk('gck');cfg.gcVoice=kt('gcv')||D.gcVoice}
  if(g('kt-azk')){cfg.azKey=ktk('azk');cfg.azRegion=kt('azr')||D.azRegion;cfg.azVoice=kt('azv')||D.azVoice}
- if(g('kt-nb')){cfg.nvBase=kt('nb');cfg.nvVoice=kt('nv')||D.nvVoice;cfg.nvLang=kt('nl')||D.nvLang}
+ if(g('kt-nb')){cfg.nvKey=ktk('nk');cfg.nvBase=kt('nb');cfg.nvVoice=kt('nv')||D.nvVoice;cfg.nvLang=''}
  saveCfg();const sg=sigT();if(sg!==lastSig){lastSig=sg;Object.keys(cache).forEach(k=>delete cache[k]);Object.keys(FILM_TEMPLATES).forEach(k=>{FILM_TEMPLATES[k]._rt=0})}
  try{TG_PUSH()}catch(e){}if(!q){ktSay('✅ Tersimpan.');tt('Tersimpan','Pengaturan suara diterapkan.')}};
 window.ttsVoices=async()=>{ttsSave(true);const p=cfg.tts,dl=g('kt-vl');if(!dl)return ktSay('Voice list tersedia untuk mode Kustom dan ElevenLabs.');
  try{let L=[];
   if(p==='eleven'){if(!cfg.elKey)throw new Error('Isi API key dulu.');const r=await fetch('https://api.elevenlabs.io/v1/voices',{headers:{'xi-api-key':cfg.elKey}});if(!r.ok)throw new Error('HTTP '+r.status);const d=await r.json();L=(d.voices||[]).map(v=>v.voice_id)}
   else if(p==='compat'){const base=tnb(cfg.cpBase||cfg.aiBase);if(!base)throw new Error('Isi alamat API dulu.');const h={};if(cfg.cpKey)h.Authorization='Bearer '+cfg.cpKey;let ok=false,last='';for(const pa of ['/audio/voices','/voices','/audio/speech/voices']){try{const r=await fetch(base+pa,{headers:h});if(!r.ok){last='HTTP '+r.status;continue}const d=await r.json();const a=Array.isArray(d)?d:(d.voices||d.data||[]);L=a.map(v=>typeof v==='string'?v:(v.voice_id||v.id||v.name||v.voice||'')).filter(Boolean);ok=true;break}catch(e){last=e.message}}if(!ok)throw new Error('Penyedia ini tidak menyediakan daftar suara ('+last+'). Isi nama suara manual.')}
-  else throw new Error('Daftar suara otomatis hanya untuk mode Kustom dan ElevenLabs.');
+  else if(p==='nvidia'){const base=tnb(cfg.nvBase)||'https://integrate.api.nvidia.com';const r=await tNet('NVIDIA',base+'/v1/audio/list_voices',{headers:cfg.nvKey?{Authorization:'Bearer '+tClean(cfg.nvKey)}:{}});if(!r.ok)throw tHint('NVIDIA',r.status,await r.text());const d=await r.json();const fl=o=>Array.isArray(o)?o.flatMap(fl):(o&&typeof o==='object')?Object.values(o).flatMap(fl):(typeof o==='string'?[o]:[]);L=fl(d).filter(x=>/\./.test(x))}
+  else throw new Error('Daftar suara otomatis hanya untuk mode Kustom, ElevenLabs, dan NVIDIA.');
   dl.innerHTML=L.slice(0,300).map(v=>'<option value="'+esc(v)+'">').join('');ktSay('✅ '+L.length+' suara ditemukan. Klik kolom suara untuk memilih.')}catch(e){ktSay('⚠️ '+e.message)}};
 window.ttsTest=async()=>{ttsSave(true);try{const p=prov();if(p==='browser'){ktSay('Suara browser dipakai (tidak butuh key).');try{const u=new SpeechSynthesisUtterance('Halo, ini tes suara.');u.lang='id-ID';speechSynthesis.speak(u)}catch(e){}return}
   ktSay('Menguji penyedia: '+p+' …');const b=await synth('Halo, ini suara karakter '+cfg.ai+'. Suaranya sudah jelas, kan?','P',p);const A=window.Aud;if(A){A.init&&!A.c&&A.init();play(A,b,1)}else{const x=actx().createBufferSource();x.buffer=b;x.connect(actx().destination);x.start()}ktSay('✅ Suara OK · penyedia: '+p+' · '+b.duration.toFixed(1)+' detik')}catch(e){ktSay('⚠️ Tes gagal: '+e.message)}};
@@ -6606,7 +6703,7 @@ window.adPrep=async()=>{adSave();if(prov()==='browser')return tt('Belum ada suar
 window.adReset=()=>{if(!confirm('Hapus SEMUA video, tugas, dan log? Tidak bisa dibatalkan.'))return;resetVideos();render();tt('Direset','Semua video sudah dihapus.')};
 
 /* ── Sinkronisasi cloud (Firestore): pengaturan & API key Dashboard berlaku untuk semua pengunjung dan perangkat ── */
-const SHARE=['ai','studio','tts','oaKey','elKey','gmKey','oaVoice','elVoice','gmVoice','gmModel','vbps','kid','kp','vis3d','cam','aiPreset','aiType','aiBase','aiKey','aiModel','aiModelChat','aiAlts','aiHdr','cpPath','cpHdr','cpBase','cpKey','cpModel','cpVoice','nvBase','nvVoice','nvLang','gcKey','gcVoice','azKey','azRegion','azVoice'];
+const SHARE=['ai','studio','tts','oaKey','elKey','gmKey','oaVoice','elVoice','gmVoice','gmModel','vbps','kid','kp','vis3d','cam','aiPreset','aiType','aiBase','aiKey','aiModel','aiModelChat','aiAlts','aiHdr','cpPath','cpHdr','nvKey','cpBase','cpKey','cpModel','cpVoice','nvBase','nvVoice','nvLang','gcKey','gcVoice','azKey','azRegion','azVoice'];
 const RULES=`rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -6786,7 +6883,7 @@ window.TG_PUSH=function(now){clearTimeout(pushT);
   catch(e){setCloud('❌ '+friendlyCloud(e))}};
  if(now)return go();pushT=setTimeout(go,900)};
 window.adRules=()=>{(navigator.clipboard?navigator.clipboard.writeText(RULES):Promise.reject()).then(()=>tt('Aturan disalin','Tempel di Firebase Console → Firestore Database → Rules → Publish.')).catch(()=>{prompt('Salin aturan Firestore ini:',RULES)})};
-const cloudCard=()=>`<div class="card" style="grid-column:1/-1"><div class="card-title">☁️ Sinkronisasi Cloud (semua pengunjung &amp; perangkat)</div><p class="card-desc">API key dan pengaturan di bawah otomatis disimpan ke cloud (Firestore) sehingga AI berfungsi untuk semua pengguna website dan di semua perangkat Anda. Pemilik = akun yang pertama kali menyimpan.</p><p class="card-desc" id="ad-cloud" style="margin:8px 0;font-weight:600">${esc(cloudText())}</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-sm btn-primary" onclick="TG_PUSH(true)">☁️ Simpan ke cloud sekarang</button><button class="btn btn-sm" onclick="adRules()">📋 Salin aturan Firestore</button></div><p class="card-desc" style="margin-top:10px;color:var(--amber2)">⚠️ Website ini statis, jadi API key yang dibagikan bisa dibaca oleh pengguna yang sudah login. Batasi pemakaian key (limit anggaran, pembatasan domain bila ada) di dashboard penyedia AI Anda.</p></div>`;
+const cloudCard=()=>`<div class="card" style="grid-column:1/-1"><div class="card-title">☁️ Sinkronisasi Cloud (semua pengunjung &amp; perangkat)</div><p class="card-desc">Tersimpan otomatis ke cloud.</p><p class="card-desc" id="ad-cloud" style="margin:8px 0;font-weight:600">${esc(cloudText())}</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-sm btn-primary" onclick="TG_PUSH(true)">☁️ Simpan ke cloud sekarang</button><button class="btn btn-sm" onclick="adRules()">📋 Salin aturan Firestore</button></div><p class="card-desc" style="margin-top:10px;color:var(--amber2)">⚠️ Website ini statis, jadi API key yang dibagikan bisa dibaca oleh pengguna yang sudah login. Batasi pemakaian key (limit anggaran, pembatasan domain bila ada) di dashboard penyedia AI Anda.</p></div>`;
 
 /* deteksi otomatis jenis API key yang ditempel */
 document.addEventListener('input',e=>{if(!e.target||e.target.id!=='ad-ak')return;const k=e.target.value.trim(),sel=g('ad-ap');if(!sel||k.length<12)return;
@@ -6969,7 +7066,7 @@ function addAdminCards(){const B=brandCfg();pendLogo=B.logo&&B.logo.indexOf('dat
  <div class="card-desc" style="margin:8px 0">Nama menu · Judul halaman · Kalimat bawah judul (kosongkan = bawaan). Nama website &amp; nama AI diatur di kartu Identitas.</div>${rows.join('')}
  <div class="field" style="margin-top:12px"><label class="label">Ganti teks apa saja di seluruh aplikasi (satu aturan per baris: <code>teks asli =&gt; teks baru</code>)</label><textarea class="input" id="b8-rp" rows="4" placeholder="Dashboard => Beranda\nTim Kreatif => Karyawan AI">${esc(B.repl)}</textarea></div>
  <button class="btn btn-primary" onclick="tgBrandSave()">💾 Simpan tampilan &amp; teks</button></div>
- <div id="ad-wel" class="card" style="grid-column:1/-1"><div class="card-title">👋 Teks Selamat Datang (onboarding)</div><p class="card-desc">Ubah semua teks dari judul sampai daftar fitur di kartu sambutan. Boleh memakai &lt;b&gt;tebal&lt;/b&gt;. Kosongkan lalu klik “Kembalikan bawaan” untuk memulihkan.</p><div id="wel-body">${welHTML()}</div>
+ <div id="ad-wel" class="card" style="grid-column:1/-1"><div class="card-title">👋 Teks Selamat Datang (onboarding)</div><p class="card-desc">Boleh memakai &lt;b&gt;tebal&lt;/b&gt;.</p><div id="wel-body">${welHTML()}</div>
  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn btn-sm" onclick="welAddStep()">➕ Tambah langkah</button><button class="btn btn-primary" onclick="welSave()">💾 Simpan teks sambutan</button><button class="btn btn-sm" onclick="welPreview()">👁 Lihat</button><button class="btn btn-sm" onclick="welReset()">↩ Kembalikan bawaan</button></div></div>`)}
 let welDraft=null;
 const welCur=()=>{if(welDraft)return welDraft;let b={};try{b=JSON.parse(localStorage.getItem('tg_brand_v8')||'{}')}catch(e){}return JSON.parse(JSON.stringify((Array.isArray(b.welcome)&&b.welcome.length)?b.welcome:tgWelcomeDef()))};
@@ -7697,7 +7794,7 @@ function inner(){const c=get(),d=draft||{provider:(c&&P[c.kind])?c.kind:'auto',b
  <div class="field"><label class="label">API key</label><div style="position:relative"><input id="aid-k" class="input" type="${showKey?'text':'password'}" autocomplete="new-password" data-lpignore="true" value="${h(d.key)}" placeholder="${c?'Tersimpan':'Tempel API key'}" style="padding-right:44px"><button type="button" onclick="aidEye()" title="Lihat / sembunyikan" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;cursor:pointer;font-size:18px;line-height:1">${showKey?'🙈':'👁'}</button></div></div>
  <div class="field"><label class="label">Model manual (opsional, ID persis)</label><input id="aid-mm" class="input" list="aid-ml" type="text" autocomplete="off" value="${h(d.model||'')}" placeholder="mis. meta/llama-3.1-70b-instruct · kosong = otomatis"><datalist id="aid-ml">${((c&&(c.all||c.list))||[]).slice(0,600).map(m=>'<option value="'+h(m)+'">').join('')}</datalist></div>
  <div class="field"><label class="label">Header autentikasi kustom (opsional)</label><input id="aid-hd" class="input" type="text" autocomplete="off" value="${h(d.hdr||(c&&c.hdr)||'')}" placeholder="kosong = Bearer. Contoh: api-key  atau  Authorization: Token"></div>
- <div class="field"><label class="label">Proxy CORS (opsional)</label><input id="aid-px" class="input" type="text" autocomplete="off" value="${h(pxGet())}" placeholder="https://worker-anda.workers.dev (untuk NVIDIA NIM bila diblokir browser)"><div class="card-desc" style="margin-top:4px">NVIDIA NIM tidak mengizinkan panggilan langsung dari browser. <a href="#" onclick="aidWorker();return false">📋 Salin kode Worker</a> lalu deploy gratis di Cloudflare dan tempel alamatnya di sini.</div></div>
+ <div class="field"><label class="label">Proxy CORS (opsional)</label><input id="aid-px" class="input" type="text" autocomplete="off" value="${h(pxGet())}" placeholder="https://worker-anda.workers.dev (untuk NVIDIA NIM bila diblokir browser)"><div class="card-desc" style="margin-top:4px">Untuk penyedia yang memblokir browser. <a href="#" onclick="aidWorker();return false">📋 Salin kode Worker</a></div></div>
  <div class="card-desc" style="margin:8px 0;min-height:18px">${busy||msg?h(msg):(c?'✅ '+h(pn)+' · '+h(c.model)+(c.warn?' ⚠️ '+h(c.warn):''):'')}</div>
  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-sm btn-primary" onclick="aidGo()" ${busy?'disabled':''}>🔌 Hubungkan</button>${c?'<button class="btn btn-sm" onclick="aidTest()">🧪 Tes</button><button class="btn btn-sm" onclick="aidDel()">🗑 Hapus</button>':''}</div>`}
 const paint=()=>{const e=$('aid-card');if(e)e.innerHTML=inner()};
