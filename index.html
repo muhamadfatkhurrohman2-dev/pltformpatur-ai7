@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8"><meta name="tg-build" content="2026-12-20.3">
+<meta charset="UTF-8"><meta name="tg-build" content="2026-12-20.4">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%20width%3D%22100%25%22%20height%3D%22100%25%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22fo%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%237c3aed%22/%3E%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%23db2777%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23f59e0b%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2217%22%20fill%3D%22url%28%23fo%29%22/%3E%3Cpath%20d%3D%22M19%2049V16h27M19%2032h19%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Ccircle%20cx%3D%2244%22%20cy%3D%2245%22%20r%3D%226%22%20fill%3D%22%23fde68a%22/%3E%3C/svg%3E">
 <meta name="theme-color" content="#06080f">
@@ -6748,26 +6748,32 @@ const TH={
  sakuran:mkTheme('Sakura Malam','dark','#120812','#f472b6','#22d3ee','#f9a8d4','sakura','Sakura di malam hari')};
 const FXN={prism:'Prisma',neon:'Neon',argon:'Partikel',hydrogen:'Gelembung',mono:'Gelombang titik',sakura:'Sakura',none:'Tanpa gerak'};
 const PETS={none:'Tidak ada',kucing:'Kucing',robot:'Robot',hantu:'Hantu',slime:'Slime'};
-const TS0={theme:'obsidian',fx:true,speed:1,pet:'none',custom:{mode:'dark',base:'#0b0b14',a1:'#8b5cf6',a2:'#22d3ee',fx:'prism'}};
+const TS0={theme:'obsidian',fx:true,speed:1,pet:'none',glass:.68,img:'',imgDim:.45,imgBlur:0,custom:{mode:'dark',base:'#0b0b14',a1:'#8b5cf6',a2:'#22d3ee',fx:'prism'}};
 let TS=Object.assign({},TS0,ST.get('tg_theme_v9',{}));TS.custom=Object.assign({},TS0.custom,TS.custom||{});
-const curTheme=()=>{if(TS.theme==='custom'){const c=TS.custom;return mkTheme('Tema Saya',c.mode,c.base,c.a1,c.a2,null,c.fx,'Buatan sendiri')}return TH[TS.theme]||TH.obsidian};
+const lumi=h=>{const [r,g,b]=hx2(h);return(.299*r+.587*g+.114*b)/255};
+const curTheme=()=>{if(TS.theme==='custom'){const c=TS.custom;return mkTheme('Tema Saya',lumi(c.base)>.55?'light':'dark',c.base,c.a1,c.a2,null,c.fx,'Buatan sendiri')}return TH[TS.theme]||TH.obsidian};
 if(!TH[TS.theme]&&TS.theme!=='custom')TS.theme='obsidian';
 try{if(matchMedia('(prefers-reduced-motion: reduce)').matches&&!localStorage.getItem('tg_theme_v9'))TS.fx=false}catch(e){}
 function applyTheme(){const t=curTheme(),L=t.mode==='light';let el=g('tg-theme');if(!el){el=document.createElement('style');el.id='tg-theme';document.head.appendChild(el)}
- el.textContent=`:root{--bg:${t.bg[0]};--bg2:${t.bg[1]};--bg3:${t.bg[2]};--panel:${t.p[0]};--panel2:${t.p[1]};--panel3:${t.p[2]};--panel4:${t.p[3]};--border:${t.b[0]};--border2:${t.b[1]};--border3:${t.b[2]};--accent:${t.a[0]};--accent2:${t.a[1]};--accent3:${t.a[2]};--grad:linear-gradient(135deg,${t.a[0]},${t.a[1]});${L?'--text:#0f1b33;--text2:#24324f;--text3:#3a4a69;--dim:#57678a;--dim2:#7585a6;--dim3:#9aa8c4;--green2:#15803d;--red2:#dc2626;--amber2:#b45309;--purple2:#7c3aed;':''}color-scheme:${t.mode}}
-body{background:${L?`linear-gradient(180deg,${t.bg[0]},${t.bg[1]})`:`radial-gradient(1400px 900px at 85% -10%,${t.p[2]} 0%,transparent 55%),var(--bg)`}!important;color:var(--text)}
-.sidebar{background:${L?'rgba(255,255,255,.72)':`linear-gradient(180deg,${rgba(t.p[0],.82)},${rgba(t.bg[1],.78)})`}!important;backdrop-filter:blur(14px)}
-.topbar{background:${rgba(t.bg[0],L?.6:.55)}!important;backdrop-filter:blur(14px)}
-.card,.team-card{background:linear-gradient(160deg,${rgba(t.p[1],.70)},${rgba(t.p[0],.64)})!important;backdrop-filter:blur(8px);transition:transform .25s,box-shadow .25s}
+ el.textContent=`:root{--bg:${t.bg[0]};--bg2:${t.bg[1]};--bg3:${t.bg[2]};--panel:${t.p[0]};--panel2:${t.p[1]};--panel3:${t.p[2]};--panel4:${t.p[3]};--border:${t.b[0]};--border2:${t.b[1]};--border3:${t.b[2]};--accent:${t.a[0]};--accent2:${t.a[1]};--accent3:${t.a[2]};--grad:linear-gradient(135deg,${t.a[0]},${t.a[1]});${L?'--text:#0f1b33;--text2:#1e2c48;--text3:#34456a;--dim:#4a5b80;--dim2:#5d6e92;--dim3:#8493b3;--green2:#15803d;--red2:#dc2626;--amber2:#b45309;--purple2:#7c3aed;':'--text:#f3f6fd;--text2:#dbe3f2;--text3:#bcc8de;--dim:#a2b0cb;--dim2:#8795b4;--dim3:#66749a;'}color-scheme:${t.mode};--glass:${TS.glass}}
+html{background:${L?`linear-gradient(180deg,${t.bg[0]},${t.bg[1]})`:`radial-gradient(1400px 900px at 85% -10%,${t.p[2]} 0%,transparent 55%),${t.bg[0]}`}!important}
+body{background:transparent!important;color:var(--text)}
+.brand-name,.page-title,.card-title,h1,h2,h3{color:var(--text)}.brand-sub,.page-sub,.clock,.side-footer{color:var(--dim)!important}.nav-section{color:var(--dim2)!important}.nav-item{color:var(--text2)!important}.nav-item:hover,.nav-item.active{color:var(--text)!important;background:${rgba(t.a[0],L?.12:.16)}!important}.nav-item.active{box-shadow:inset 0 0 0 1px ${rgba(t.a[0],.35)}}.chip{color:var(--text2)!important;background:${rgba(L?'#ffffff':t.p[1],.55)}!important}.card-desc,.label{color:var(--text3)}
+#tg-bgimg{position:fixed;inset:-20px;z-index:-2;pointer-events:none;background:${TS.img?`linear-gradient(${rgba(t.bg[0],TS.imgDim)},${rgba(t.bg[0],TS.imgDim)}),url(${TS.img}) center/cover no-repeat`:'none'};filter:blur(${TS.imgBlur}px);display:${TS.img?'block':'none'}}
+.sidebar{background:${L?rgba('#ffffff',Math.max(.2,TS.glass-.1)):`linear-gradient(180deg,${rgba(t.p[0],Math.max(.2,TS.glass-.05))},${rgba(t.bg[1],Math.max(.2,TS.glass-.1))})`}!important;backdrop-filter:blur(16px) saturate(1.3)}
+.topbar{background:${rgba(t.bg[0],Math.max(.15,TS.glass-.2))}!important;backdrop-filter:blur(16px) saturate(1.3)}
+.card,.team-card{background:linear-gradient(160deg,${rgba(t.p[1],TS.glass)},${rgba(t.p[0],Math.max(.15,TS.glass-.06))})!important;backdrop-filter:blur(12px) saturate(1.25);transition:transform .25s,box-shadow .25s}
 .card:hover{box-shadow:0 10px 34px ${rgba(t.a[0],L?.16:.22)}}
-.modal,.onboarding-card{background:linear-gradient(160deg,var(--panel2),var(--panel))!important}
+.modal,.onboarding-card{background:linear-gradient(160deg,${rgba(t.p[1],.93)},${rgba(t.p[0],.9)})!important;backdrop-filter:blur(18px)}
+#lg{background:${rgba(t.bg[0],Math.max(.15,TS.glass-.25))}!important;backdrop-filter:blur(10px);color:var(--text)!important}#lg input,#lg button{background:${rgba(t.p[0],.6)}!important;color:var(--text)!important;border-color:var(--border2)!important}#lg button.main{background:var(--grad)!important;color:#fff!important;border:0!important}#lg h2{color:var(--text)}
 .input,select.input,textarea.input{background:${L?'rgba(255,255,255,.85)':'rgba(255,255,255,.05)'}!important;color:var(--text)!important}
 .btn-primary{background:var(--grad)!important;box-shadow:0 4px 18px ${rgba(t.a[0],.35)}}
 .codebox{background:var(--bg3)!important;color:var(--text2)}
 ${L?'.btn-primary,.brand-logo,.pipe-step.active .pipe-num{color:#fff!important}.nav-item:hover{background:rgba(0,0,0,.05)}::-webkit-scrollbar-thumb{background:#c3cfe3}':''}
 #tg-fx{position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;pointer-events:none}
 #tg-pet{position:fixed;bottom:4px;left:0;z-index:50;width:48px;height:48px;image-rendering:pixelated;cursor:pointer}
-#tg-th{position:fixed;top:60px;right:16px;z-index:9999;background:var(--panel2);border:1px solid var(--border2);border-radius:16px;padding:14px;box-shadow:var(--sh-lg);width:340px;max-height:80vh;overflow:auto;display:none}
+#tg-thl{position:fixed;top:14px;right:14px;z-index:2147483647;display:none}#lg:not([hidden])~#tg-thl{display:block}
+#tg-th{position:fixed;top:60px;right:16px;z-index:2147483647;background:var(--panel2);border:1px solid var(--border2);border-radius:16px;padding:14px;box-shadow:var(--sh-lg);width:340px;max-height:80vh;overflow:auto;display:none}
 .thg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.thc{border:2px solid var(--border);border-radius:12px;padding:0;overflow:hidden;cursor:pointer;background:var(--panel);text-align:left;color:var(--text)}.thc.on{border-color:var(--accent)}
 .thc i{display:block;height:44px}.thc b{display:block;font-size:12px;padding:6px 8px 0}.thc small{display:block;font-size:10.5px;padding:0 8px 7px;opacity:.7}
 .throw{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12px}.throw input[type=color]{width:34px;height:26px;padding:0;border:0;background:none}`;
@@ -6777,15 +6783,23 @@ const themeHTML=()=>{const t=curTheme(),sw=k=>{const x=TH[k];return`<button clas
  return`<div class="thg">${Object.keys(TH).map(sw).join('')}</div>
  <div class="throw"><label><input type="checkbox" ${TS.fx?'checked':''} onchange="tgThemeOpt('fx',this.checked)"> Animasi latar</label><span style="flex:1"></span><span>Kecepatan</span><input type="range" min=".3" max="2.5" step=".1" value="${TS.speed}" style="width:100px" oninput="tgThemeOpt('speed',+this.value)"></div>
  <div class="throw"><span>Teman pixel</span><select class="input" style="flex:1;padding:4px 8px" onchange="tgThemeOpt('pet',this.value)">${Object.entries(PETS).map(([k,v])=>`<option value="${k}" ${TS.pet===k?'selected':''}>${v}</option>`).join('')}</select></div>
+ <div style="margin-top:12px;border-top:1px solid var(--border);padding-top:10px"><b style="font-size:12.5px">🖼 Gambar latar sendiri</b>
+ <div class="throw"><button class="btn btn-sm" onclick="tgImgPick()">📁 Pilih gambar</button>${TS.img?'<button class="btn btn-sm" onclick="tgImgDel()">🗑 Hapus</button>':'<span style="opacity:.7">belum ada</span>'}</div>
+ <div class="throw"><span style="width:96px">Redup gambar</span><input type="range" min="0" max=".9" step=".05" value="${TS.imgDim}" style="flex:1" oninput="tgThemeOpt('imgDim',+this.value)"></div>
+ <div class="throw"><span style="width:96px">Kabur gambar</span><input type="range" min="0" max="20" step="1" value="${TS.imgBlur}" style="flex:1" oninput="tgThemeOpt('imgBlur',+this.value)"></div>
+ <div class="throw"><span style="width:96px">Kaca panel</span><input type="range" min=".15" max="1" step=".05" value="${TS.glass}" style="flex:1" oninput="tgThemeOpt('glass',+this.value)"></div></div>
  <div style="margin-top:12px;border-top:1px solid var(--border);padding-top:10px"><b style="font-size:12.5px">🎛 Buat tema sendiri</b>
- <div class="throw"><span style="width:64px">Mode</span><select class="input" id="tc-mode" style="flex:1;padding:4px 8px"><option value="dark" ${c.mode==='dark'?'selected':''}>Gelap</option><option value="light" ${c.mode==='light'?'selected':''}>Terang</option></select></div>
- <div class="throw"><span style="width:64px">Latar</span><input type="color" id="tc-base" value="${c.base}"><span style="width:50px;margin-left:6px">Warna 1</span><input type="color" id="tc-a1" value="${c.a1}"><span style="width:50px;margin-left:6px">Warna 2</span><input type="color" id="tc-a2" value="${c.a2}"></div>
+  <div class="throw"><span style="width:64px">Latar</span><input type="color" id="tc-base" value="${c.base}"><span style="width:50px;margin-left:6px">Warna 1</span><input type="color" id="tc-a1" value="${c.a1}"><span style="width:50px;margin-left:6px">Warna 2</span><input type="color" id="tc-a2" value="${c.a2}"></div>
  <div class="throw"><span style="width:64px">Gerak</span><select class="input" id="tc-fx" style="flex:1;padding:4px 8px">${Object.entries(FXN).map(([k,v])=>`<option value="${k}" ${c.fx===k?'selected':''}>${v}</option>`).join('')}</select></div>
  <button class="btn btn-sm btn-primary" style="margin-top:10px;width:100%" onclick="tgCustom()">Pakai tema ini${TS.theme==='custom'?' (aktif)':''}</button></div>`};
 const themePanel=()=>{const p=g('tg-th');if(p)p.innerHTML='<b style="font-size:13px">Tema tampilan</b><div style="margin-top:8px">'+themeHTML()+'</div>';const a=g('ad-th');if(a)a.innerHTML=themeHTML()};
 window.tgTheme=function(){TS.theme=arguments[arguments.length-1];applyTheme();themePanel()};
-window.tgThemeOpt=(k,v)=>{TS[k]=v;if(k==='fx'||k==='speed'||k==='pet'){ST.set('tg_theme_v9',TS);fxApply();if(k==='fx')themePanel()}};
-window.tgCustom=()=>{TS.custom={mode:g('tc-mode').value,base:g('tc-base').value,a1:g('tc-a1').value,a2:g('tc-a2').value,fx:g('tc-fx').value};TS.theme='custom';applyTheme();themePanel()};
+window.tgThemeOpt=(k,v)=>{TS[k]=v;if(k==='fx'||k==='speed'||k==='pet'){ST.set('tg_theme_v9',TS);fxApply();if(k==='fx')themePanel()}else if(k==='glass'||k==='imgDim'||k==='imgBlur'){clearTimeout(window.__thT);window.__thT=setTimeout(applyTheme,60)}};
+window.tgImgPick=()=>{const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=()=>{const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,1920/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);let q=.85,d=c.toDataURL('image/jpeg',q);while(d.length>1800000&&q>.35){q-=.15;d=c.toDataURL('image/jpeg',q)}
+  try{localStorage.setItem('tg_theme_img_test',d.slice(0,10));localStorage.removeItem('tg_theme_img_test');localStorage.setItem('tg_theme_v9',JSON.stringify(Object.assign({},TS,{img:d})))}catch(e){tt('Gambar terlalu besar','Pilih gambar yang lebih kecil.','warn');return}
+  TS.img=d;applyTheme();themePanel();tt('Gambar dipasang','Atur redup, kabur, dan kaca panel di panel tema.')};im.onerror=()=>tt('Bukan gambar','File tidak bisa dibaca sebagai gambar.','warn');im.src=r.result};r.readAsDataURL(f)};i.click()};
+window.tgImgDel=()=>{TS.img='';applyTheme();themePanel()};
+window.tgCustom=()=>{TS.custom={mode:'dark',base:g('tc-base').value,a1:g('tc-a1').value,a2:g('tc-a2').value,fx:g('tc-fx').value};TS.theme='custom';applyTheme();themePanel()};
 (function(){const tr=document.querySelector('.top-right');if(!tr)return;tr.insertAdjacentHTML('afterbegin','<button class="btn btn-sm btn-ghost" id="tg-thb" title="Ganti tema">🎨</button>');const p=document.createElement('div');p.id='tg-th';document.body.appendChild(p);
  g('tg-thb').onclick=e=>{e.stopPropagation();themePanel();p.style.display=p.style.display==='block'?'none':'block'};document.addEventListener('mousedown',e=>{if(!p.contains(e.target)&&e.target.id!=='tg-thb')p.style.display='none'})})();
 /* mesin animasi latar (canvas) */
@@ -6833,6 +6847,8 @@ function petLoop(ts){pet.raf=requestAnimationFrame(petLoop);if(document.hidden||
 function petApply(){if(TS.pet==='none'||!SPR[TS.pet]){if(pet.raf)cancelAnimationFrame(pet.raf);pet.raf=0;if(pet.el){pet.el.remove();pet.el=null}return}
  if(!pet.el){const c=document.createElement('canvas');c.id='tg-pet';c.width=16;c.height=16;c.title='Klik aku!';c.onclick=()=>{pet.jump=1};document.body.appendChild(c);pet.el=c}
  if(!pet.raf)pet.raf=requestAnimationFrame(petLoop)}
+if(!g('tg-bgimg')){const d=document.createElement('div');d.id='tg-bgimg';document.body.prepend(d)}
+if(!g('tg-thl')){const b=document.createElement('button');b.id='tg-thl';b.className='btn btn-sm';b.textContent='🎨 Tema';b.onclick=e=>{e.stopPropagation();const p=g('tg-th');themePanel();p.style.display=p.style.display==='block'?'none':'block'};document.body.appendChild(b)}
 applyTheme();
 
 /* ═════ 2. BRANDING: logo, subjudul, label menu, ganti teks ═════ */
