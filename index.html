@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8"><meta name="tg-build" content="2026-12-23.1">
+<meta charset="UTF-8"><meta name="tg-build" content="2026-12-23.4">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%20width%3D%22100%25%22%20height%3D%22100%25%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22fo%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%237c3aed%22/%3E%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%23db2777%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23f59e0b%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2217%22%20fill%3D%22url%28%23fo%29%22/%3E%3Cpath%20d%3D%22M19%2049V16h27M19%2032h19%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Ccircle%20cx%3D%2244%22%20cy%3D%2245%22%20r%3D%226%22%20fill%3D%22%23fde68a%22/%3E%3C/svg%3E">
 <meta name="theme-color" content="#06080f">
@@ -3898,15 +3898,16 @@ window.createFilmPlayer=function(canvas,tpl){const c=canvas.getContext('2d');can
 function record(tpl,onp){return Promise.resolve(window.__pref&&__pref(tpl)).then(()=>record0(tpl,onp))}
 function record0(tpl,onp){return new Promise((res,rej)=>{
  if(!window.MediaRecorder)return rej(new Error('Browser tidak mendukung perekaman. Gunakan Chrome/Edge terbaru.'));
+ const lim=window.TG_PLAN?TG_PLAN.videoCheck(tpl):'';if(lim)return rej(new Error(lim));
  Aud.init();Aud.rec=true;Aud.setSpk();try{speechSynthesis.cancel()}catch(e){}
  const cv=document.createElement('canvas');cv.width=VIDEO_W;cv.height=VIDEO_H;const c=cv.getContext('2d'),st=cv.captureStream(30);
  Aud.dest.stream.getAudioTracks().forEach(k=>st.addTrack(k));
  const mt=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(m=>MediaRecorder.isTypeSupported(m))||'';
- const rec=new MediaRecorder(st,mt?{mimeType:mt,videoBitsPerSecond:4e6,audioBitsPerSecond:128e3}:{}),ch=[];
+ const rec=new MediaRecorder(st,mt?{mimeType:mt,videoBitsPerSecond:window.TG_PLAN?TG_PLAN.bitrate():4e6,audioBitsPerSecond:128e3}:{}),ch=[];
  rec.ondataavailable=e=>e.data.size&&ch.push(e.data);
- rec.onstop=()=>{Aud.stop();Aud.rec=false;Aud.setSpk();const ty=rec.mimeType||mt;res({blob:new Blob(ch,{type:ty}),ext:/mp4/.test(ty)?'mp4':'webm'});};
+ rec.onstop=()=>{Aud.stop();Aud.rec=false;Aud.setSpk();const ty=rec.mimeType||mt;if(window.TG_PLAN)TG_PLAN.videoDone();res({blob:new Blob(ch,{type:ty}),ext:/mp4/.test(ty)?'mp4':'webm'});};
  rec.onerror=e=>rej(e.error||e);let last=-1;const t0=performance.now();Aud.start();rec.start(500);
- (function loop(){const e=(performance.now()-t0)/1000;if(e>=tpl.duration){rec.stop();return;}const i=drawFrame(c,tpl,e);
+ (function loop(){const e=(performance.now()-t0)/1000;if(e>=tpl.duration){rec.stop();return;}const i=drawFrame(c,tpl,e);if(window.TG_PLAN)TG_PLAN.watermark(c);
   if(i!==last){last=i;Aud.cue(tpl.scenes[i]);}onp(e/tpl.duration);requestAnimationFrame(loop);})();});}
 
 /* ───────── PUBLISH / DOWNLOAD / INSTAGRAM ───────── */
@@ -4980,17 +4981,17 @@ async function work(j){
     else if(DOCT[j.type]){out=await docWork(j)}
     else if(j.type==='rencana'){out=await rencanaHarian(j)}
     else{
-     const o=ST[j.type][4],im=window.__img&&__img[j.id];let req=PR(j),notes='';
-     if(THINK.includes(j.type)){j.note='🧠 Menganalisis dan menyusun rencana kerja…';paint();
+     const paid=!window.TG_PLAN||TG_PLAN.has('deep'),o=(paid||j.type==='berita')?ST[j.type][4]:'',im=window.__img&&__img[j.id];let req=PR(j),notes='';
+     if(paid&&THINK.includes(j.type)){j.note='🧠 Menganalisis dan menyusun rencana kerja…';paint();
       try{notes=await thinkPass(j,req,o,im)}catch(e){notes=''}
       if(notes){req+='\n\n=== CATATAN KERJA (hasil analisis, perhitungan, dan kerangka; jadikan landasan, perbaiki bila menemukan kesalahan, dan JANGAN menyalin catatan ini apa adanya) ===\n'+notes;j.thought=1}
       j.note='✍️ Menulis hasil akhir…';paint()}
      const ai=await tv().claude([{role:'user',content:req}],SYS+RIGOR,j.fmt==='txt'?6000:8000,{web:o==='web'&&!notes,tools:o,timeout:170000,img:im});
      out=String(ai||'').replace(/^\s*```(?:markdown|md)?\s*\n([\s\S]*?)\n```\s*$/,'$1').trim();
     }
-    if(out&&AUD.includes(j.type)){j.note='🔎 Memeriksa ulang angka dan klaim…';paint();try{const o2=await auditPass(j,out,PR(j),window.__img&&__img[j.id]);if(o2!==out){out=o2;j.audited=1}}catch(e){}}
+    if(out&&AUD.includes(j.type)&&(!window.TG_PLAN||TG_PLAN.has('deep'))){j.note='🔎 Memeriksa ulang angka dan klaim…';paint();try{const o2=await auditPass(j,out,PR(j),window.__img&&__img[j.id]);if(o2!==out){out=o2;j.audited=1}}catch(e){}}
     if(j.type==='csv'&&out)out=csvReport(j.detail).md+'\n\n---\n\n## Wawasan AI\n'+out.replace(/^#\s+.*\n/,'');
-    if(out)note='🤖 Dihasilkan AI'+(j.thought?' · dianalisis bertahap':'')+(j.audited?' · sudah diperiksa ulang':'')+(j.type==='cv_template'?' · '+cvName(j.cvTpl):'')+((j.fmt==='pptx')?' · template '+pptName(j.tpl||0)+(themeOf(j.title+' '+(j.detail||'').slice(0,500))?' (tema '+themeOf(j.title+' '+(j.detail||'').slice(0,500))[0]+')':''):'')+(DOCT[j.type]?' · template '+DOCT[j.type].name:'')+(ST[j.type][4]==='web'?' · memakai data terkini dari web':'');
+    if(out)note='🤖 Dihasilkan AI'+(j.thought?' · dianalisis bertahap':'')+(j.audited?' · sudah diperiksa ulang':'')+(j.type==='cv_template'?' · '+cvName(j.cvTpl):'')+((j.fmt==='pptx')?' · template '+pptName(j.tpl||0)+(themeOf(j.title+' '+(j.detail||'').slice(0,500))?' (tema '+themeOf(j.title+' '+(j.detail||'').slice(0,500))[0]+')':''):'')+(DOCT[j.type]?' · template '+DOCT[j.type].name:'')+(ST[j.type][4]==='web'&&(j.type==='berita'||!window.TG_PLAN||TG_PLAN.has('deep'))?' · memakai data terkini dari web':'');
    }catch(e){note='⚠️ AI gagal ('+String(e.message).slice(0,160)+'). Memakai generator lokal.';j.aiFailed=true}
   }else if(!hasAI()&&j.type!=='kompres')note='ℹ️ AI belum tersedia, memakai generator lokal';
   if(!out&&G[j.type])out=G[j.type](j.title,j.detail);
@@ -5085,12 +5086,15 @@ window.toolShow=toolShow;
 let curFmt='docx';
 window.jbRun=async()=>{const t=$('jb-t').value,n=$('jb-n').value.trim()||($('jb-t').value==='kompres'?'Kompres file':'');let d=$('jb-d').value;const fs=[...($('jb-f').files||[])];
  if(fs.length>15)return tt('Terlalu banyak file','Maksimal 15 file sekali jalan.','warn');
+ if(window.TG_PLAN&&(TG_PLAN.jobNeed(t)!=='free'&&!TG_PLAN.jobOk(t,null,0)))return;
+ if(window.TG_PLAN&&fs.length>TG_PLAN.left('jobFiles')){tgUpgrade('patur-pro','Kuota unggah file hari ini tidak cukup untuk '+fs.length+' file.');return}
  let img=null,tab=[];
  if(t==='kompres'&&!fs.length)return tt('Pilih file','Unggah file yang ingin dikecilkan.','warn');
  if(fs.length&&t!=='kompres'){try{tt('Membaca '+fs.length+' file...','Mohon tunggu.');const r=await readFiles(fs,t);d=(d?d+'\n\n':'')+r.text;img=r.imgs.length?r.imgs:null;tab=r.tab}catch(e){return tt('File tidak terbaca',e.message,'warn')}}
  if(!n)return tt('Judul belum diisi','Tuliskan judul, topik, atau pertanyaan.','warn');
  if(t==='csv'&&!csvParse(d))return tt('Data belum ada','Tempel data CSV (header + isi) atau unggah file.','warn');
  if(t==='cv_analisis'&&!d.trim()&&!img)return tt('Data CV belum ada','Unggah CV (PDF, Word, atau foto) atau tempel isinya.','warn');
+ if(window.TG_PLAN&&!TG_PLAN.jobOk(t,curFmt,fs.length))return;
  const j={id:'j'+Date.now().toString(36),type:t,fmt:curFmt,title:n,detail:d,steps:ST[t][2].map(([a,b])=>({name:a,member:b})),currentStep:0,status:'running',createdAt:Date.now(),rating:0,comments:[],result:'',tpl:(+($('jb-tpl')||{value:-1}).value>=0)?+$('jb-tpl').value:pickTpl(n+' '+d.slice(0,500)),cvTpl:t==='cv_template'?(+$('jb-cv').value>=0?+$('jb-cv').value:cvPick(n+' '+d.slice(0,800))):-1};
  if(t==='kompres'){(window.__kf=window.__kf||{})[j.id]=fs;j.level=($('jb-q')||{}).value||'seimbang'}
  if(j.cvTpl<0&&t==='cv_template')j.cvTpl=Math.floor(Math.random()*CV_N);
@@ -5125,14 +5129,15 @@ function paint(){const l=$('jb-list');if(!l)return;state.jobs=(state.jobs||[]).f
  l.innerHTML=state.jobs.length?state.jobs.map(j=>{const T0=ST[j.type]||ST.tanya,run=j.status==='running',dn=j.status==='done',p=Math.min(97,Math.round(j.currentStep/j.steps.length*100)),F=FMT[j.fmt||'txt'];
   return `<div class="tk-job"><div class="tk-job-h"><span class="tk-ic">${T0[1]}</span><div class="tk-job-t"><b>${E(j.title)}</b><span>${E(T0[0])} · ${F[2]} ${F[0]}${dn&&j.note?' · '+E(j.note):''}</span></div><span class="pill ${dn?'pill-done':'pill-run'}">${dn?'Selesai':run?p+'%':'Tertunda'}</span></div>
   ${run?`<div class="tk-bar"><i style="width:${p}%"></i></div><div class="tk-step">${E(j.note||(j.steps[Math.min(j.currentStep,j.steps.length-1)].name+'…'))}</div>`:''}
-  ${dn?`<div class="tk-act"><button class="btn btn-sm btn-primary" onclick="jbView('${j.id}')">👁 Buka</button>${fmtKeys(j).map(k=>`<button class="btn btn-sm ${k===j.fmt?'btn-green':''}" onclick="jbDl('${j.id}','${k}')" title="Unduh ${FMT[k][0]}">${FMT[k][2]} ${FMT[k][1]}</button>`).join('')}${j.aiFailed&&hasAI()?`<button class="btn btn-sm btn-amber" onclick="jbRetry('${j.id}')">🔄 Coba lagi dengan AI</button>`:''}<button class="btn btn-sm btn-ghost" onclick="jbDel('${j.id}')">🗑</button></div>`:(!run?`<div class="tk-act"><button class="btn btn-sm" onclick="jbRetry('${j.id}')">🔄 Ulangi</button><button class="btn btn-sm btn-ghost" onclick="jbDel('${j.id}')">🗑</button></div>`:'')}</div>`}).join(''):'<p class="card-desc">Belum ada hasil. Mulai tugas pertama Anda di formulir.</p>'}
+  ${dn?`<div class="tk-act"><button class="btn btn-sm btn-primary" onclick="jbView('${j.id}')">👁 Buka</button>${fmtKeys(j).map(k=>`<button class="btn btn-sm ${k===j.fmt?'btn-green':''}" onclick="jbDl('${j.id}','${k}')" title="Unduh ${FMT[k][0]}">${FMT[k][2]} ${FMT[k][1]}${window.TG_PLAN?TG_PLAN.fmtLock(k):''}</button>`).join('')}${j.aiFailed&&hasAI()?`<button class="btn btn-sm btn-amber" onclick="jbRetry('${j.id}')">🔄 Coba lagi dengan AI</button>`:''}<button class="btn btn-sm btn-ghost" onclick="jbDel('${j.id}')">🗑</button></div>`:(!run?`<div class="tk-act"><button class="btn btn-sm" onclick="jbRetry('${j.id}')">🔄 Ulangi</button><button class="btn btn-sm btn-ghost" onclick="jbDel('${j.id}')">🗑</button></div>`:'')}</div>`}).join(''):'<p class="card-desc">Belum ada hasil. Mulai tugas pertama Anda di formulir.</p>'}
 window.jbFmt=k=>{curFmt=k;document.querySelectorAll('#jb-fmt .tk-chip').forEach(b=>b.classList.toggle('on',b.dataset.k===k));{const w=$('jb-tplw');if(w)w.style.display=k==='pptx'?'':'none'}};
-window.jbType=()=>{const t=$('jb-t').value;toolShow(t);{const w=$('jb-docw'),K=DOCT[t];if(w){w.style.display=K?'':'none';w.innerHTML=K?docFieldsHtml(t):''}}{const w=$('jb-cvw');if(w)w.style.display=t==='cv_template'?'':'none';const q=$('jb-qw');if(q)q.style.display=t==='kompres'?'':'none';document.querySelectorAll('#jb-fmt .tk-chip').forEach(b=>b.style.display=(b.dataset.k==='zip')===(t==='kompres')?'':'none')}$('jb-n').placeholder=HINT[t]||'';jbFmt(ST[t][3]);const d=$('jb-dw');if(d)d.querySelector('label').textContent=t==='csv'?'Data CSV (tempel di sini atau unggah file)':'Detail tambahan (opsional)'};
+window.jbFmtPick=k=>jbFmt(k);window.jbRepaint=()=>paint();
+window.jbType=()=>{const t=$('jb-t').value;toolShow(t);{const w=$('jb-docw'),K=DOCT[t];if(w){w.style.display=K?'':'none';w.innerHTML=K?docFieldsHtml(t):''}}{const w=$('jb-cvw');if(w)w.style.display=t==='cv_template'?'':'none';const q=$('jb-qw');if(q)q.style.display=t==='kompres'?'':'none';document.querySelectorAll('#jb-fmt .tk-chip').forEach(b=>b.style.display=(b.dataset.k==='zip')===(t==='kompres')?'':'none')}$('jb-n').placeholder=HINT[t]||'';jbFmt(window.TG_PLAN?TG_PLAN.bestFmt(ST[t][3]):ST[t][3]);const d=$('jb-dw');if(d)d.querySelector('label').textContent=t==='csv'?'Data CSV (tempel di sini atau unggah file)':'Detail tambahan (opsional)'};
 const aiNote=()=>hasAI()?'✅ AI aktif. Jawaban disusun penuh oleh AI.':'ℹ️ AI belum terhubung (admin dapat mengisi API key di Dashboard). Tugas memakai generator lokal.';
 const view=()=>`<div class="tk-wrap"><div class="card tk-form"><div class="card-title">🧰 Pusat Tugas</div><p class="card-desc">Pilih tugas, tulis permintaan, lalu unduh hasilnya.</p>
 <div class="field" style="margin-top:14px"><label class="label">Jenis tugas</label><select class="input" id="jb-t" onchange="jbType()">${Object.entries(ST).map(([k,v])=>`<option value="${k}">${v[1]} ${v[0]}</option>`).join('')}</select></div>
 <div id="jb-tool" style="display:none"></div>
-<div class="field tk-gen"><label class="label">Format hasil utama</label><div class="tk-fmt" id="jb-fmt">${Object.entries(FMT).map(([k,v])=>`<button type="button" class="tk-chip ${k===curFmt?'on':''}" data-k="${k}" onclick="jbFmt('${k}')">${v[2]} ${v[0]}<small>${v[1]}</small></button>`).join('')}</div></div>
+<div class="field tk-gen"><label class="label">Format hasil utama</label><div class="tk-fmt" id="jb-fmt">${Object.entries(FMT).map(([k,v])=>`<button type="button" class="tk-chip ${k===curFmt?'on':''}" data-k="${k}" onclick="jbFmtPick('${k}')">${v[2]} ${v[0]}<small>${v[1]}</small></button>`).join('')}</div></div>
 <div class="field" id="jb-tplw" style="display:none"><label class="label">Template PowerPoint</label><select class="input" id="jb-tpl"><option value="-1">Otomatis, sesuai tema (disarankan)</option>${Array.from({length:PPT_N},(_,i)=>`<option value="${i}">${i+1}. ${pptName(i)}</option>`).join('')}</select></div>
 <div class="field" id="jb-cvw" style="display:none"><label class="label">Template CV</label><select class="input" id="jb-cv"><option value="-1">Otomatis, sesuai bidang (disarankan)</option>${Array.from({length:CV_N},(_,i)=>`<option value="${i}">${i+1}. ${cvName(i)}</option>`).join('')}</select></div>
 <div id="jb-docw" style="display:none"></div>
@@ -5145,7 +5150,7 @@ window.jbView=id=>{const j=mine(id);if(!j)return;let o=$('jb-ov');if(!o){o=docum
  const T0=ST[j.type]||ST.tanya;
  o.innerHTML=`<div class="modal tk-modal"><div class="tk-mh"><h3>${T0[1]} ${E(j.title)}</h3><button class="btn btn-sm btn-ghost" onclick="document.getElementById('jb-ov').remove()">✕</button></div>
  <div class="md tk-md">${mdHtml(j.result)}</div>
- <div class="tk-act" style="margin-top:14px"><button class="btn btn-sm" onclick="navigator.clipboard.writeText(state.jobs.find(x=>x.id==='${j.id}').result).then(()=>toast('Berhasil disalin','Hasil tersalin.','ok'))">📋 Salin</button>${fmtKeys(j).map(k=>`<button class="btn btn-sm ${k===j.fmt?'btn-primary':''}" onclick="jbDl('${j.id}','${k}')">${FMT[k][2]} ${FMT[k][0]}</button>`).join('')}${j.type==='naskah'?`<button class="btn btn-sm btn-green" onclick="jbFilm('${j.id}')">🎬 Jadikan Film</button>`:''}</div>
+ <div class="tk-act" style="margin-top:14px"><button class="btn btn-sm" onclick="navigator.clipboard.writeText(state.jobs.find(x=>x.id==='${j.id}').result).then(()=>toast('Berhasil disalin','Hasil tersalin.','ok'))">📋 Salin</button>${fmtKeys(j).map(k=>`<button class="btn btn-sm ${k===j.fmt?'btn-primary':''}" onclick="jbDl('${j.id}','${k}')">${FMT[k][2]} ${FMT[k][0]}${window.TG_PLAN?TG_PLAN.fmtLock(k):''}</button>`).join('')}${j.type==='naskah'?`<button class="btn btn-sm btn-green" onclick="jbFilm('${j.id}')">🎬 Jadikan Film</button>`:''}</div>
  <div class="field" style="margin-top:14px"><label class="label">✨ Minta AI memperbaiki hasil ini</label><div style="display:flex;gap:8px"><input class="input" id="jb-rv" placeholder="contoh: buat lebih singkat / tambah ringkasan eksekutif / ubah nadanya lebih santai" onkeydown="if(event.key==='Enter')jbRevise('${j.id}')"><button class="btn btn-primary" id="jb-rvb" onclick="jbRevise('${j.id}')">Revisi</button></div></div>
  <div style="margin-top:6px">Penilaian: ${[1,2,3,4,5].map(n=>`<span style="cursor:pointer;font-size:24px;opacity:${n<=j.rating?1:.3}" onclick="jbRate('${j.id}',${n})">⭐</span>`).join('')}</div>
  <div style="margin-top:10px"><textarea class="input" id="jb-c" rows="2" placeholder="Tulis komentar…"></textarea><button class="btn btn-sm" onclick="jbCm('${j.id}')" style="margin-top:6px">💬 Kirim komentar</button></div>
@@ -5738,7 +5743,7 @@ async function synthRaw(text,who,p){const t=norm(text);try{return await synth0(t
 
 const actx=()=>(window.Aud&&Aud.c)||(window._pc||(window._pc=new (window.AudioContext||window.webkitAudioContext)()));
 const tnb=b=>String(b||'').trim().replace(/\/+$/,'').replace(/\/(chat\/completions|audio\/speech|audio\/synthesize)$/,'');
-const prov=()=>{if(window.MYVOICE&&MYVOICE.get()&&(!cfg.tts||cfg.tts==='auto'))return 'mine';const t=cfg.tts,ok={compat:()=>tnb(cfg.cpBase||cfg.aiBase),openai:()=>cfg.oaKey,gemini:()=>cfg.gmKey,gcloud:()=>cfg.gcKey,azure:()=>cfg.azKey,eleven:()=>cfg.elKey||window.TTS_API,nvidia:()=>!!(cfg.nvKey||tnb(cfg.nvBase))};
+const prov=()=>{if(window.TG_PLAN&&!TG_PLAN.has('voice'))return 'browser';if(window.MYVOICE&&MYVOICE.get()&&(!window.TG_PLAN||TG_PLAN.has('clone'))&&(!cfg.tts||cfg.tts==='auto'))return 'mine';const t=cfg.tts,ok={compat:()=>tnb(cfg.cpBase||cfg.aiBase),openai:()=>cfg.oaKey,gemini:()=>cfg.gmKey,gcloud:()=>cfg.gcKey,azure:()=>cfg.azKey,eleven:()=>cfg.elKey||window.TTS_API,nvidia:()=>!!(cfg.nvKey||tnb(cfg.nvBase))};
  if(t==='browser')return 'browser';if(!t||t==='auto'){for(const k of ['eleven','openai','gemini','gcloud','azure'])if(ok[k]())return k;if(cfg.cpKey&&ok.compat())return 'compat'}
  if(t&&t!=='auto'&&ok[t]&&ok[t]())return t;return (window.TTS_PROVIDER&&window.TTS_PROVIDER!=='browser'&&window.TTS_API)?'eleven':'browser'};/* v34: default suara browser (gratis, tanpa API key) */
 const pick=(l,m,w)=>{const i='PBKNGSM'.indexOf(w||'P');if(i<=0)return m;const r=l.filter(v=>v!==m);return r.length?r[(i-1)%r.length]:m};
@@ -6366,6 +6371,7 @@ document.addEventListener('paste',e=>{const i=g('pa-in');if(!i||document.activeE
 document.addEventListener('dragover',e=>{if(g('pa-root')&&e.dataTransfer&&[...e.dataTransfer.types].includes('Files'))e.preventDefault()});
 document.addEventListener('drop',e=>{const r=g('pa-root');if(!r||!r.contains(e.target))return;const fs=[...(e.dataTransfer&&e.dataTransfer.files||[])];if(fs.length){e.preventDefault();atts=atts.concat(fs).slice(0,10);attPaint()}});
 window.paSend=async txt=>{if(busy){paStop();return}const i=g('pa-in');let t=String(typeof txt==='string'?txt:(i?i.value:'')).trim();if(!t&&!atts.length)return;if(!t)t='Analisis lampiran ini dan jelaskan isinya.';
+ if(window.TG_PLAN&&!TG_PLAN.chatOk(atts.length))return;
  const msg={role:'user',content:t};
  if(atts.length){const fs=atts.slice();if(i){i.value='';autosize()}atts=[];attPaint();busy=true;mark();
   try{const st=g('pa-st');if(st)st.textContent='📎 Membaca lampiran…';const r=await window.tgReadFiles(fs,'patur');
@@ -6375,12 +6381,12 @@ window.paSend=async txt=>{if(busy){paStop();return}const i=g('pa-in');let t=Stri
  else if(i){i.value='';autosize()}
  SP.reset();stopMic();memLearn(t);chat.push(msg);run()};
 async function run(){const lu0=[...chat].reverse().find(m=>m.role==='user');if(paMode()==='agent'&&!(lu0&&lu0.files))return agentRun();chat.push({role:'assistant',content:'',pending:true});busy=true;ctl=new AbortController();const sg0=ctl.signal;paint();
- const prev=chat.slice(0,-1).filter(m=>!m.error).slice(-20),lastU=prev.map(m=>m.role).lastIndexOf('user'),hist=prev.map((m,ix)=>({role:m.role,content:(m.files&&ix!==lastU)?String(m.content).slice(0,6000):m.content})),imgsNow=(prev[lastU]&&prev[lastU].imgs)||null,hasF=!!(prev[lastU]&&prev[lastU].files),me=chat[chat.length-1];let full='';
+ const prev=chat.slice(0,-1).filter(m=>!m.error).slice(-(window.TG_PLAN?TG_PLAN.hist():20)),lastU=prev.map(m=>m.role).lastIndexOf('user'),hist=prev.map((m,ix)=>({role:m.role,content:(m.files&&ix!==lastU)?String(m.content).slice(0,6000):m.content})),imgsNow=(prev[lastU]&&prev[lastU].imgs)||null,hasF=!!(prev[lastU]&&prev[lastU].files),me=chat[chat.length-1];let full='';
  const q=String((hist[hist.length-1]||{}).content||''),lc=localCalc(q);
  if(lc){me.content=lc;delete me.pending;me.dur=me.t0?Date.now()-me.t0:0;busy=false;ctl=null;saveChat();paint();SP.feed(lc,true);setTimeout(()=>{if(!SP.playing&&!SP.q.length)SP.idle()},50);return}
  const hard=isHard(q)||(hist.length>2&&q.length<=40&&/^(lanjut|terus|kenapa|mengapa|jelaskan|contohnya|detail|rinci|lebih|maksud|bagaimana|kok|yang|itu|tadi)/i.test(q.trim())&&isHard((hist[hist.length-3]||{}).content));
  const dk=(window.TG_DOC&&TG_DOC.detect(q))||null;if(dk){me.doc=dk;me.dt=q}
- try{const cq=CODE_RX.test(q)||hasF;full=await claude(hist,sysChat(hard||!!dk||cq)+(dk?TG_DOC.guide(dk):''),dk?6000:(cq?6000:(hard?3500:1500)),{fast:!hard&&!dk&&!cq,web:needsWeb(q)||!!dk,img:imgsNow,signal:ctl.signal,onDelta:(d,all)=>{full=all;me.content=all;live(all);SP.feed(all,false)}});me.content=full;SP.feed(full,true)}
+ try{const cq=CODE_RX.test(q)||hasF;full=await claude(hist,sysChat(hard||!!dk||cq)+(dk?TG_DOC.guide(dk):''),dk?6000:(cq?6000:(hard?3500:1500)),{fast:!hard&&!dk&&!cq,web:(needsWeb(q)||!!dk)&&(!window.TG_PLAN||TG_PLAN.has('web')),img:imgsNow,signal:ctl.signal,onDelta:(d,all)=>{full=all;me.content=all;live(all);SP.feed(all,false)}});me.content=full;SP.feed(full,true)}
  catch(e){if((e&&e.name==='AbortError')||sg0.aborted){if(!full)chat.pop();else me.content=full}else if(full){me.content=full;SP.feed(full,true)}else{me.content='⚠️ '+(imgsNow&&/image|vision|multimodal|content/i.test(e.message)?'Model ini sepertinya tidak mendukung gambar. Pilih model yang bisa membaca gambar (mis. GPT-4o, Claude, Gemini) di menu API Key. ':'')+e.message;me.error=1}}
  delete me.pending;me.dur=me.t0?Date.now()-me.t0:0;busy=false;ctl=null;saveChat();paint();setTimeout(()=>{if(!SP.playing&&!SP.q.length)SP.idle()},50)}
 const docTitleOf=m=>String(m.dt||'').replace(/^(tolong\s+|bantu(in)?\s+)*(buat(kan)?|bikin|susun(kan)?|tulis(kan)?|siapkan|rancang)\s+(saya\s+|aku\s+)?(sebuah\s+)?(skripsi|laporan (kp|kerja prakt[ie]k|pkl|magang)|makalah( ilmiah)?|karya ilmiah|jurnal( ilmiah| penelitian)?|artikel ilmiah|naskah publikasi|proposal( kegiatan)?)\s*(tentang|mengenai|dengan judul|berjudul|:)?\s*/i,'').trim().slice(0,160)||'Judul belum diisi';
@@ -6538,7 +6544,7 @@ async function callTurn(t){
  chat.push({role:'user',content:t});chat.push({role:'assistant',content:'',pending:true});
  busy=true;ctl=new AbortController();const sg=ctl.signal;callUserTxt='';callCap('me',t);callSync();
  const me=chat[chat.length-1],hist=chat.slice(0,-1).filter(m=>!m.error).slice(-14).map(m=>({role:m.role,content:m.content}));let full='';
- try{full=await claude(hist,sysCall(),700,{fast:true,web:needsWeb(t),signal:ctl.signal,onDelta:(d,all)=>{full=all;me.content=all;callAiTxt=all;callCap('ai',all);SP.feed(all,false);callSync()}});me.content=full;callAiTxt=full;SP.feed(full,true)}
+ try{full=await claude(hist,sysCall(),700,{fast:true,web:needsWeb(t)&&(!window.TG_PLAN||TG_PLAN.has('web')),signal:ctl.signal,onDelta:(d,all)=>{full=all;me.content=all;callAiTxt=all;callCap('ai',all);SP.feed(all,false);callSync()}});me.content=full;callAiTxt=full;SP.feed(full,true)}
  catch(e){if((e&&e.name==='AbortError')||sg.aborted||myId!==callTurnId){if(!full){const i=chat.indexOf(me);if(i>=0)chat.splice(i,1)}else me.content=full}
   else if(full){me.content=full;SP.feed(full,true)}
   else{me.content='⚠️ '+e.message;me.error=1;callAiTxt='Maaf, ada gangguan. Coba ucapkan lagi ya.';callCap('ai',callAiTxt);SP.feed(callAiTxt,true)}}
@@ -8322,7 +8328,7 @@ const merge=(d,o)=>{const r=JSON.parse(JSON.stringify(d));const m=(a,b)=>{for(co
 let PR=merge(DEF_PRICE,lsG('tg_patur_price',null)),MD=merge(DEF_MODELS,lsG('tg_patur_models',null));
 const PLANS=['patur-free','patur-plus','patur-pro'],TK={'patur-free':'free','patur-plus':'plus','patur-pro':'pro'};
 const final=k=>{const p=PR[k];if(!p)return 0;let f=p.type==='nom'?p.price-(+p.disc||0):p.price*(1-Math.min(100,+p.disc||0)/100);return Math.max(0,Math.round(f))};
-let U={plan:'patur-free',status:'none',exp:0,req:null},unU=null,unR=null,picked=lsG('tg_patur_pick','');
+let lastT='free',U={plan:'patur-free',status:'none',exp:0,req:null},unU=null,unR=null,picked=lsG('tg_patur_pick','');
 const me=()=>window.auth&&window.auth.currentUser||null;
 const fsx=async()=>{const p=window.TG_FS;if(!p)throw new Error('Layanan cloud belum dimuat. Muat ulang halaman.');const f=await p;if(!f)throw new Error('Firestore tidak termuat.');return f};
 const tier=()=>{if(U.plan==='patur-free'||U.status!=='active')return 'free';if(U.exp&&U.exp<Date.now())return 'free';return TK[U.plan]||'free'};
@@ -8356,8 +8362,8 @@ const PW=window.TG_PATUR={
 function badgeHTML(){const t=tier(),n=MD[t].name,ex=t!=='free'&&U.exp?' · s/d '+new Date(U.exp).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'}):'';
  const sel=PW.on()?'<select class="up-sel" onchange="tgPlanPick(this.value)" aria-label="Model">'+['']. concat(aliases()).map(a=>'<option value="'+E(a)+'"'+((a===picked)||(!a&&!picked)?' selected':'')+'>'+(a?E(a):'Otomatis ('+E(defAlias())+')')+'</option>').join('')+'</select>':'';
  const fb=PW.last&&PW.last.usedFallback?' <i class="up-fb" title="Model utama gagal, dialihkan otomatis">↪ '+E(PW.last.usedModel)+'</i>':'';
- return ' · <b class="up-t up-'+t+'">'+E(n)+'</b>'+E(ex)+fb+' <a href="#" class="up-a" onclick="tgUpgrade();return false">'+(t==='pro'?'Kelola':'⬆ Upgrade')+'</a> '+sel}
-function refresh(){const e=$('pa-plan');if(e)e.innerHTML=badgeHTML();const s=$('pa-st');if(s&&PW.on()){/* label mesin */}}
+ return fb+' '+sel}
+function refresh(){const e=$('pa-plan');if(e)e.innerHTML=badgeHTML();if(window.TG_PLAN){TG_PLAN.decorate();if(TG_PLAN.tier()!==lastT){lastT=TG_PLAN.tier();window.dispatchEvent(new Event('tg-plan'))}}const s=$('pa-st');if(s&&PW.on()){/* label mesin */}}
 window.tgPlanPick=v=>{picked=v;lsS('tg_patur_pick',v);refresh()};
 /* ── logo metode bayar (lencana sederhana) ── */
 const LOGO={qris:['#111827','QRIS'],dana:['#118EEA','DANA'],ovo:['#4C3494','OVO'],gopay:['#00AED6','GoPay'],shopeepay:['#EE4D2D','ShopeePay']};
@@ -8382,13 +8388,15 @@ const st=document.createElement('style');st.textContent=`
 .up-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}.up-row>*{flex:1;min-width:110px}
 `;document.head.appendChild(st);
 /* ── Modal checkout ── */
-let selPlan='patur-plus',proof='',sending=false;
-window.tgUpgrade=async p=>{if(p&&PLANS.includes(p))selPlan=p;proof='';
+let selPlan='patur-plus',proof='',sending=false,upWhy='';
+window.addEventListener('tg-plan',()=>{if($('tg-up'))upRender()});
+const upHead=()=>(upWhy?'<div class="up-why">🔒 '+E(upWhy)+'</div>':'')+(window.TG_PLAN?TG_PLAN.compare():'');
+window.tgUpgrade=async(p,why)=>{if(p&&PLANS.includes(p))selPlan=p;proof='';upWhy=why||'';
  let o=$('tg-up');if(!o){o=document.createElement('div');o.id='tg-up';o.onclick=e=>{if(e.target===o)tgUpClose()};document.body.appendChild(o)}
  upRender();await loadCfg();upRender()};
 window.tgUpClose=()=>{const o=$('tg-up');if(o)o.remove()};
 function upRender(){const o=$('tg-up');if(!o)return;const u=me();
- if(!u){o.innerHTML='<div class="up-box"><button class="up-x" onclick="tgUpClose()">✕</button><h3 style="margin:0 0 8px">Upgrade Patur AI</h3><p>Masuk dulu agar paket tersimpan di akun Anda.</p><button class="btn btn-primary" onclick="tgUpClose();window.tgSignOut&&tgSignOut()">Masuk / Daftar</button></div>';return}
+ if(!u){o.innerHTML='<div class="up-box"><button class="up-x" onclick="tgUpClose()">✕</button><h3 style="margin:0 0 8px">Paket FaturOps</h3>'+upHead()+'<p>Masuk dulu untuk membeli paket, agar paket tersimpan di akun Anda.</p><button class="btn btn-primary" onclick="tgUpClose();window.tgSignOut&&tgSignOut()">Masuk / Daftar</button></div>';return}
  const t=tier(),m=PR.methods||{},req=U.req;
  const card=k=>{const p=PR[k],on=p.active!==false,f=final(k),hasD=f<p.price;return '<div class="up-pl'+(selPlan==='patur-'+k?' on':'')+(on?'':' off')+'" onclick="'+(on?"tgUpSel('patur-"+k+"')":'')+'"><b>'+E(MD[k].name)+'</b><div style="font-size:12px;opacity:.75">'+E(MD[k].label)+'</div>'+(hasD?'<s>'+rp(p.price)+'</s> ':'')+'<div class="pr">'+rp(f)+'<span style="font-size:12px;font-weight:400"> /bulan</span></div><div style="font-size:12px;opacity:.75;margin-top:4px">'+(k==='plus'?'Model gratis + plus':'Semua Model AI')+'</div>'+(on?'':'<div style="font-size:12px">Sedang tidak tersedia</div>')+'</div>'};
  const k=TK[selPlan]||'plus',amount=final(k);
@@ -8401,7 +8409,9 @@ function upRender(){const o=$('tg-up');if(!o)return;const u=me();
  if(req&&req.status==='pending')stat='<div class="up-q">⏳ Permintaan <b>'+E(req.plan)+'</b> sedang diverifikasi admin. Paket aktif otomatis setelah disetujui.</div>';
  else if(req&&req.status==='rejected')stat='<div class="up-q">❌ Permintaan terakhir ditolak'+(req.note?': '+E(req.note):'')+'. Silakan kirim ulang bukti yang benar.</div>';
  const can=!(req&&req.status==='pending');
- o.innerHTML='<div class="up-box"><button class="up-x" onclick="tgUpClose()" aria-label="Tutup">✕</button><h3 style="margin:0 0 4px">Upgrade Patur AI</h3><div style="font-size:13px;opacity:.8">Paket Anda sekarang: <b>'+E(MD[t].name)+'</b></div>'+stat
+ if(PR[TK[selPlan]]&&PR[TK[selPlan]].active===false){const other=selPlan==='patur-plus'?'patur-pro':'patur-plus';if(PR[TK[other]].active!==false){selPlan=other;return upRender()}}
+ if(PR.plus.active===false&&PR.pro.active===false){o.innerHTML='<div class="up-box"><button class="up-x" onclick="tgUpClose()" aria-label="Tutup">✕</button><h3 style="margin:0 0 4px">Paket FaturOps</h3>'+upHead()+'<p>Pembelian paket sedang dinonaktifkan.</p></div>';return}
+ o.innerHTML='<div class="up-box"><button class="up-x" onclick="tgUpClose()" aria-label="Tutup">✕</button><h3 style="margin:0 0 4px">Paket FaturOps</h3><div style="font-size:13px;opacity:.8">Satu paket untuk Patur AI, Pusat Tugas, dan Studio Dubbing.</div>'+upHead()+stat
   +'<div class="up-grid">'+card('plus')+card('pro')+'</div>'
   +'<h4 style="margin:10px 0 4px">1. Bayar '+rp(amount)+'</h4>'+pay
   +'<h4 style="margin:14px 0 4px">2. Unggah bukti pembayaran</h4><div class="up-row"><label class="btn btn-sm" style="cursor:pointer;flex:0 0 auto">📷 Pilih gambar<input type="file" accept="image/*" hidden onchange="tgUpProof(this)"></label><span id="up-pn" style="font-size:12.5px;opacity:.8;flex:1">'+(proof?'Bukti siap dikirim':'Belum ada gambar')+'</span></div>'+(proof?'<div class="up-q"><img src="'+proof+'" alt="Bukti"></div>':'')
@@ -8434,21 +8444,24 @@ window.tgQOk=async id=>{const r=Q.find(x=>x.id===id);if(!r)return;const plan=$('
 window.tgQNo=async id=>{const note=prompt('Alasan penolakan (opsional):')||'';if(note===null)return;try{const f=await fsx();await f.m.updateDoc(f.m.doc(f.db,'subscription_requests',id),{status:'rejected',note:note.slice(0,120),rejectedAt:Date.now()});T('Ditolak','Pengguna akan melihat statusnya.')}catch(e){T('Gagal menolak',e.message,'warn')}};
 let draft=null;
 function adRender(){const a=$('ad-sub');if(!a)return;draft=draft||merge(PR,{});const D=draft,m=D.methods;
- const prow=k=>{const p=D[k];return '<div class="up-q"><b>'+E(MD[k].name)+'</b> <label style="margin-left:10px"><input type="checkbox" id="as-'+k+'-on" '+(p.active!==false?'checked':'')+' onchange="tgAdPrev()"> aktif</label><div class="up-row"><label>Harga dasar (Rp)<input class="up-in" id="as-'+k+'-pr" type="number" min="0" value="'+(+p.price||0)+'" oninput="tgAdPrev()"></label><label>Jenis diskon<select class="up-in" id="as-'+k+'-ty" onchange="tgAdPrev()"><option value="pct"'+(p.type!=='nom'?' selected':'')+'>Persen (%)</option><option value="nom"'+(p.type==='nom'?' selected':'')+'>Nominal (Rp)</option></select></label><label>Nilai diskon<input class="up-in" id="as-'+k+'-ds" type="number" min="0" value="'+(+p.disc||0)+'" oninput="tgAdPrev()"></label></div><div id="as-'+k+'-pv" style="font-size:13px"></div></div>'};
+ const prow=k=>{const p=D[k];return '<div class="up-q"><b>'+E(MD[k].name)+'</b> <label style="margin-left:10px"><input type="checkbox" id="as-'+k+'-on" '+(p.active!==false?'checked':'')+' onchange="tgAdToggle()"> <span id="as-'+k+'-st">'+(p.active!==false?'✅ Aktif (bisa dibeli)':'⛔ Nonaktif')+'</span></label><div class="up-row"><label>Harga dasar (Rp)<input class="up-in" id="as-'+k+'-pr" type="number" min="0" value="'+(+p.price||0)+'" oninput="tgAdPrev()"></label><label>Jenis diskon<select class="up-in" id="as-'+k+'-ty" onchange="tgAdPrev()"><option value="pct"'+(p.type!=='nom'?' selected':'')+'>Persen (%)</option><option value="nom"'+(p.type==='nom'?' selected':'')+'>Nominal (Rp)</option></select></label><label>Nilai diskon<input class="up-in" id="as-'+k+'-ds" type="number" min="0" value="'+(+p.disc||0)+'" oninput="tgAdPrev()"></label></div><div id="as-'+k+'-pv" style="font-size:13px"></div></div>'};
  const wrow=k=>'<div class="up-m">'+logo(k)+'<label style="flex:0 0 auto"><input type="checkbox" id="am-'+k+'-on" '+(m[k].on?'checked':'')+'> aktif</label><input class="up-in" id="am-'+k+'-num" placeholder="Nomor" value="'+E(m[k].num)+'" style="flex:1"><input class="up-in" id="am-'+k+'-name" placeholder="Nama penerima" value="'+E(m[k].name)+'" style="flex:1"></div>';
  const mrow=k=>'<div class="up-q"><b>'+E(MD[k].name)+'</b> · model utama: <input class="up-in" id="ad-'+k+'-def" style="width:auto;display:inline-block" value="'+E(MD[k].defaultAlias)+'"> · batas token/hari: <input class="up-in" id="ad-'+k+'-lim" type="number" style="width:110px;display:inline-block" value="'+(+MD[k].dailyLimit||0)+'"><textarea class="up-in" id="ad-'+k+'-md" rows="'+Math.min(14,Object.keys(MD[k].models).length+1)+'" style="margin-top:6px;font:12px/1.5 monospace" spellcheck="false">'+E(Object.entries(MD[k].models).map(([a,i])=>a+' = '+i).join('\n'))+'</textarea></div>';
  a.innerHTML='<div class="card-title">💳 Langganan Patur AI</div><p class="card-desc">Disimpan ke Firestore (config/patur_pricing dan config/patur_models). Hanya admin yang bisa menyimpan.</p>'
   +'<div class="field"><label class="label">URL Worker Patur AI</label><input class="up-in" id="as-worker" value="'+E(D.worker||'')+'"></div>'
-  +prow('plus')+prow('pro')
+  +'<label class="up-row" style="justify-content:flex-start"><input type="checkbox" id="as-sim" style="flex:0 0 auto;min-width:0" '+(D.sim===true?'checked':'')+' onchange="tgAdToggle()"><span>Tampilkan tombol simulasi "Pilih Paket" ke semua pengunjung (hanya untuk uji coba, matikan sebelum dipakai publik)</span></label>'+prow('plus')+prow('pro')
   +'<h4 style="margin:12px 0 4px">Metode pembayaran</h4><div class="up-m" style="display:block"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">'+logo('qris')+'<label><input type="checkbox" id="am-qris-on" '+(m.qris.on?'checked':'')+'> aktif</label><label class="btn btn-sm" style="cursor:pointer">📷 Unggah gambar QRIS<input type="file" accept="image/*" hidden onchange="tgAdQris(this)"></label><button class="btn btn-sm" onclick="tgAdQrisDel()">Hapus</button></div>'+(m.qris.img?'<img class="up-qr" src="'+E(m.qris.img)+'" alt="QRIS">':'')+'</div>'
   +['dana','ovo','gopay','shopeepay'].map(wrow).join('')
   +'<h4 style="margin:12px 0 4px">Daftar model per paket</h4><p class="card-desc">Satu baris: <code>nama tampilan = id model</code>. Urutan baris = urutan cadangan otomatis bila model gagal.</p>'+['free','plus','pro'].map(mrow).join('')
   +'<div class="up-row"><button class="btn btn-primary" onclick="tgAdSave()">💾 Simpan semua</button><button class="btn" onclick="tgAdModelsReset()">↺ Pulihkan model bawaan</button></div>';tgAdPrev()}
+window.tgAdToggle=async()=>{readAd();for(const k of ['plus','pro']){const e=$('as-'+k+'-st');if(e)e.textContent=draft[k].active?'✅ Aktif (bisa dibeli)':'⛔ Nonaktif'}
+ try{const f=await fsx(),o=merge(PR,{});o.plus.active=draft.plus.active;o.pro.active=draft.pro.active;o.sim=draft.sim;await f.m.setDoc(f.m.doc(f.db,'config','patur_pricing'),{json:JSON.stringify(o),updatedAt:Date.now()});PR=o;lsS('tg_patur_price',PR);T('Tersimpan','Status paket diperbarui.');refresh()}
+ catch(e){T('Gagal menyimpan',/permission/i.test(e.message)?'Hanya email admin di aturan Firestore yang boleh mengubah.':e.message,'warn')}};
 window.tgAdPrev=()=>{for(const k of ['plus','pro']){const p=+($('as-'+k+'-pr')||{}).value||0,t=($('as-'+k+'-ty')||{}).value,d=+($('as-'+k+'-ds')||{}).value||0,f=Math.max(0,Math.round(t==='nom'?p-d:p*(1-Math.min(100,d)/100))),e=$('as-'+k+'-pv');if(e)e.innerHTML='Harga akhir: <b>'+rp(f)+'</b>'+(f<p?' <s style="opacity:.6">'+rp(p)+'</s> · hemat '+rp(p-f):'')}};
 window.tgAdQris=async inp=>{const f=inp.files&&inp.files[0];if(!f)return;try{readAd();draft.methods.qris.img=await shrink(f,700,.9);adRender()}catch(e){T('QRIS gagal dibaca',e.message,'warn')}};
 window.tgAdQrisDel=()=>{readAd();draft.methods.qris.img='';adRender()};
 window.tgAdModelsReset=()=>{MD=merge(DEF_MODELS,{});adRender();T('Dipulihkan','Klik Simpan semua untuk menerapkan.')};
-function readAd(){const D=draft||merge(PR,{}),v=id=>($(id)||{}).value,c=id=>!!($(id)||{}).checked;if(!$('as-worker'))return;draft=D;D.worker=String(v('as-worker')||'').trim();
+function readAd(){const D=draft||merge(PR,{}),v=id=>($(id)||{}).value,c=id=>!!($(id)||{}).checked;if(!$('as-worker'))return;draft=D;D.worker=String(v('as-worker')||'').trim();D.sim=c('as-sim');
  for(const k of ['plus','pro']){D[k]={price:Math.max(0,+v('as-'+k+'-pr')||0),type:v('as-'+k+'-ty')==='nom'?'nom':'pct',disc:Math.max(0,+v('as-'+k+'-ds')||0),active:c('as-'+k+'-on')}}
  D.methods.qris.on=c('am-qris-on');for(const k of ['dana','ovo','gopay','shopeepay']){D.methods[k]={on:c('am-'+k+'-on'),num:String(v('am-'+k+'-num')||'').trim(),name:String(v('am-'+k+'-name')||'').trim()}}
  for(const k of ['free','plus','pro']){const ta=$('ad-'+k+'-md');if(!ta)continue;const o={};String(ta.value).split('\n').forEach(l=>{const i=l.indexOf('=');if(i>0){const a=l.slice(0,i).trim(),id=l.slice(i+1).trim();if(a&&id)o[a]=id}});
@@ -8471,6 +8484,122 @@ window.tgGate=gate;
 const W={jbRun:'Masuk dulu untuk membuat tugas di Pusat Tugas.',jbRevise:'Masuk dulu untuk meminta AI memperbaiki hasil.',paSend:'Masuk dulu untuk mengobrol dengan Patur AI.',paCall:'Masuk dulu untuk menelepon Patur AI.',paAttach:'Masuk dulu untuk melampirkan file ke Patur AI.',tlRun:'Masuk dulu untuk memakai Parafrase dan Translate.'};
 const wrap=()=>{for(const n in W){const f=window[n];if(typeof f!=='function'||f.__g)continue;const g=function(){if(gate(W[n]))return;return f.apply(this,arguments)};g.__g=1;window[n]=g}};
 wrap();setTimeout(wrap,1500);setTimeout(wrap,4000);
+})();
+</script>
+<script>
+/* ═══ Paket terpadu patur-free / patur-plus / patur-pro: Pusat Tugas, Patur AI, Studio Dubbing ═══ */
+(function(){
+const $=id=>document.getElementById(id);
+const S=()=>typeof state!=='undefined'?state:null;
+const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const T=(a,b,c)=>{try{(window.tt||window.toast)(a,b,c)}catch(e){}};
+const R={free:0,plus:1,pro:2},NAME={free:'patur-free',plus:'patur-plus',pro:'patur-pro'},INF=1e9;
+const L={
+ free:{chat:15,chatFiles:0,perMsg:0,jobFiles:1,retry:1,videos:2,maxSec:65,ai:3,hist:8,bit:2.5e6,fmt:['txt']},
+ plus:{chat:100,chatFiles:10,perMsg:3,jobFiles:5,retry:5,videos:15,maxSec:180,ai:20,hist:20,bit:4e6,fmt:['txt','docx','pdf']},
+ pro:{chat:INF,chatFiles:INF,perMsg:10,jobFiles:INF,retry:INF,videos:100,maxSec:600,ai:INF,hist:40,bit:8e6,fmt:['txt','docx','xlsx','pptx','pdf','zip']}};
+const FREE_JOBS=['ringkas','parafrase','tanya','translate','caption','ide','berita'];
+const PLUS_JOBS=['cv_template','cv_analisis','email','naskah','soal','artikel','kalender','rencana','sop'];
+const jobNeed=t=>FREE_JOBS.includes(t)?'free':PLUS_JOBS.includes(t)?'plus':'pro';
+/* fitur → paket minimum */
+const NEED={web:'pro',deep:'plus',upload:'plus',smooth:'plus',pitch:'plus',voice:'plus',clone:'pro',nowm:'plus'};
+/* ── paket aktif ── */
+const owner=()=>!!(window.TG_SYNC&&window.TG_SYNC.owner&&window.__tgUser);
+const simAllowed=()=>owner()||!!(window.TG_SUB&&TG_SUB.price().sim===true);
+const simGet=()=>{try{const v=sessionStorage.getItem('tg_plan_sim');return v in R?v:''}catch(e){return ''}};
+function tier(){const s=simGet();if(s&&simAllowed())return s;if(owner())return 'pro';return window.TG_SUB?TG_SUB.tier():'free'}
+const has=f=>R[tier()]>=R[NEED[f]||'free'];
+const lim=()=>L[tier()];
+/* ── kuota harian (per perangkat & akun) ── */
+const day=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const qKey=()=>'tg_quota_'+((window.__tgUser&&window.__tgUser.uid)||'tamu');
+const qGet=()=>{try{const q=JSON.parse(localStorage.getItem(qKey())||'null');if(q&&q.day===day())return q}catch(e){}return {day:day()}};
+const used=k=>+qGet()[k]||0,left=k=>Math.max(0,lim()[k]-used(k));
+const spend=(k,n)=>{const q=qGet();q[k]=(+q[k]||0)+(n||1);try{localStorage.setItem(qKey(),JSON.stringify(q))}catch(e){}decorate()};
+const upgrade=(why,need)=>{if(window.tgUpgrade)tgUpgrade(need==='pro'||tier()==='plus'?'patur-pro':'patur-plus',why);else T('Perlu upgrade',why,'warn');return false};
+const lockName=n=>n==='pro'?'Pro':'Plus';
+/* ── pemeriksaan per fitur ── */
+function chatOk(n){const t=tier(),l=lim();
+ if(n>0){if(!has('upload'))return upgrade('Unggah file dan gambar ke Patur AI tersedia mulai patur-plus.','plus');
+  if(n>l.perMsg)return upgrade('Paket '+NAME[t]+' maksimal '+l.perMsg+' file per pesan.','pro');
+  if(n>left('chatFiles'))return upgrade('Kuota unggah hari ini habis ('+l.chatFiles+' file).','pro')}
+ if(left('chat')<1)return upgrade('Kuota chat hari ini habis ('+l.chat+' pesan). Kuota kembali besok, atau upgrade paket.');
+ spend('chat');if(n>0)spend('chatFiles',n);return true}
+function jobOk(t,fmt,files){const need=jobNeed(t);
+ if(R[tier()]<R[need])return upgrade('Tugas ini tersedia di '+NAME[need]+'.',need);
+ if(t!=='parafrase'&&t!=='translate'&&fmt&&!lim().fmt.includes(fmt))return upgrade('Format .'+fmt+' belum terbuka di '+NAME[tier()]+'.',L.plus.fmt.includes(fmt)?'plus':'pro');
+ if(files>0){if(files>left('jobFiles'))return upgrade('Kuota unggah file hari ini habis ('+lim().jobFiles+' file).');spend('jobFiles',files)}
+ return true}
+const fmtOk=f=>lim().fmt.includes(f);
+const fmtNeed=f=>L.free.fmt.includes(f)?'free':L.plus.fmt.includes(f)?'plus':'pro';
+const fmtLock=f=>fmtOk(f)?'':' 🔒';
+const bestFmt=f=>fmtOk(f)?f:(lim().fmt.includes('docx')?'docx':'txt');
+/* dipanggil record(): batas durasi & kuota video */
+function videoCheck(tpl){const l=lim();
+ if(tpl&&tpl.duration>l.maxSec){const m='Durasi video '+Math.round(tpl.duration)+' detik melebihi batas '+NAME[tier()]+' ('+l.maxSec+' detik).';upgrade(m);return m}
+ if(left('videos')<1){const m='Kuota produksi video hari ini habis ('+l.videos+' video).';upgrade(m);return m}
+ return ''}
+const watermark=c=>{if(has('nowm'))return;const w=c.canvas.width,h=c.canvas.height;c.save();c.font='600 '+Math.round(w*.038)+'px system-ui,sans-serif';c.textAlign='right';c.textBaseline='bottom';c.lineWidth=4;c.strokeStyle='rgba(0,0,0,.55)';c.fillStyle='rgba(255,255,255,.85)';c.strokeText('patur-free · FaturOps',w-18,h-22);c.fillText('patur-free · FaturOps',w-18,h-22);c.restore()};
+/* ── bungkus aksi global ── */
+const wrap=(name,gate)=>{const f=window[name];if(typeof f!=='function'||f.__p)return;const g=function(){const r=gate.apply(this,arguments);if(r===false)return;return f.apply(this,arguments)};g.__p=1;g.__g=1;window[name]=g};
+const login=()=>!(window.tgGate&&tgGate());
+function wrapAll(){
+ wrap('jbDl',(id,type)=>{const j=(S()&&S().jobs||[]).find(x=>x.id===id),f=type||(j&&j.fmt)||'txt';if(f==='png'||(j&&j.type==='gambar'))return true;return fmtOk(f)||upgrade('Unduhan .'+f+' tersedia mulai '+NAME[fmtNeed(f)]+'.',fmtNeed(f))});
+ wrap('paDocWord',()=>fmtOk('docx')||upgrade('Unduh Word tersedia mulai patur-plus.','plus'));
+ wrap('paDocPdf',()=>fmtOk('pdf')||upgrade('Unduh PDF tersedia mulai patur-plus.','plus'));
+ wrap('jbRetry',id=>{if(!login())return false;const j=(S()&&S().jobs||[]).find(x=>x.id===id);if(!j)return true;
+  if(R[tier()]<R[jobNeed(j.type)])return upgrade('Tugas ini tersedia di '+NAME[jobNeed(j.type)]+'.',jobNeed(j.type));
+  if(left('retry')<1)return upgrade('Kuota "Coba lagi dengan AI" hari ini habis.');spend('retry');return true});
+ wrap('paAttach',()=>login()&&(has('upload')||upgrade('Unggah file dan gambar ke Patur AI tersedia mulai patur-plus.','plus')));
+ wrap('jbFmtPick',k=>fmtOk(k)||upgrade('Format .'+k+' tersedia mulai '+NAME[fmtNeed(k)]+'.',fmtNeed(k)));
+ wrap('dubRec',(i,smooth)=>!smooth||has('smooth')||upgrade('Suara diperhalus (lebih natural) tersedia mulai patur-plus.','plus'));
+ wrap('dubKid',()=>has('pitch')||upgrade('Kontrol nada suara tersedia mulai patur-plus.','plus'));
+ wrap('fxSave',()=>has('pitch')||upgrade('Pengaturan intensitas suara tersedia mulai patur-plus.','plus'));
+ ['mvRec','mvSave','mvFile'].forEach(n=>wrap(n,()=>has('clone')||upgrade('Kloning "Suara saya" tersedia di patur-pro.','pro')));
+ wrap('dubAI',()=>{if(!login())return false;if(left('ai')<1)return upgrade('Kuota tulis ulang naskah AI hari ini habis ('+lim().ai+' kali).');spend('ai');return true});
+ wrap('dubProduce',()=>{try{const id=($('dub-sel')||{}).value,tpl=window.FILM_TEMPLATES&&FILM_TEMPLATES[id]||(typeof FILM_TEMPLATES!=='undefined'&&FILM_TEMPLATES[id]);if(tpl&&tpl.duration>lim().maxSec)return upgrade('Durasi '+Math.round(tpl.duration)+' detik melebihi batas '+NAME[tier()]+' ('+lim().maxSec+' detik).');if(left('videos')<1)return upgrade('Kuota produksi video hari ini habis.')}catch(e){}return true});
+}
+/* ── tampilan: badge, gembok, catatan kuota ── */
+const n=v=>v>=INF?'∞':v;
+const set=(el,prop,v)=>{if(el&&el[prop]!==v)el[prop]=v};
+function badge(){const sub=$('pgSub');if(!sub)return;const v=S()&&S().activeView;let b=$('tg-pb');
+ if(!['jobs','patur','dub'].includes(v)){if(b)b.remove();return}
+ if(!b){b=document.createElement('div');b.id='tg-pb';sub.insertAdjacentElement('afterend',b)}
+ const t=tier(),h='<b class="up-t up-'+t+'">'+NAME[t]+'</b>'+(simGet()&&simAllowed()?' <i>simulasi</i>':owner()&&t==='pro'?' <i>pemilik</i>':'')+(t!=='pro'?' <button type="button" class="btn btn-sm btn-primary" onclick="tgUpgrade()">⬆ Upgrade</button>':' <button type="button" class="btn btn-sm" onclick="tgUpgrade()">Paket</button>');
+ if(b.__h!==h){b.__h=h;b.innerHTML=h}}
+function decJobs(){const s=$('jb-t');if(!s)return;const t=tier();
+ for(const o of s.options){if(o.dataset.base===undefined)o.dataset.base=o.textContent;const need=jobNeed(o.value);set(o,'textContent',o.dataset.base+(R[t]<R[need]?'  🔒 '+lockName(need):''))}
+ if(!s.dataset.pl){s.dataset.pl='1';s.addEventListener('change',()=>{const need=jobNeed(s.value);if(R[tier()]<R[need])upgrade('Tugas ini tersedia di '+NAME[need]+'.',need);setTimeout(decorate,30)});
+  if(R[t]<R[jobNeed(s.value)]&&window.jbType){s.value='tanya';jbType()}}
+ const locked=R[t]<R[jobNeed(s.value)],go=document.querySelector('[onclick="jbRun()"]');set(go,'disabled',locked);
+ let nt=$('jb-lock');if(go&&!nt){nt=document.createElement('p');nt.id='jb-lock';nt.className='card-desc tk-gen';go.insertAdjacentElement('afterend',nt)}
+ if(nt){const h=locked?'🔒 Tugas ini untuk '+NAME[jobNeed(s.value)]+'. <a href="#" class="up-a" onclick="tgUpgrade(\'patur-'+jobNeed(s.value)+'\');return false">Upgrade</a>':(t==='pro'?'':'Unggah file hari ini tersisa '+n(left('jobFiles'))+' · "Coba lagi dengan AI" tersisa '+n(left('retry')));if(nt.__h!==h){nt.__h=h;nt.innerHTML=h}}
+ document.querySelectorAll('#jb-fmt .tk-chip').forEach(c=>{const k=c.dataset.k,sm=c.querySelector('small');if(!sm)return;if(sm.dataset.base===undefined)sm.dataset.base=sm.textContent;set(sm,'textContent',sm.dataset.base+fmtLock(k));c.classList.toggle('up-locked',!fmtOk(k))})}
+function decPatur(){const l=$('pa-st');if(!l)return;let q=$('pa-quota');if(!q){q=document.createElement('span');q.id='pa-quota';(l.parentElement||l).appendChild(q)}
+ const h=lim().chat>=INF?'':' · sisa '+left('chat')+' dari '+lim().chat+' pesan hari ini';set(q,'textContent',h)}
+function decDub(){const d=$('dub8');if(!d)return;const t=tier(),l=lim();let c=$('dub-plan');if(!c){c=document.createElement('div');c.id='dub-plan';c.className='card';c.style.marginBottom='12px';d.parentElement.insertBefore(c,d.parentElement.firstChild)}
+ const h='<div class="card-title">Paket '+NAME[t]+'</div><div class="card-desc">Video hari ini: tersisa '+left('videos')+' dari '+l.videos+' · durasi maksimal '+l.maxSec+' detik · tulis ulang naskah AI tersisa '+n(left('ai'))+'<br>'+(has('nowm')?'✅ Tanpa watermark':'Video diberi watermark')+' · '+(has('voice')?'✅ Suara penyedia AI':'🔒 Suara penyedia AI (Plus)')+' · '+(has('smooth')?'✅ Suara diperhalus':'🔒 Suara diperhalus (Plus)')+' · '+(has('clone')?'✅ Kloning suara':'🔒 Kloning suara (Pro)')+'</div>';if(c.__h!==h){c.__h=h;c.innerHTML=h}
+ document.querySelectorAll('#content button[onclick^="dubKid"],#content button[onclick^="dubRec"]').forEach(b=>{const need=/dubKid/.test(b.getAttribute('onclick'))?'pitch':/,\s*(true|1)\)/.test(b.getAttribute('onclick'))?'smooth':'';if(!need)return;const lock=!has(need),m=b.querySelector('.up-lk');if(lock&&!m)b.insertAdjacentHTML('beforeend','<span class="up-lk"> 🔒</span>');else if(!lock&&m)m.remove()})}
+function decorate(){try{if(S())S().plan=tier();wrapAll();badge();decJobs();decPatur();decDub()}catch(e){console.warn('paket:',e.message)}}
+let tm=0;new MutationObserver(()=>{if(tm)return;tm=setTimeout(()=>{tm=0;decorate()},60)}).observe(document.body,{childList:true,subtree:true});
+window.addEventListener('tg-plan',()=>{try{if($('jb-list')&&window.jbRepaint)jbRepaint()}catch(e){}decorate()});
+function simSet(v){if(!simAllowed())return;try{v?sessionStorage.setItem('tg_plan_sim',v):sessionStorage.removeItem('tg_plan_sim')}catch(e){}window.dispatchEvent(new Event('tg-plan'));if(window.TG_PATUR)TG_PATUR.refresh();T('Simulasi paket',v?'Sekarang '+NAME[v]+' (hanya untuk uji coba).':'Kembali ke paket asli.')}
+window.tgSimPlan=simSet;
+/* ── tabel perbandingan untuk modal upgrade ── */
+function compare(){const t=tier();
+ const rows=[['Pusat Tugas','7 tugas dasar','16 tugas (CV, surat, artikel, SOP, …)','Semua 29 tugas'],['Format unduhan','.txt','.txt .docx .pdf','Semua format'],['Chat Patur AI / hari','15','100','Tanpa batas'],['Unggah file di Patur AI','–','3 per pesan, 10/hari','10 per pesan, tanpa batas harian'],['Pencarian web di chat','–','–','✓'],['Video dubbing / hari','2 (≤65 dtk)','15 (≤180 dtk)','100 (≤600 dtk)'],['Watermark video','Ada','Tanpa','Tanpa'],['Suara AI & diperhalus','–','✓','✓ + kloning suara'],['Semua Model AI','–','–','✓']];
+ return '<div class="up-cmp"><table><thead><tr><th>Fitur</th>'+['free','plus','pro'].map(k=>'<th class="'+(k===t?'me':'')+'">'+(k==='free'?'Gratis':k==='plus'?'Plus':'Pro')+(k===t?'<br><small>paket Anda</small>':'')+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr><td>'+E(r[0])+'</td>'+r.slice(1).map((c,i)=>'<td class="'+(['free','plus','pro'][i]===t?'me':'')+'">'+E(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
+  +(simAllowed()?'<div class="up-sim"><span>Uji coba (simulasi):</span>'+['free','plus','pro'].map(k=>'<button type="button" class="btn btn-sm'+(simGet()===k?' btn-primary':'')+'" onclick="tgSimPlan(\''+k+'\')">Pilih Paket '+(k==='free'?'Gratis':k==='plus'?'Plus':'Pro')+'</button>').join('')+(simGet()?'<button type="button" class="btn btn-sm" onclick="tgSimPlan(\'\')">Paket asli</button>':'')+'</div>':'')}
+const st=document.createElement('style');st.textContent=`
+#tg-pb{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px;font-size:12.5px}#tg-pb i{opacity:.7}
+#tg-up .up-box{background:color-mix(in srgb,var(--bg2,#12161f) 82%,transparent);backdrop-filter:blur(22px) saturate(1.3);-webkit-backdrop-filter:blur(22px) saturate(1.3)}
+.up-cmp{overflow-x:auto;margin:10px 0}.up-cmp table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:420px}
+.up-cmp th,.up-cmp td{padding:6px 8px;border-bottom:1px solid var(--border2);text-align:left;vertical-align:top}.up-cmp .me{background:rgba(96,165,250,.14)}
+.up-sim{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12.5px;margin:8px 0}
+.tk-chip.up-locked{opacity:.55}.up-why{padding:8px 12px;border-radius:10px;background:rgba(251,191,36,.16);margin:8px 0;font-size:13px}`;
+document.head.appendChild(st);
+window.TG_PLAN={tier,has,limits:lim,left,spend,chatOk,jobOk,fmtOk,fmtLock,bestFmt,jobNeed,hist:()=>lim().hist,videoCheck,videoDone:()=>spend('videos'),watermark,bitrate:()=>lim().bit,compare,simAllowed,decorate};
+wrapAll();setTimeout(wrapAll,1600);setTimeout(decorate,4200);
 })();
 </script>
 </body>
