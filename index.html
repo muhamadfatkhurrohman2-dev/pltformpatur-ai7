@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8"><meta name="tg-build" content="2026-12-23.7">
+<meta charset="UTF-8"><meta name="tg-build" content="2026-12-23.8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%20width%3D%22100%25%22%20height%3D%22100%25%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22fo%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%237c3aed%22/%3E%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%23db2777%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23f59e0b%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2217%22%20fill%3D%22url%28%23fo%29%22/%3E%3Cpath%20d%3D%22M19%2049V16h27M19%2032h19%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Ccircle%20cx%3D%2244%22%20cy%3D%2245%22%20r%3D%226%22%20fill%3D%22%23fde68a%22/%3E%3C/svg%3E">
 <meta name="theme-color" content="#06080f">
@@ -7510,7 +7510,7 @@ window.__tg3d={init,draw3D,wire};
 /* ───────── Simpan otomatis + status koneksi AI ───────── */
 let tm=null;const setS=t=>{const e=g('ad9-save');if(e)e.textContent=t};
 async function check(){const e=g('ad9-ai');if(!e)return;if(!T.hasAI()){e.textContent='AI: belum dikonfigurasi';return}e.textContent='AI: ⏳ memeriksa koneksi...';try{await T.claude([{role:'user',content:'Balas satu kata: ok'}],'',10);e.textContent='AI: ✅ terhubung ('+(T.provReady()?(cfg.aiPreset||'anthropic')+(cfg.aiType==='anthropic'?'':' via '+T.nb(cfg.aiBase)):'Gemini cloud tanpa API key')+') dan aktif di seluruh website'}catch(x){e.textContent='AI: ❌ '+String(x.message).slice(0,320)+(/provider|model/i.test(x.message)&&cfg.aiType!=='anthropic'?'  → Klik “Ambil daftar model” lalu pilih nama yang persis tersedia di server.':'')}}
-['input','change'].forEach(ev=>document.addEventListener(ev,e=>{const t=e.target;if(!t.closest||!t.closest('#ad-root')||t.closest('#ad8,#ad9'))return;clearTimeout(tm);setS('⏳ Menyimpan...');tm=setTimeout(()=>{adSave(true);setS('✅ Tersimpan otomatis '+new Date().toLocaleTimeString('id-ID')+' · berlaku langsung di seluruh website');check();const p=g('ad9-tts');if(p)p.textContent='Suara: '+T.prov()+(cfg.kid?' · gaya anak kecil':'')},800)}));
+['input','change'].forEach(ev=>document.addEventListener(ev,e=>{const t=e.target;if(!t.closest||!t.closest('#ad-root')||t.closest('#ad8,#ad9,#ad-engcard'))return;clearTimeout(tm);setS('⏳ Menyimpan...');tm=setTimeout(()=>{adSave(true);setS('✅ Tersimpan otomatis '+new Date().toLocaleTimeString('id-ID')+' · berlaku langsung di seluruh website');check();const p=g('ad9-tts');if(p)p.textContent='Suara: '+T.prov()+(cfg.kid?' · gaya anak kecil':'')},800)}));
 const KEYS=['tg_admin_v1','tg_brand_v8','tg_theme_v9','tg_api','tg_model','tg_films_v8'];
 window.tgExp=()=>{const o={};KEYS.forEach(k=>{const v=localStorage.getItem(k);if(v!=null)o[k]=v});const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(o,null,1)],{type:'application/json'}));a.download='pengaturan-studio.json';a.click()};
 window.tgImp=async inp=>{const f=inp.files[0];if(!f)return;try{const o=JSON.parse(await f.text());KEYS.forEach(k=>{if(o[k]!=null)localStorage.setItem(k,o[k])});location.reload()}catch(e){tt('File tidak valid',e.message,'warn')}};
@@ -8479,7 +8479,10 @@ window.tgUpSend=async()=>{if(sending)return;const u=me();if(!u)return;if(!proof)
  sending=false;upRender()};
 /* ── Admin ── */
 function mount(){const root=$('ad-root');if(!root||$('ad-sub'))return;
- root.insertAdjacentHTML('beforeend','<div id="ad-sub" class="card" style="grid-column:1/-1"></div><div id="ad-subq" class="card" style="grid-column:1/-1"></div>');adRender();qWatch()}
+ root.insertAdjacentHTML('beforeend','<div id="ad-sub" class="card" style="grid-column:1/-1"></div><div id="ad-subq" class="card" style="grid-column:1/-1"></div>');engMount();adRender();qWatch()}
+function engMount(){const root=$('ad-root');if(!root||$('ad-engcard'))return;const c=document.createElement('div');c.id='ad-engcard';c.className='card';c.style.gridColumn='1/-1';c.innerHTML='<div id="ad-eng"></div>';
+ const at=$('aid-card'),st=$('ad9');if(at&&at.parentNode===root)root.insertBefore(c,at);else if(st)st.after(c);else root.prepend(c);
+ if(!EN)EN=padEng({});engPaint();if(!enLoaded&&PR.worker&&me())tgEngLoad()}
 let unQ=null,Q=[];
 function qWatch(){if(unQ){try{unQ()}catch(e){}unQ=null}fsx().then(f=>{unQ=f.m.onSnapshot(f.m.query(f.m.collection(f.db,'subscription_requests'),f.m.where('status','==','pending')),s=>{Q=[];s.forEach(x=>Q.push(Object.assign({id:x.id},x.data())));Q.sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));qRender()},e=>{const q=$('ad-subq');if(q)q.innerHTML='<div class="card-title">🧾 Antrean pembayaran</div><p class="card-desc">Tidak bisa membaca antrean: '+E(/permission/i.test(e.message)?'hanya admin (sesuai aturan Firestore) yang boleh melihat.':e.message)+'</p>'})}).catch(()=>{})}
 function qRender(){const q=$('ad-subq');if(!q)return;
@@ -8504,7 +8507,7 @@ function adRender(){const a=$('ad-sub');if(!a)return;draft=draft||merge(PR,{});c
   +'<h4 style="margin:12px 0 4px">Metode pembayaran</h4><div class="up-m" style="display:block"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">'+logo('qris')+'<label><input type="checkbox" id="am-qris-on" '+(m.qris.on?'checked':'')+'> aktif</label><label class="btn btn-sm" style="cursor:pointer">📷 Unggah gambar QRIS<input type="file" accept="image/*" hidden onchange="tgAdQris(this)"></label><button class="btn btn-sm" onclick="tgAdQrisDel()">Hapus</button></div>'+(m.qris.img?'<img class="up-qr" src="'+E(m.qris.img)+'" alt="QRIS">':'')+'</div>'
   +['dana','ovo','gopay','shopeepay'].map(wrow).join('')
   +'<h4 style="margin:12px 0 4px">Daftar model per paket</h4><p class="card-desc">Satu baris: <code>nama tampilan = id model</code>. Urutan baris = urutan cadangan otomatis bila model gagal.</p>'+['free','plus','pro'].map(mrow).join('')
-  +'<div class="up-row"><button class="btn btn-primary" onclick="tgAdSave()">💾 Simpan semua</button><button class="btn" onclick="tgAdModelsReset()">↺ Pulihkan model bawaan</button></div><div id="ad-eng"></div>';tgAdPrev();engPaint()}
+  +'<div class="up-row"><button class="btn btn-primary" onclick="tgAdSave()">💾 Simpan semua</button><button class="btn" onclick="tgAdModelsReset()">↺ Pulihkan model bawaan</button></div><p class="card-desc">Mesin AI per paket ada di kartu "🧠 Mesin AI per Paket" di bagian atas dashboard.</p>';tgAdPrev();engPaint()}
 window.tgAdToggle=async()=>{readAd();for(const k of ['plus','pro']){const e=$('as-'+k+'-st');if(e)e.textContent=draft[k].active?'✅ Aktif (bisa dibeli)':'⛔ Nonaktif'}
  try{const f=await fsx(),o=merge(PR,{});o.plus.active=draft.plus.active;o.pro.active=draft.pro.active;o.sim=draft.sim;await f.m.setDoc(f.m.doc(f.db,'config','patur_pricing'),{json:JSON.stringify(o),updatedAt:Date.now()});PR=o;lsS('tg_patur_price',PR);T('Tersimpan','Status paket diperbarui.');refresh()}
  catch(e){T('Gagal menyimpan',/permission/i.test(e.message)?'Hanya email admin di aturan Firestore yang boleh mengubah.':e.message,'warn')}};
@@ -8514,10 +8517,11 @@ window.tgAdQrisDel=()=>{readAd();draft.methods.qris.img='';adRender()};
 window.tgAdModelsReset=()=>{MD=merge(DEF_MODELS,{});adRender();T('Dipulihkan','Klik Simpan semua untuk menerapkan.')};
 /* ── mesin AI bawaan per paket: disimpan di Worker (KV), tidak di Firestore ── */
 const SLOT={free:[3,4],plus:[5,7],pro:[8,12]};
-let EN=null,enMsg='',enBusy=false,enRes={};
+let EN=null,enMsg='',enBusy=false,enRes={},enLoaded=false,enUrl=null;
 const blankEng=()=>({id:'',label:'',type:'openai',base:'',model:'',key:'',on:true,hasKey:false,keyHint:''});
-const padEng=en=>{const o={};for(const t in SLOT){o[t]=(en&&en[t]||[]).map(e=>Object.assign(blankEng(),e,{key:''}));while(o[t].length<SLOT[t][0])o[t].push(blankEng())}return o};
-async function engApi(body){const url=String((($('as-worker')||{}).value)||PR.worker||'').trim();if(!url)throw new Error('Isi dulu "URL Worker Patur AI" di atas.');
+const padEng=en=>{const o={};for(const t in SLOT){o[t]=(en&&en[t]||[]).map(e=>Object.assign(blankEng(),e,{key:''}));while(o[t].length<SLOT[t][1])o[t].push(blankEng())}return o};
+window.tgEngUrl=v=>{enUrl=v;const a=$('as-worker');if(a)a.value=v;if(draft)draft.worker=v.trim()};
+async function engApi(body){const url=String((($('en-url')||{}).value)||(($('as-worker')||{}).value)||PR.worker||'').trim();if(!url)throw new Error('Isi dulu "URL Worker Patur AI" di atas.');
  if(!/^https:\/\//i.test(url)&&!/^http:\/\/(localhost|127\.0\.0\.1)/i.test(url))throw new Error('URL Worker harus diawali https://');
  const u=me();if(!u)throw new Error('Login dulu dengan akun admin.');const tok=await u.getIdToken();
  let r;try{r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify(body)})}catch(e){throw new Error('Worker tidak bisa dihubungi. Periksa URL dan ALLOWED_ORIGIN.')}
@@ -8529,16 +8533,19 @@ function engRow(t,e,i){const id=k=>'id="en-'+t+'-'+i+'-'+k+'"',res=enRes[t+(i+1)
   +'<div class="up-row"><input class="up-in" '+id('base')+' placeholder="Base URL, mis. https://openrouter.ai/api/v1" value="'+E(e.base)+'" autocomplete="off"><input class="up-in" '+id('model')+' placeholder="ID model" value="'+E(e.model)+'" autocomplete="off"></div>'
   +'<input class="up-in" '+id('key')+' type="password" autocomplete="new-password" placeholder="'+(e.hasKey?'API key tersimpan '+E(e.keyHint)+' (kosongkan bila tidak diganti)':'API key')+'" value="'+E(e.key)+'"></div>'}
 function engPaint(){const box=$('ad-eng');if(!box)return;
- let h='<h4 style="margin:18px 0 4px">⚙️ Mesin AI bawaan per paket</h4><p class="card-desc">Bila mesin 1 error, otomatis pindah ke mesin berikutnya dalam paket yang sama. Bila semuanya error, Patur AI paket itu berhenti. API key disimpan di Worker, tidak dikirim ke pengunjung.</p><div class="up-row"><button type="button" class="btn" onclick="tgEngLoad()"'+(enBusy?' disabled':'')+'>📥 Muat pengaturan mesin</button></div>';
+ let h='<div class="card-title">🧠 Mesin AI per Paket (bisa banyak API key)</div><p class="card-desc">Bila mesin 1 error, otomatis pindah ke mesin berikutnya dalam paket yang sama. Bila semuanya error, Patur AI paket itu berhenti. API key disimpan di Worker, tidak dikirim ke pengunjung.</p><div class="field"><label class="label">URL Worker Patur AI</label><input class="up-in" id="en-url" value="'+E(enUrl!==null?enUrl:(PR.worker||''))+'" placeholder="https://patur-ai.nama.workers.dev" oninput="tgEngUrl(this.value)"></div><div class="up-row"><button type="button" class="btn" onclick="tgEngLoad()"'+(enBusy?' disabled':'')+'>📥 Muat yang tersimpan</button></div>';
  if(EN)h+=Object.keys(SLOT).map(t=>'<details class="up-q"'+(t==='free'?' open':'')+' data-t="'+t+'"><summary><b>'+E(MD[t].name)+'</b> · saran '+SLOT[t][0]+' sampai '+SLOT[t][1]+' mesin · terisi '+EN[t].filter(e=>e.model&&(e.hasKey||e.key)).length+'</summary>'+EN[t].map((e,i)=>engRow(t,e,i)).join('')+(EN[t].length<SLOT[t][1]?'<button type="button" class="btn btn-sm" onclick="tgEngAdd(\''+t+'\')">➕ Tambah mesin</button>':'')+'</details>').join('')
   +'<div class="up-row"><button type="button" class="btn btn-primary" onclick="tgEngSave()"'+(enBusy?' disabled':'')+'>💾 Simpan mesin AI</button><button type="button" class="btn" onclick="tgEngTest()"'+(enBusy?' disabled':'')+'>🧪 Tes semua mesin tersimpan</button></div>';
  h+='<p class="card-desc" id="en-msg" role="status">'+E(enMsg)+'</p>';
  const open=[...box.querySelectorAll('details[open]')].map(d=>d.dataset.t),had=box.querySelector('details');box.innerHTML=h;if(had)box.querySelectorAll('details').forEach(d=>d.open=open.includes(d.dataset.t))}
 async function engDo(msg,fn){if(enBusy)return;engRead();enBusy=true;enMsg=msg;engPaint();try{await fn()}catch(e){enMsg='❌ '+e.message}enBusy=false;engPaint()}
-window.tgEngLoad=()=>engDo('⏳ Memuat…',async()=>{const d=await engApi({action:'admin_get'});EN=padEng(d.engines);enRes={};enMsg='Pengaturan dimuat.'});
+window.tgEngLoad=()=>engDo('⏳ Memuat…',async()=>{const d=await engApi({action:'admin_get'});const typed=enLoaded?null:filled();EN=padEng(d.engines);enLoaded=true;enRes={};const n=typed?addTyped(typed):0;enMsg='Pengaturan dimuat.'+(n?' Isian baru Anda belum disimpan.':'')});
+const isFilled=e=>!!(e.base||e.model||e.key||e.hasKey);
+const filled=()=>{const o={};for(const t in SLOT)o[t]=(EN&&EN[t]||[]).filter(isFilled);return o};
+function addTyped(x){let n=0;for(const t in SLOT)for(const e of x[t]){const i=EN[t].findIndex(v=>!isFilled(v));if(i>=0){EN[t][i]=e;n++}}return n}
 window.tgEngAdd=t=>{engRead();if(EN&&EN[t].length<SLOT[t][1])EN[t].push(blankEng());engPaint()};
-window.tgEngDel=(t,i)=>{engRead();EN[t].splice(i,1);while(EN[t].length<SLOT[t][0])EN[t].push(blankEng());enRes={};enMsg='Mesin dikosongkan. Klik "Simpan mesin AI" untuk menerapkan.';engPaint()};
-window.tgEngSave=()=>engDo('⏳ Menyimpan…',async()=>{readAd();const eng={};for(const t in SLOT)eng[t]=EN[t].filter(e=>e.base||e.model||e.key||e.hasKey).map(e=>({id:e.id,label:e.label,type:e.type,base:e.base,model:e.model,key:e.key,on:e.on}));
+window.tgEngDel=(t,i)=>{engRead();EN[t].splice(i,1);while(EN[t].length<SLOT[t][1])EN[t].push(blankEng());enRes={};enMsg='Mesin dikosongkan. Klik "Simpan mesin AI" untuk menerapkan.';engPaint()};
+window.tgEngSave=()=>engDo('⏳ Menyimpan…',async()=>{readAd();if(!enLoaded){const typed=filled(),g=await engApi({action:'admin_get'});EN=padEng(g.engines);addTyped(typed);enLoaded=true}const eng={};for(const t in SLOT)eng[t]=EN[t].filter(e=>e.base||e.model||e.key||e.hasKey).map(e=>({id:e.id,label:e.label,type:e.type,base:e.base,model:e.model,key:e.key,on:e.on}));
  const d=await engApi({action:'admin_save',engines:eng,limits:draft.tok});EN=padEng(d.engines);enRes={};
  const n=d.active||{};enMsg='✅ Tersimpan. Mesin aktif: gratis '+(n.free||0)+', plus '+(n.plus||0)+', pro '+(n.pro||0)+'.'+((d.warn||[]).length?' ⚠️ '+d.warn.join(' '):'');
  draft.eng={free:n.free||0,plus:n.plus||0,pro:n.pro||0};
