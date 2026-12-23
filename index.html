@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8"><meta name="tg-build" content="2026-12-23.9">
+<meta charset="UTF-8"><meta name="tg-build" content="2026-12-23.15">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%20width%3D%22100%25%22%20height%3D%22100%25%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22fo%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%237c3aed%22/%3E%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%23db2777%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23f59e0b%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2217%22%20fill%3D%22url%28%23fo%29%22/%3E%3Cpath%20d%3D%22M19%2049V16h27M19%2032h19%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3Ccircle%20cx%3D%2244%22%20cy%3D%2245%22%20r%3D%226%22%20fill%3D%22%23fde68a%22/%3E%3C/svg%3E">
 <meta name="theme-color" content="#06080f">
@@ -763,6 +763,32 @@ body{overscroll-behavior:none}
 .en-on{display:inline-flex;gap:6px;align-items:center;margin:8px 0 0}.en-key{display:flex;gap:6px}.en-key .up-in{flex:1;min-width:0}.en-acts{display:flex;gap:8px;flex-wrap:wrap}.en-st{min-height:18px;word-break:break-word}
 </style>
 <style>#pa-st:not(:empty)+#pa-quota::before{content:' · '}.page-sub:empty{display:none}</style>
+<style>.en-preset{margin:8px 0 12px;padding:10px;border:1px dashed var(--border2,#456);border-radius:10px}.en-pre-st:empty{display:none}.en-pre-st{word-break:break-word}</style>
+<style id="p8-css">
+.aid-plan{border:1px solid var(--border2);border-radius:14px;padding:12px 14px;margin:6px 0 12px;display:flex;flex-direction:column;gap:4px;font-size:12.5px;background:linear-gradient(135deg,rgba(100,116,139,.16),transparent)}
+.aid-plan b{font-size:14.5px}.aid-plan ul{margin:2px 0 0;padding-left:18px;opacity:.8}.aid-plan .btn{align-self:flex-start;margin-top:4px}
+.aid-plus{background:linear-gradient(135deg,rgba(124,58,237,.22),rgba(34,211,238,.1));border-color:rgba(139,92,246,.5)}
+.aid-pro{background:linear-gradient(135deg,rgba(245,158,11,.22),rgba(180,83,9,.08));border-color:rgba(245,158,11,.55)}
+#aid-card .cm-acts button:not(.on){background:transparent!important;color:inherit!important;box-shadow:none!important;border:1px solid var(--border2)!important;opacity:.75}
+.pf-lbl{font-size:12px;opacity:.65;margin:8px 0 6px}
+.pf{border:1px solid var(--border2);border-radius:18px;overflow:hidden;margin-bottom:14px;background:rgba(127,127,160,.07)}
+.pf-cover{height:84px;background:linear-gradient(120deg,#334155,#64748b)}
+.pf-plus .pf-cover{background:radial-gradient(circle at 80% 20%,#22d3ee,transparent 55%),linear-gradient(120deg,#4c1d95,#7c3aed)}
+.pf-pro .pf-cover{background:radial-gradient(circle at 78% 15%,#fde68a,transparent 45%),linear-gradient(120deg,#1c1917,#92400e 60%,#f59e0b)}
+.pf-body{padding:0 16px 16px;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.pf-ava{width:84px;height:84px;border-radius:50%;margin-top:-42px;border:4px solid var(--bg,#0f1117);object-fit:cover;background:#4f46e5}
+.pf-ava.tg-ini{display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:700;color:#fff}
+.pf-pro .pf-ava{box-shadow:0 0 0 2px #f59e0b}.pf-plus .pf-ava{box-shadow:0 0 0 2px #8b5cf6}
+.pf-name{font-size:20px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+.pf-badge{font-size:11.5px;padding:2px 9px;border-radius:99px;border:1px solid var(--border2)}
+.pf-mail{font-size:12.5px;opacity:.65;overflow-wrap:anywhere}
+.pf-bio{margin:8px 0 0;font-size:13.5px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}.pf-bio.empty{opacity:.5;font-style:italic}
+.pf-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#pf-pop{position:fixed;top:62px;right:12px;width:min(300px,calc(100vw - 24px));z-index:9000;max-height:calc(100vh - 80px);overflow:auto;border-radius:18px;background:var(--bg,#0f1117);box-shadow:0 18px 50px rgba(0,0,0,.45)}
+#pf-pop .pf{margin:0}
+.en-lv{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin:8px 0;font-size:12.5px}.en-lv>span{flex-basis:100%;opacity:.7}
+.en-ck{display:inline-flex;gap:5px;align-items:center;cursor:pointer}
+</style>
 </head>
 <body>
 <style>
@@ -7710,20 +7736,43 @@ window.addEventListener('tg-cloud-ready',function(){
 /* ── Suara saya: rekam sekali, dipakai semua video (ElevenLabs Instant Voice Clone) ── */
 (function(){
 const LS='tg_myvoice',API='https://api.elevenlabs.io/v1';
-const get=()=>{try{const v=JSON.parse(localStorage.getItem(LS)||'null');return v&&v.key&&v.id?v:null}catch(e){return null}};
+const LOCAL={voicestudio:{name:'VoiceStudio',base:'http://localhost:3900',env:'OMNIVOICE_ALLOWED_ORIGINS'},voicebox:{name:'Voicebox',base:'http://127.0.0.1:17493',env:'VOICEBOX_CORS_ORIGINS'}};
+const esc2=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const get=()=>{try{const v=JSON.parse(localStorage.getItem(LS)||'null');if(!v||!v.id)return null;return (LOCAL[v.type]?v.base:v.key)?v:null}catch(e){return null}};
 const $=i=>document.getElementById(i),say=t=>{const e=$('mv-st');if(e)e.textContent=t};
-let blob=null,rec=null,busy=false;
+let blob=null,rec=null,busy=false,sel=null,voices=[];
+const kind=()=>sel||((get()||{}).type)||'eleven';
 async function err(r){let m='';try{const d=await r.json();m=(d.detail&&(d.detail.message||d.detail))||''}catch(e){}return new Error((r.status===401?'API key ditolak atau tidak punya izin. ':'')+'ElevenLabs '+r.status+' '+String(typeof m==='string'?m:JSON.stringify(m)).slice(0,180))}
-async function tts(text){const v=get();const r=await fetch(API+'/text-to-speech/'+encodeURIComponent(v.id)+'?output_format=mp3_44100_128',{method:'POST',headers:{'xi-api-key':v.key,'content-type':'application/json'},body:JSON.stringify({text,model_id:'eleven_multilingual_v2'})});if(!r.ok)throw await err(r);return r.arrayBuffer()}
+const cleanBase=u=>String(u||'').trim().replace(/\/+$/,'').replace(/\/v1(\/audio(\/speech|\/voices)?)?$/,'');
+/* panggil server suara lokal; pesan jelas bila belum jalan atau CORS belum diizinkan */
+async function local(type,base,path,key,body){const L=LOCAL[type],h={};if(body)h['content-type']='application/json';if(key)h.Authorization='Bearer '+key;
+ try{return await fetch(base+path,{method:body?'POST':'GET',headers:h,body:body?JSON.stringify(body):undefined})}
+ catch(e){throw new Error('Tidak bisa terhubung ke '+L.name+' di '+base+'. Jalankan aplikasinya di komputer ini, lalu izinkan alamat website ini: '+L.env+'='+location.origin)}}
+async function localFail(type,r){let m='';try{const d=await r.json();m=(d.error&&(d.error.message||d.error))||d.detail||''}catch(e){}return new Error(LOCAL[type].name+' '+r.status+' '+String(typeof m==='string'?m:JSON.stringify(m)).slice(0,180))}
+async function listVoices(type,base,key){let r=await local(type,base,type==='voicebox'?'/profiles':'/v1/audio/voices',key);if(!r.ok)throw await localFail(type,r);
+ const d=await r.json(),a=Array.isArray(d)?d:(d.voices||d.data||d.profiles||[]);return a.map(x=>typeof x==='string'?{id:x,name:x}:{id:String(x.id||x.voice_id||x.name||''),name:String(x.name||x.label||x.id||x.voice_id||'')}).filter(x=>x.id)}
+async function localTTS(v,text){let r=await local(v.type,v.base,'/v1/audio/speech',v.key,{model:'tts-1',voice:v.id,input:text,response_format:'wav'});
+ if(!r.ok&&v.type==='voicebox'&&[404,405,501].includes(r.status))r=await local(v.type,v.base,'/generate/stream',v.key,{text,profile_id:v.id});/* Voicebox versi lama */
+ if(!r.ok)throw await localFail(v.type,r);const ab=await r.arrayBuffer();if(ab.byteLength<64)throw new Error(LOCAL[v.type].name+': audio kosong.');return ab}
+async function tts(text){const v=get();if(LOCAL[v.type])return localTTS(v,text);const r=await fetch(API+'/text-to-speech/'+encodeURIComponent(v.id)+'?output_format=mp3_44100_128',{method:'POST',headers:{'xi-api-key':v.key,'content-type':'application/json'},body:JSON.stringify({text,model_id:'eleven_multilingual_v2'})});if(!r.ok)throw await err(r);return r.arrayBuffer()}
 window.MYVOICE={get,tts};
-window.myVoiceCard=()=>{const v=get();return `<div class="card" style="margin-bottom:14px"><div class="card-title">🗣 Suara saya untuk semua video</div>
-<p class="card-desc">${v?'✅ Aktif. Semua dialog di semua film dibacakan dengan suara ini.':'Rekam 1–2 menit sekali saja (ruangan sepi, bicara wajar), lalu semua dialog dibuat otomatis dengan suara Anda.'} Butuh akun ElevenLabs berbayar (paket Starter ke atas) untuk kloning suara.</p>
-<input id="mv-key" class="input" type="text" data-secret="1" data-lpignore="true" autocomplete="off" placeholder="${v?'API key tersimpan':'API key ElevenLabs'}" style="margin-bottom:8px">
-<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px"><button class="btn btn-sm btn-red" id="mv-rec" onclick="mvRec()">🎙 Rekam sampel</button><label class="btn btn-sm btn-ghost">📁 Unggah rekaman<input type="file" accept="audio/*" hidden onchange="mvFile(this)"></label></div>
-<input id="mv-id" class="input" placeholder="Sudah punya Voice ID? Tempel di sini (tidak perlu rekam)" style="margin-bottom:8px">
-<label class="card-desc" style="display:block;margin-bottom:8px"><input type="checkbox" id="mv-ok"> Ini suara saya sendiri</label>
-<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-sm btn-primary" onclick="mvSave()">✨ Pakai untuk semua video</button>${v?'<button class="btn btn-sm" onclick="mvTest()">🔊 Tes suara</button><button class="btn btn-sm" onclick="mvOff()">Matikan</button>':''}</div>
-<div id="mv-st" class="card-desc" style="margin-top:8px"></div></div>`};
+window.myVoiceCard=()=>{const v=get(),k=kind(),L=LOCAL[k],mine=v&&(v.type||'eleven')===k;
+ const head='<div class="card" id="mv-card" style="margin-bottom:14px"><div class="card-title">🗣 Suara saya untuk semua video</div>'+(v?'<p class="card-desc">✅ Aktif: '+esc2(LOCAL[v.type]?LOCAL[v.type].name+' · '+(v.name||v.id):'ElevenLabs')+'</p>':'')
+  +'<select id="mv-type" class="input" style="margin:8px 0" onchange="mvType(this.value)" aria-label="Penyedia kloning suara">'+[['eleven','ElevenLabs'],['voicestudio','VoiceStudio (di komputer ini)'],['voicebox','Voicebox (di komputer ini)']].map(o=>'<option value="'+o[0]+'"'+(o[0]===k?' selected':'')+'>'+o[1]+'</option>').join('')+'</select>';
+ const acts='<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-sm btn-primary" onclick="mvSave()">✨ Pakai untuk semua video</button>'+(mine?'<button class="btn btn-sm" onclick="mvTest()">🔊 Tes suara</button>':'')+(v?'<button class="btn btn-sm" onclick="mvOff()">Matikan</button>':'')+'</div><div id="mv-st" class="card-desc" style="margin-top:8px"></div></div>';
+ const ok='<label class="card-desc" style="display:block;margin-bottom:8px"><input type="checkbox" id="mv-ok"> Ini suara saya sendiri atau saya punya izin memakainya</label>';
+ if(L){const list=voices.slice();if(mine&&!list.some(x=>x.id===v.id))list.unshift({id:v.id,name:v.name||v.id});
+  return head+'<p class="card-desc">Buat kloning suara di aplikasi '+L.name+', lalu pilih di sini.</p><input id="mv-base" class="input" value="'+esc2(mine?v.base:L.base)+'" aria-label="Alamat '+L.name+'" style="margin-bottom:8px">'
+  +'<input id="mv-key" class="input" type="text" data-secret="1" data-lpignore="true" autocomplete="off" placeholder="API key (bila diaktifkan di '+L.name+')" style="margin-bottom:8px">'
+  +'<div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap"><button class="btn btn-sm" onclick="mvLoad()">📥 Muat suara</button><select id="mv-voice" class="input" style="flex:1;min-width:160px" aria-label="Suara">'+(list.length?list.map(x=>'<option value="'+esc2(x.id)+'"'+(mine&&x.id===v.id?' selected':'')+'>'+esc2(x.name)+'</option>').join(''):'<option value="">Muat suara dulu</option>')+'</select></div>'+ok+acts}
+ return head+'<p class="card-desc">Rekam 1–2 menit sekali saja. Butuh akun ElevenLabs berbayar (paket Starter ke atas).</p>'
+ +'<input id="mv-key" class="input" type="text" data-secret="1" data-lpignore="true" autocomplete="off" placeholder="'+(mine?'API key tersimpan':'API key ElevenLabs')+'" style="margin-bottom:8px">'
+ +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px"><button class="btn btn-sm btn-red" id="mv-rec" onclick="mvRec()">🎙 Rekam sampel</button><label class="btn btn-sm btn-ghost">📁 Unggah rekaman<input type="file" accept="audio/*" hidden onchange="mvFile(this)"></label></div>'
+ +'<input id="mv-id" class="input" placeholder="Sudah punya Voice ID? Tempel di sini" style="margin-bottom:8px">'+ok+acts};
+const repaint=msg=>{const c=$('mv-card');if(c)c.outerHTML=myVoiceCard();if(msg)say(msg)};
+window.mvType=t=>{sel=t;voices=[];repaint()};
+window.mvLoad=async()=>{const t=kind(),base=cleanBase($('mv-base').value),v=get(),key=$('mv-key').value.trim()||(v&&v.type===t?v.key:'');say('Memuat suara…');
+ try{voices=await listVoices(t,base,key);const keepBase=base,keepKey=$('mv-key').value;repaint(voices.length?'✅ '+voices.length+' suara ditemukan.':'Belum ada suara. Buat kloning suara di aplikasinya dulu.');$('mv-base').value=keepBase;$('mv-key').value=keepKey}catch(e){say('❌ '+e.message)}};
 window.mvFile=i=>{blob=i.files[0]||null;say(blob?'File siap: '+blob.name:'')};
 window.mvRec=async()=>{if(rec&&rec.state==='recording')return rec.stop();
  let s;try{s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}catch(e){return say('Mikrofon tidak bisa dipakai: '+e.message)}
@@ -7731,14 +7780,18 @@ window.mvRec=async()=>{if(rec&&rec.state==='recording')return rec.stop();
  const tm=setInterval(()=>say('🔴 Merekam '+Math.round((Date.now()-t0)/1000)+' detik. Klik tombol lagi untuk selesai.'),1000);
  rec.onstop=()=>{clearInterval(tm);s.getTracks().forEach(t=>t.stop());blob=new Blob(ch,{type:rec.mimeType});if($('mv-rec'))$('mv-rec').textContent='🎙 Rekam ulang';say('Sampel siap ('+Math.round((Date.now()-t0)/1000)+' detik).')};
  rec.start();$('mv-rec').textContent='⏹ Selesai';say('🔴 Merekam…')};
-window.mvSave=async()=>{if(busy)return;const old=get(),key=$('mv-key').value.trim()||(old&&old.key);let id=$('mv-id').value.trim();
- if(!key)return say('Isi API key ElevenLabs dulu.');if(!$('mv-ok').checked)return say('Centang dulu pernyataan suara sendiri.');
+window.mvSave=async()=>{if(busy)return;const t=kind(),old=get(),same=old&&(old.type||'eleven')===t,key=$('mv-key').value.trim()||(same&&old.key)||'';
+ if(!$('mv-ok').checked)return say('Centang dulu pernyataan izin suara.');
+ if(LOCAL[t]){const s=$('mv-voice'),id=s.value;if(!id)return say('Muat lalu pilih suara dulu.');
+  localStorage.setItem(LS,JSON.stringify({type:t,base:cleanBase($('mv-base').value),key,id,name:s.options[s.selectedIndex].text}));say('✅ Berhasil. Memuat ulang…');return setTimeout(()=>location.reload(),1200)}
+ let id=$('mv-id').value.trim()||(same&&old.id)||'';if(blob)id=$('mv-id').value.trim();
+ if(!key)return say('Isi API key ElevenLabs dulu.');
  if(!id&&!blob)return say('Rekam atau unggah sampel suara dulu, atau tempel Voice ID.');busy=true;
  try{if(!id){say('Membuat suara Anda…');const f=new FormData();f.append('name','Suara Saya');f.append('files',blob,'sampel.'+(/mp4/.test(blob.type)?'m4a':/mpeg|mp3/.test(blob.type)?'mp3':/wav/.test(blob.type)?'wav':'webm'));
    const r=await fetch(API+'/voices/add',{method:'POST',headers:{'xi-api-key':key},body:f});if(!r.ok)throw await err(r);id=(await r.json()).voice_id}
-  localStorage.setItem(LS,JSON.stringify({key,id}));say('✅ Berhasil. Memuat ulang…');setTimeout(()=>location.reload(),1200)}
+  localStorage.setItem(LS,JSON.stringify({type:'eleven',key,id}));say('✅ Berhasil. Memuat ulang…');setTimeout(()=>location.reload(),1200)}
  catch(e){say('❌ '+e.message)}busy=false};
-window.mvTest=async()=>{say('Menyiapkan…');try{const u=URL.createObjectURL(new Blob([await tts('Halo, ini suara saya untuk semua video.')],{type:'audio/mpeg'}));await new Audio(u).play();say('🔊 Diputar.')}catch(e){say('❌ '+e.message)}};
+window.mvTest=async()=>{say('Menyiapkan…');try{const u=URL.createObjectURL(new Blob([await tts('Halo, ini suara saya untuk semua video.')]));await new Audio(u).play();say('🔊 Diputar.')}catch(e){say('❌ '+e.message)}};
 window.mvOff=()=>{localStorage.removeItem(LS);location.reload()};
 })();
 </script>
@@ -8027,21 +8080,26 @@ const form=()=>({provider:($('aid-p')||{}).value||'auto',hdr:$('aid-hd')?$('aid-
 const aiUi=()=>{let b={};try{b=JSON.parse(localStorage.getItem('tg_brand_v8')||'{}')}catch(e){}const u=b.ai||{};return {card:u.card!==false,hdr:u.hdr!==false,px:u.px!==false}};
 window.aiUiCfg=aiUi;
 window.aidSlot=v=>{try{localStorage.setItem('tg_ai_slot',v==='mine'?'mine':'bawaan')}catch(e){}draft=null;msg='';paint();try{const T=window.TGV;if(T&&T.cfg){const c=get();if(c&&v==='bawaan')applyCfg(c,false)}}catch(e){}};
-function roBawaan(){return `<div class="card-title">⚡ Mesin AI</div><div class="cm-acts" style="display:flex;gap:6px;margin:6px 0"><button type="button" class="on btn btn-sm btn-primary" onclick="aidSlot('bawaan')">🏠 Bawaan</button><button type="button" class="btn btn-sm" onclick="aidSlot('mine')">🔒 Milik saya</button></div>`}
+const PLAN_TXT={free:['Patur-free','Gratis untuk semua pengunjung',l=>[l.perMsg+' file per pesan','unduh Word, Excel, PowerPoint','Pusat Tugas dasar']],
+ plus:['patur-plus','Untuk pelajar dan kreator',l=>[l.perMsg+' file per pesan','unduh juga PDF, TXT, MD, HTML','kloning suara, tanpa watermark']],
+ pro:['patur-pro','Akses paling lengkap',l=>[l.perMsg+' file per pesan','semua format unduhan','semua pekerjaan Pusat Tugas']]};
+function planBox(){const P=window.TG_PLAN,t=P?P.tier():'free',x=PLAN_TXT[t]||PLAN_TXT.free,l=P?P.limits():{tok:1200,perMsg:3};
+ return '<div class="aid-plan aid-'+t+'" id="aid-plan"><b>✅ '+x[0]+' Aktif</b><span>'+x[1]+' · '+Number(l.tok).toLocaleString('id-ID')+' token per hari</span><ul>'+x[2](l).map(v=>'<li>'+h(v)+'</li>').join('')+'</ul>'+(t==='pro'?'':'<button type="button" class="btn btn-sm" onclick="window.tgUpgrade&&tgUpgrade(\''+(t==='plus'?'patur-pro':'patur-plus')+'\')">⬆️ Upgrade</button>')+'</div>'}
+function roBawaan(){return `<div class="card-title">⚡ Mesin AI</div><div class="cm-acts" style="display:flex;gap:6px;margin:6px 0"><button type="button" class="on btn btn-sm btn-primary" onclick="aidSlot('bawaan')">🏠 Bawaan</button><button type="button" class="btn btn-sm" onclick="aidSlot('mine')">🔒 Milik saya</button></div>${planBox()}`}
 function inner(){if(slot()==='bawaan'&&notOwner())return roBawaan();const c=slot()==='mine'?getLocal():get(),d=draft||{provider:(c&&P[c.kind])?c.kind:'auto',base:c?c.base:'',key:''},sl=slot(),UI=aiUi();
  const pn=c?(P[c.kind]||P.custom)[0]:'';
  const opts=[['auto',['Otomatis (dari API key)']],...Object.entries(P)].map(([k,v])=>`<option value="${k}" ${k===d.provider?'selected':''}>${h(v[0])}</option>`).join('');
  return `<div class="card-title">⚡ Mesin AI</div>
  <div class="cm-acts" style="display:flex;gap:6px;margin:6px 0 10px"><button type="button" class="${sl==='bawaan'?'on btn btn-sm btn-primary':'btn btn-sm'}" onclick="aidSlot('bawaan')">🏠 Bawaan</button><button type="button" class="${sl==='mine'?'on btn btn-sm btn-primary':'btn btn-sm'}" onclick="aidSlot('mine')">🔒 Milik saya</button></div>
- ${savedHTML()}
+ ${sl==='bawaan'?planBox():''}
  <div class="field"><label class="label">Penyedia</label><select id="aid-p" class="input" onchange="aidProv(this.value)">${opts}</select></div>
  ${c&&(c.list||[]).length>1&&!draft?`<div class="field"><label class="label">Model</label><select id="aid-m" class="input" onchange="aidModel(this.value)"><option value="">Otomatis (terbaik)</option>${c.list.map(m=>`<option value="${h(m)}" ${c.pin===m?'selected':''}>${h(m)}</option>`).join('')}</select></div>`:''}
  <div class="field"><label class="label">URL</label><input id="aid-b" class="input" type="text" autocomplete="off" value="${h(d.base)}" placeholder="Terisi otomatis"></div>
  <div class="field"><label class="label">API key</label><div style="position:relative"><input id="aid-k" class="input" type="${showKey?'text':'password'}" autocomplete="new-password" data-lpignore="true" value="${h(d.key)}" placeholder="${c?'Tersimpan':'Tempel API key'}" style="padding-right:44px"><button type="button" onclick="aidEye()" title="Lihat / sembunyikan" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;cursor:pointer;font-size:18px;line-height:1">${showKey?'🙈':'👁'}</button></div></div>
  <div class="field"><label class="label">Model manual (opsional, ID persis)</label><input id="aid-mm" class="input" list="aid-ml" type="text" autocomplete="off" value="${h(d.model||'')}" placeholder="kosong = otomatis"><datalist id="aid-ml">${((c&&(c.all||c.list))||[]).slice(0,600).map(m=>'<option value="'+h(m)+'">').join('')}</datalist></div>
  ${UI.hdr?`<div class="field"><label class="label">Header autentikasi</label><input id="aid-hd" class="input" type="text" autocomplete="off" value="${h(d.hdr||(c&&c.hdr)||'')}"></div>`:''}
- ${UI.px?`<div class="field"><label class="label">Proxy CORS</label><input id="aid-px" class="input" type="text" autocomplete="off" value="${h(pxGet())}"><div class="card-desc" style="margin-top:4px"><a href="#" onclick="aidWorker();return false">📋 Salin kode Worker</a></div></div>`:''}
- <div class="card-desc" style="margin:8px 0;min-height:18px">${busy||msg?h(msg):(c?'✅ '+h(pn)+' · '+h(c.model)+(c.warn?' ⚠️ '+h(c.warn):''):'')}</div>
+ ${UI.px&&/Proxy CORS/.test(msg)?`<div class="field"><label class="label">Proxy CORS</label><input id="aid-px" class="input" type="text" autocomplete="off" value="${h(pxGet())}"><div class="card-desc" style="margin-top:4px"><a href="#" onclick="aidWorker();return false">📋 Salin kode Worker</a></div></div>`:''}
+ <div class="card-desc aid-st" role="status" style="margin:8px 0;min-height:18px">${busy||/^[❌⚠↪]/.test(msg)||(msg&&!/^✅ Terhubung/.test(msg))?h(msg):(sl!=='bawaan'&&c?'✅ Terhubung'+(c.warn?' ⚠️ '+h(c.warn):''):'')}</div>
  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-sm btn-primary" onclick="aidGo()" ${busy?'disabled':''}>🔌 Hubungkan</button>${c?'<button class="btn btn-sm" onclick="aidTest()">🧪 Tes</button><button class="btn btn-sm" onclick="aidDel()">🗑 Hapus</button>':''}</div>`}
 const paint=()=>{const e=$('aid-card');if(e)e.innerHTML=inner()};
 const say=t=>{msg=t;paint()};
@@ -8057,7 +8115,7 @@ document.addEventListener('input',e=>{const t=e.target;if(!t||!/^aid-/.test(t.id
  /* hubungkan otomatis begitu key selesai ditempel */
  if(t.id==='aid-k'){clearTimeout(autoT);const v=t.value.trim();if(v.length>=($('aid-p').value==='auto'?20:8))autoT=setTimeout(()=>{if(!busy&&($('aid-k')||{}).value.trim()===v)run(form())},900)}});
 async function run(o){if(busy)return;busy=true;draft=o;say('Memulai …');
- try{const c=await connect(o,say);draft={provider:o.provider==='auto'?c.kind:o.provider,base:c.base,key:c.key};msg='✅ '+(P[c.kind]||P.custom)[0]+' · '+c.model}
+ try{const c=await connect(o,say);draft={provider:o.provider==='auto'?c.kind:o.provider,base:c.base,key:c.key};msg='✅ Terhubung'}
  catch(e){msg='❌ '+e.message}
  busy=false;paint()}
 window.aidGo=()=>{const o=form(),c=slot()==='mine'?getLocal():get();if(c&&!o.key&&(o.provider==='auto'||o.provider===c.kind)){o.key=c.key;if(o.provider==='auto'){o.provider=c.kind;if(!o.base)o.base=c.base}}run(o)};
@@ -8065,7 +8123,7 @@ window.aidModel=async v=>{const c=getLocal();if(!c)return;
  const set=m=>{if(m){c.fast0=c.fast0||c.fast;if(!c.auto)c.auto=c.model;c.alts=[c.model,...(c.alts||[])].filter((x,i,a)=>x&&x!==m&&a.indexOf(x)===i).slice(0,5);c.pin=m;c.model=m;c.fast=m}
   else{c.model=c.auto||c.model;c.fast=c.fast0||c.model;delete c.pin;delete c.fast0;c.alts=(c.list||[]).filter(x=>x!==c.model).slice(0,5)}
   put(c);applyCfg(c,true)};
- if(!v){set('');msg='✅ '+(P[c.kind]||P.custom)[0]+' · '+c.model;paint();return}
+ if(!v){set('');msg='✅ Terhubung';paint();return}
  busy=true;say('Menguji model '+v+' …');
  const ok=async m=>{try{return !!String(await ask(c,m,[{role:'user',content:'Balas satu kata: ok'}],'',600)).trim()}catch(e){return e.status&&![400,404,410,422].includes(e.status)?'keep':false}};
  let r=await ok(v),used=v;
@@ -8073,7 +8131,7 @@ window.aidModel=async v=>{const c=getLocal();if(!c)return;
   for(const m of cand){say('Model '+v+' tidak didukung. Mencoba '+m+' …');if(await ok(m)){used=m;break}}}
  busy=false;
  if(!used){msg='❌ Tidak ada model yang bisa dipakai pada penyedia ini.';paint();return}
- set(used);msg=used===v?'✅ '+(P[c.kind]||P.custom)[0]+' · '+used:'↪️ '+v+' tidak didukung, dialihkan ke '+used;paint()};
+ set(used);msg=used===v?'✅ Terhubung':'↪️ '+v+' tidak didukung, dialihkan ke '+used;paint()};
 window.aidTest=()=>{const c=slot()==='mine'?getLocal():get();if(c)run({provider:c.kind,base:c.base,key:c.key,model:c.model,fast:c.fast===c.model?'':c.fast})};
 window.aidUse=i=>{const c=list()[i];if(!c)return;put(c);draft=null;applyCfg(c,true);msg='✅ Dipakai: '+(P[c.kind]||P.custom)[0]+' · '+c.model;paint()};
 window.aidForget=i=>{const a=list(),c=a[i];if(!c)return;const cur=getLocal();if(cur&&pid(cur)===pid(c)){window.aidDel();return}a.splice(i,1);keep(a);paint()};
@@ -8533,41 +8591,86 @@ window.tgAdQrisDel=()=>{readAd();draft.methods.qris.img='';adRender()};
 window.tgAdModelsReset=()=>{MD=merge(DEF_MODELS,{});adRender();T('Dipulihkan','Klik Simpan semua untuk menerapkan.')};
 /* ── mesin AI bawaan per paket: disimpan di Worker (KV), tidak di Firestore ── */
 const SLOT={free:[3,4],plus:[5,7],pro:[8,12]};
-let EN=null,enMsg='',enBusy=false,enRes={},enLoaded=false,enUrl=null;
+let EN=null,enMsg='',enBusy=false,enRes={},enLoaded=false,enUrl=null,enPre={};
 const blankEng=()=>({id:'',label:'',type:'openai',provider:'auto',base:'',model:'',key:'',mm:'',hdr:'',pin:'',list:[],alts:[],on:true,hasKey:false,keyHint:'',st:'',eye:false});
 const padEng=en=>{const o={};for(const t in SLOT){o[t]=(en&&en[t]||[]).map(e=>Object.assign(blankEng(),e,{key:''}));while(o[t].length<SLOT[t][1])o[t].push(blankEng())}return o};
 window.tgEngUrl=v=>{enUrl=v;const a=$('as-worker');if(a)a.value=v;if(draft)draft.worker=v.trim()};
 async function engApi(body){const url=String((($('en-url')||{}).value)||(($('as-worker')||{}).value)||PR.worker||'').trim();if(!url)throw new Error('Isi dulu "URL Worker Patur AI" di atas.');
  if(!/^https:\/\//i.test(url)&&!/^http:\/\/(localhost|127\.0\.0\.1)/i.test(url))throw new Error('URL Worker harus diawali https://');
  const u=me();if(!u)throw new Error('Login dulu dengan akun admin.');const tok=await u.getIdToken();
- let r;try{r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify(body)})}catch(e){throw new Error('Worker tidak bisa dihubungi. Periksa URL dan ALLOWED_ORIGIN.')}
- let d=null;try{d=await r.json()}catch(e){}if(!r.ok||!d||d.error)throw new Error((d&&d.error)||('HTTP '+r.status));return d}
+ let r;try{r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok},body:JSON.stringify(body)})}catch(e){throw new Error(await diagWorker(url))}
+ let d=null;try{d=await r.json()}catch(e){}
+ if(!d||d.error==='Aksi tidak dikenal'||d.error==='messages kosong'||d.error==='Gunakan POST'){const m=await diagWorker(url);throw new Error(m[0]==='✅'?((d&&d.error)||('HTTP '+r.status)):m)}
+ if(!r.ok||(d.error&&d.ok!==false))throw new Error(d.error||('HTTP '+r.status));return d}
 const PV=()=>(window.AID&&AID.P)||{};
 const isLoc=u=>/^https?:\/\/(localhost|127\.|0\.0\.0\.0|\[::1)/i.test(u||'');
 const provOf=e=>{const P=PV();if(e.provider&&P[e.provider])return e.provider;if(!e.base)return 'auto';const k=Object.keys(P).find(k=>P[k][1]&&e.base.indexOf(P[k][1])===0);return k||(e.type==='anthropic'?'customa':'custom')};
 const typeOf=k=>(k==='anthropic'||k==='customa')?'anthropic':'openai';
 const provName=k=>k==='custom'?'Kustom':k==='customa'?'Kustom Anthropic':((PV()[k]||[''])[0]||'');
 const isFilled=e=>!!(e.base||e.model||e.key||e.hasKey);
-function engRead(){if(!EN)return;for(const t in SLOT)EN[t].forEach((e,i)=>{const g=k=>$('en-'+t+'-'+i+'-'+k);if(!g('base'))return;
+function engRead(){if(!EN)return;readSel();for(const t in SLOT)EN[t].forEach((e,i)=>{const g=k=>$('en-'+t+'-'+i+'-'+k);if(!g('base'))return;
  for(const k of ['base','key','mm','hdr'])if(g(k))e[k]=g(k).value.trim();if(g('model'))e.pin=g('model').value;if(g('prov'))e.provider=g('prov').value;e.on=g('on').checked;e.type=typeOf(provOf(e))})}
 function engRow(t,e,i){const id=k=>'id="en-'+t+'-'+i+'-'+k+'"',P=PV(),k=provOf(e),res=enRes[e.id||('x'+t+i)],fill=isFilled(e),arg="'"+t+"',"+i;
  const opts=[['auto','Otomatis (dari API key)']].concat(Object.keys(P).filter(x=>!isLoc(P[x][1])).map(x=>[x,P[x][0]])).map(o=>'<option value="'+o[0]+'"'+(o[0]===k?' selected':'')+'>'+E(o[1])+'</option>').join('');
- const list=(e.list||[]).slice(0,300);if(e.pin&&!list.includes(e.pin))list.unshift(e.pin);
  const stat=res?(res.ok?'✅ berfungsi ('+res.ms+' ms)':'❌ '+res.error):e.st;
  const sum=fill?(E(provName(k)||'Mesin')+(e.model?' · '+E(e.model):'')+(e.hasKey?' · '+E(e.keyHint):'')+(res?(res.ok?' ✅':' ❌'):e.hasKey&&e.on!==false?' ✅':e.on===false?' (nonaktif)':'')):'kosong';
  return '<details class="up-q en-one" data-k="'+t+'-'+i+'"><summary><b>Mesin '+(i+1)+'</b> · '+sum+'</summary>'
   +'<label class="en-on"><input type="checkbox" '+id('on')+(e.on!==false?' checked':'')+'> aktif</label>'
   +'<div class="field"><label class="label">Penyedia</label><select class="up-in" '+id('prov')+' onchange="tgEngProv('+arg+')">'+opts+'</select></div>'
-  +'<div class="field"><label class="label">Model</label><select class="up-in" '+id('model')+'><option value="">'+(e.model?'Otomatis (terbaik) · sekarang '+E(e.model):'Otomatis (terbaik)')+'</option>'+list.map(m=>'<option value="'+E(m)+'"'+(e.pin===m?' selected':'')+'>'+E(m)+'</option>').join('')+'</select></div>'
+  +'<div class="field"><label class="label">Model</label><select class="up-in" '+id('model')+'>'+modelOpts(t,e,k)+'</select></div>'
   +'<div class="field"><label class="label">URL</label><input class="up-in" '+id('base')+' placeholder="Terisi otomatis dari penyedia" value="'+E(e.base)+'" autocomplete="off"></div>'
   +'<div class="field"><label class="label">API key</label><div class="en-key"><input class="up-in" '+id('key')+' type="'+(e.eye?'text':'password')+'" autocomplete="new-password" data-lpignore="true" placeholder="'+(e.hasKey?'Tersimpan '+E(e.keyHint):'Tempel API key')+'" value="'+E(e.key)+'"><button type="button" class="btn btn-sm" onclick="tgEngEye('+arg+')" aria-label="Lihat atau sembunyikan API key">'+(e.eye?'🙈':'👁')+'</button></div></div>'
   +'<div class="field"><label class="label">Model manual (opsional, ID persis)</label><input class="up-in" '+id('mm')+' autocomplete="off" placeholder="kosong = otomatis" value="'+E(e.mm)+'"></div>'
   +'<div class="field"><label class="label">Header autentikasi (opsional)</label><input class="up-in" '+id('hdr')+' autocomplete="off" value="'+E(e.hdr)+'"></div>'
   +'<p class="card-desc en-st" role="status">'+E(stat||'')+'</p>'
   +'<div class="en-acts"><button type="button" class="btn btn-sm btn-primary" onclick="tgEngConnect('+arg+')"'+(enBusy?' disabled':'')+'>🔌 Hubungkan</button><button type="button" class="btn btn-sm" onclick="tgEngTry('+arg+')"'+(enBusy?' disabled':'')+'>🧪 Tes</button><button type="button" class="btn btn-sm" onclick="tgEngDel('+arg+')"'+(enBusy?' disabled':'')+'>🗑 Hapus</button></div></details>'}
+const CAT={gemini:{1:['gemini-3.5-flash-lite','gemini-3.1-flash-lite','gemini-2.5-flash-lite'],2:['gemini-3.8-flash','gemini-3.6-flash','gemini-3.7-flash','gemini-3.5-flash'],3:['gemini-4-argon','gemini-3.1-pro-preview','gemini-2.5-pro']},
+ nvidia:{1:['nvidia/nemotron-3-nano-30b-a3b','nvidia/nvidia-nemotron-nano-9b-v2','nvidia/nemotron-mini-4b-instruct'],2:['z-ai/glm-5.3-flash','minimaxai/minimax-m3.1-flash','qwen/qwen4-35b-a3b','nvidia/nemotron-3.5-super-vl-120b-a12b'],3:['z-ai/glm-5.3','moonshotai/kimi-k3.1-pro','nvidia/nemotron-3-ultra-550b-a55b','z-ai/glm-5.2']}};
+const LVL={free:1,plus:2,pro:3},LVN={1:'Ringan',2:'Menengah',3:'Tertinggi'},PVN={gemini:'Google Gemini',nvidia:'NVIDIA NIM'};
+const lvlOf=m=>{const v=String(m).toLowerCase();for(const p in CAT)for(const n of [1,2,3])if(CAT[p][n].includes(v))return n;
+ if(/flash-lite|[-_\/.]lite\b|nano|mini(?!max)|tiny|instant|haiku|small|[-_](1|2|3|4|7|8|9)b\b/.test(v))return 1;
+ return /ultra|[-_]pro\b|opus|[-_]max\b|fable|astra|550b|405b|argon/.test(v)?3:2};
+/* urutan coba: saran tingkat paket, lalu model akun yang setingkat, lalu sisanya */
+const tierOrder=(t,prov,ranked)=>{const L=LVL[t],c=(CAT[prov]||{})[L]||[];return [...new Set([...c.filter(m=>ranked.includes(m)),...ranked.filter(m=>lvlOf(m)===L),...ranked])]};
+let enSel={};
+function selOf(t){if(!enSel[t]){const prov=t==='pro'?'nvidia':'gemini';enSel[t]={prov,models:defSel(t,prov)}}return enSel[t]}
+function defSel(t,prov){const c=CAT[prov];return t==='pro'&&prov==='nvidia'?c[3].concat(c[2]):c[LVL[t]].slice()}
+function presetBox(t){const S=selOf(t),L=LVL[t];
+ return '<div class="en-preset"><label class="label">⚡ Pasang model paket · disarankan tingkat '+LVN[L]+'</label><select class="up-in" id="en-pp-'+t+'" onchange="tgEngPP(\''+t+'\')">'+Object.keys(CAT).map(p=>'<option value="'+p+'"'+(S.prov===p?' selected':'')+'>'+PVN[p]+'</option>').join('')+'</select>'
+  +[L,...[1,2,3].filter(n=>n!==L)].map(n=>'<div class="en-lv"><span>'+(n===L?'⭐ ':'')+LVN[n]+'</span>'+CAT[S.prov][n].map(m=>'<label class="en-ck"><input type="checkbox" data-pm="'+t+'" value="'+E(m)+'"'+(S.models.includes(m)?' checked':'')+'> '+E(m.split('/').pop())+'</label>').join('')+'</div>').join('')
+  +'<div class="en-key"><input class="up-in" id="en-pk-'+t+'" type="password" autocomplete="new-password" data-lpignore="true" placeholder="API key '+PVN[S.prov]+'"><button type="button" class="btn btn-sm btn-primary" onclick="tgEngPreset(\''+t+'\')"'+(enBusy?' disabled':'')+'>⚡ Pasang</button></div><p class="card-desc en-pre-st" role="status">'+E(enPre[t]||'')+'</p></div>'}
+const readSel=()=>{for(const t in SLOT){const k=$('en-pp-'+t);if(!k||!enSel[t])continue;if(k.value===enSel[t].prov)enSel[t].models=[...document.querySelectorAll('[data-pm="'+t+'"]:checked')].map(x=>x.value)}};
+window.tgEngPP=t=>{const v=$('en-pp-'+t).value;engRead();enSel[t]={prov:v,models:defSel(t,v)};enPre[t]='';engPaint()};
+window.tgEngPreset=t=>{const key=(($('en-pk-'+t)||{}).value||'').trim();readSel();const S=selOf(t);
+ if(!S.models.length){enPre[t]='Centang minimal satu model.';return engPaint()}
+ if(!key){enPre[t]='Isi API key '+PVN[S.prov]+' dulu.';return engPaint()}
+ engDo('⏳ Memasang model paket '+MD[t].name+'…',async()=>{enPre[t]='⏳ Menguji tiap model, bisa sampai 45 detik…';engPaint();try{const typed={};for(const k in SLOT)typed[k]=(EN&&EN[k]||[]).filter(e=>isFilled(e)&&!e.id);
+  const order=[1,2,3].flatMap(n=>CAT[S.prov][n]),models=S.models.slice().sort((a,b)=>(lvlOf(b)===LVL[t])-(lvlOf(a)===LVL[t])||order.indexOf(a)-order.indexOf(b)).slice(0,SLOT[t][1]);
+  const d=await engApi({action:'admin_preset',tier:t,key,provider:S.prov,models});EN=padEng(d.engines);addTyped(typed);enLoaded=true;
+  enPre[t]=(d.added?'✅ '+d.added+' model terpasang. ':'❌ Tidak ada model yang terpasang. ')+(d.results||[]).map(r=>(r.ok?'✓ ':'✗ ')+(r.model||r.want)+(r.ok?(r.note?' ('+r.note+')':''):' ('+r.error+')')).join(' · ');enMsg='';if(d.added)await engSync(d)}catch(x){enPre[t]='❌ '+x.message;enMsg=''}})};
+function modelOpts(t,e,k){const L=LVL[t],c=CAT[k],list=(e.list||[]).slice(0,300),op=m=>'<option value="'+E(m)+'"'+(e.pin===m?' selected':'')+'>'+E(m)+'</option>';
+ let h='<option value="">'+(e.model?'Otomatis · sekarang '+E(e.model):'Otomatis (tingkat '+LVN[L]+')')+'</option>';const seen=[];
+ if(c)for(const n of [L,...[1,2,3].filter(x=>x!==L)]){h+='<optgroup label="'+(n===L?'⭐ Disarankan · ':'')+LVN[n]+'">'+c[n].map(op).join('')+'</optgroup>';seen.push(...c[n])}
+ const rest=list.filter(m=>!seen.includes(m));if(e.pin&&!seen.includes(e.pin)&&!rest.includes(e.pin))rest.unshift(e.pin);
+ if(rest.length)h+='<optgroup label="Dari akun Anda">'+rest.map(op).join('')+'</optgroup>';return h}
+/* ── periksa Worker: jelaskan dengan tepat apa yang salah ── */
+async function diagWorker(url){url=String(url||'').trim();
+ if(!url)return 'Isi dulu "URL Worker Patur AI".';
+ let U;try{U=new URL(url)}catch(e){return 'URL tidak valid. Contoh: https://patur-ai.nama.workers.dev'}
+ if(U.origin===location.origin)return 'Itu alamat website Anda sendiri, bukan Worker. Worker adalah project Cloudflare terpisah yang berisi patur-worker.js.';
+ let r,txt;try{r=await fetch(url,{method:'GET'});txt=await r.text()}catch(e){return 'Alamat itu tidak bisa dihubungi: salah ketik, Worker belum di-deploy, atau Worker versi lama. Deploy ulang patur-worker.js, lalu coba lagi.'}
+ let d=null;try{d=JSON.parse(txt)}catch(e){}
+ if(d&&d.service==='patur-ai'){const bad=[];if(!d.firebase)bad.push('variabel FIREBASE_PROJECT_ID belum diisi');if(!d.admin)bad.push('variabel ADMIN_EMAIL belum diisi');if(!d.kv)bad.push('KV binding PATUR_KV belum dibuat');
+  if(d.origin&&d.origin!==location.origin)bad.push('ALLOWED_ORIGIN berisi '+d.origin+', seharusnya '+location.origin);
+  const u=me();if(!u)bad.push('Anda belum login dengan akun admin');
+  return bad.length?'Worker ditemukan, tetapi: '+bad.join('; ')+'.':'✅ Worker benar (versi '+d.version+'). Bila masih gagal, masalahnya di API key atau model.'}
+ if(d&&d.error==='Gunakan POST')return 'Itu Worker Patur AI versi lama. Deploy ulang dengan patur-worker.js yang baru.';
+ if(/<html|<!doctype/i.test(txt))return 'Alamat itu membuka halaman web, bukan Worker Patur AI. Buat Worker terpisah berisi patur-worker.js.';
+ return 'Itu bukan Worker Patur AI (mungkin Worker proxy CORS). Balasannya: '+txt.replace(/\s+/g,' ').slice(0,80)}
+window.tgEngDiag=()=>engDo('⏳ Memeriksa Worker…',async()=>{const m=await diagWorker((($('en-url')||{}).value)||PR.worker);if(m[0]!=='✅')throw new Error(m);enMsg=m});
 function engPaint(){const box=$('ad-eng');if(!box)return;
- let h='<div class="card-title">🧠 Mesin AI per Paket</div><p class="card-desc">Bila satu API key error, otomatis pindah ke mesin berikutnya di paket yang sama. API key disimpan di server, tidak dikirim ke pengunjung.</p><div class="field"><label class="label">URL Worker Patur AI</label><input class="up-in" id="en-url" value="'+E(enUrl!==null?enUrl:(PR.worker||''))+'" placeholder="https://patur-ai.nama.workers.dev" oninput="tgEngUrl(this.value)"></div><div class="up-row"><button type="button" class="btn" onclick="tgEngLoad()"'+(enBusy?' disabled':'')+'>📥 Muat yang tersimpan</button></div>';
- if(EN)h+=Object.keys(SLOT).map(t=>'<details class="up-q en-tier"'+(t==='free'?' open':'')+' data-t="'+t+'"><summary><b>'+E(MD[t].name)+'</b> · '+SLOT[t][0]+' sampai '+SLOT[t][1]+' mesin · terisi '+EN[t].filter(e=>e.model&&(e.hasKey||e.key)).length+'</summary>'+EN[t].map((e,i)=>engRow(t,e,i)).join('')+(EN[t].length<SLOT[t][1]?'<button type="button" class="btn btn-sm" onclick="tgEngAdd(\''+t+'\')">➕ Tambah mesin</button>':'')+'</details>').join('')
+ let h='<div class="card-title">🧠 Mesin AI per Paket</div><p class="card-desc">Bila satu API key error, otomatis pindah ke mesin berikutnya di paket yang sama. API key disimpan di server, tidak dikirim ke pengunjung.</p><div class="field"><label class="label">URL Worker Patur AI</label><input class="up-in" id="en-url" value="'+E(enUrl!==null?enUrl:(PR.worker||''))+'" placeholder="https://patur-ai.nama.workers.dev" oninput="tgEngUrl(this.value)"></div><div class="up-row"><button type="button" class="btn" onclick="tgEngLoad()"'+(enBusy?' disabled':'')+'>📥 Muat yang tersimpan</button><button type="button" class="btn" onclick="tgEngDiag()"'+(enBusy?' disabled':'')+'>🩺 Periksa Worker</button></div>';
+ if(EN)h+=Object.keys(SLOT).map(t=>'<details class="up-q en-tier"'+(t==='free'?' open':'')+' data-t="'+t+'"><summary><b>'+E(MD[t].name)+'</b> · '+SLOT[t][0]+' sampai '+SLOT[t][1]+' mesin · terisi '+EN[t].filter(e=>e.model&&(e.hasKey||e.key)).length+'</summary>'+presetBox(t)+EN[t].map((e,i)=>engRow(t,e,i)).join('')+(EN[t].length<SLOT[t][1]?'<button type="button" class="btn btn-sm" onclick="tgEngAdd(\''+t+'\')">➕ Tambah mesin</button>':'')+'</details>').join('')
   +'<div class="up-row"><button type="button" class="btn btn-primary" onclick="tgEngSave()"'+(enBusy?' disabled':'')+'>💾 Simpan semua mesin</button><button type="button" class="btn" onclick="tgEngTest()"'+(enBusy?' disabled':'')+'>🧪 Tes semua</button></div>';
  h+='<p class="card-desc" id="en-msg" role="status">'+E(enMsg)+'</p>';
  const openT=[...box.querySelectorAll('details.en-tier[open]')].map(d=>d.dataset.t),openK=[...box.querySelectorAll('details.en-one[open]')].map(d=>d.dataset.k),had=box.querySelector('details');box.innerHTML=h;
@@ -8588,10 +8691,10 @@ window.tgEngTry=(t,i)=>engDo('⏳ Menguji mesin '+(i+1)+'…',async()=>{const e=
 window.tgEngConnect=(t,i)=>engDo('⏳ Menghubungkan mesin '+(i+1)+'…',async()=>{const e=EN[t][i],say=m=>{e.st=m;engPaint()};try{engResolve(e);say('⏳ Mengambil daftar model…');
   let list=[],lerr=null;try{list=(await engApi(Object.assign({action:'admin_models'},engArg(t,e)))).models||[]}catch(x){lerr=x}
   if(!list.length)list=((PV()[e.provider]||[])[2]||[]).slice();
-  const want=e.mm||e.pin,ranked=window.AID?AID.rank(list):list,cand=[...new Set([want,...ranked].filter(Boolean))].slice(0,['nvidia','openrouter','huggingface'].includes(e.provider)?14:8);
+  const want=e.mm||e.pin,ranked=tierOrder(t,e.provider,window.AID?AID.rank(list):list),cand=[...new Set([want,...ranked].filter(Boolean))].slice(0,['nvidia','openrouter','huggingface'].includes(e.provider)?14:8);
   if(!cand.length)throw lerr||new Error('Penyedia tidak memberi daftar model. Isi "Model manual".');
   let main='',last='',ms=0;for(let n=0;n<cand.length&&!main;n++){say('⏳ Menguji model '+cand[n]+' ('+(n+1)+'/'+cand.length+')…');
-   const r=await engApi(Object.assign({action:'admin_try',model:cand[n]},engArg(t,e)));if(r.ok){main=cand[n];ms=r.ms}else{last=r.error;if(r.status===401||r.status===403||r.status===402)break}}
+   const r=await engApi(Object.assign({action:'admin_try',model:cand[n]},engArg(t,e)));if(r.ok){main=cand[n];ms=r.ms}else{last=r.error;if(r.status===401||r.status===402)break}}
   if(!main)throw new Error(last||'Tidak ada model yang bisa dipakai.');
   const id=e.id||(t+'-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
   const eng={id,label:provName(e.provider),provider:e.provider,type:e.type,base:e.base,model:main,key:e.key,hdr:e.hdr,on:e.on!==false,list:ranked.slice(0,150),alts:ranked.filter(m=>m!==main).slice(0,4)};
@@ -8751,7 +8854,7 @@ function wrapAll(){
  wrap('dubRec',(i,smooth)=>!smooth||has('smooth')||upgrade('Suara diperhalus (lebih natural) tersedia mulai patur-plus.','plus'));
  wrap('dubKid',()=>has('pitch')||upgrade('Kontrol nada suara tersedia mulai patur-plus.','plus'));
  wrap('fxSave',()=>has('pitch')||upgrade('Pengaturan intensitas suara tersedia mulai patur-plus.','plus'));
- ['mvRec','mvSave','mvFile'].forEach(n=>wrap(n,()=>has('clone')||upgrade('Suara kustom dan kloning suara tersedia mulai patur-plus.','plus')));
+ ['mvRec','mvSave','mvFile','mvLoad'].forEach(n=>wrap(n,()=>has('clone')||upgrade('Suara kustom dan kloning suara tersedia mulai patur-plus.','plus')));
  wrap('dubAI',()=>{if(!login())return false;if(left('ai')<1)return upgrade('Kuota tulis ulang naskah AI hari ini habis ('+lim().ai+' kali).');spend('ai');return true});
  wrap('dubProduce',()=>{try{const id=($('dub-sel')||{}).value,tpl=window.FILM_TEMPLATES&&FILM_TEMPLATES[id]||(typeof FILM_TEMPLATES!=='undefined'&&FILM_TEMPLATES[id]);if(tpl&&tpl.duration>lim().maxSec)return upgrade('Durasi '+Math.round(tpl.duration)+' detik melebihi batas '+NAME[tier()]+' ('+lim().maxSec+' detik).');if(left('videos')<1)return upgrade('Kuota produksi video hari ini habis.')}catch(e){}return true});
 }
@@ -8814,15 +8917,26 @@ const safePhoto=p=>/^data:image\/(svg\+xml|jpeg|png|webp)[;,]/.test(p||'')||/^ht
 const cur=()=>draft||prof;
 const initial=()=>{const u=user();return ((prof.name||(u&&(u.displayName||u.email))||'?').trim()[0]||'?').toUpperCase()};
 const avaHTML=(p,cls)=>safePhoto(p)?'<img class="'+cls+'" src="'+E(p)+'" alt="Foto profil">':'<span class="'+cls+' tg-ini">'+E(initial())+'</span>';
+const planOf=()=>window.TG_PLAN?TG_PLAN.tier():'free';
+const PNAME={free:'Patur-free',plus:'patur-plus',pro:'patur-pro'};
+function pfCard(c,extra){const u=user(),t=planOf();
+ return '<div class="pf pf-'+t+'"><div class="pf-cover"></div><div class="pf-body">'+avaHTML(c.photo,'pf-ava')+'<div class="pf-name">'+E(c.name||(u&&u.displayName)||'Tanpa nama')+'</div><span class="pf-badge">✅ '+PNAME[t]+'</span><div class="pf-mail">'+E((u&&u.email)||'')+'</div><p class="pf-bio'+(c.bio?'':' empty')+'">'+E(c.bio||'Belum ada bio.')+'</p>'+(extra||'')+'</div></div>'}
+function popClose(){const p=g('pf-pop');if(p)p.remove()}
+function popToggle(){if(g('pf-pop'))return popClose();const d=document.createElement('div');d.id='pf-pop';d.setAttribute('role','dialog');d.setAttribute('aria-label','Profil saya');
+ d.innerHTML=pfCard(prof,'<div class="pf-acts"><button type="button" class="btn btn-sm btn-primary" onclick="tgPfEdit()">✏️ Edit profil</button><button type="button" class="btn btn-sm" onclick="tgPfOut()">🚪 Keluar</button></div>');document.body.appendChild(d)}
+window.tgPfEdit=()=>{popClose();window.navigate&&navigate('settings')};
+window.tgPfOut=()=>{popClose();window.tgSignOut&&tgSignOut()};
+document.addEventListener('click',e=>{if(g('pf-pop')&&!e.target.closest('#pf-pop,#tg-ava'))popClose()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')popClose()});
 function topAva(){const so=g('side-out');if(so)so.style.display=user()?'none':'';const tr=document.querySelector('.top-right');if(!tr)return;let b=g('tg-ava');const u=user();
- if(!u){if(b)b.remove();return}
- if(!b){b=document.createElement('button');b.id='tg-ava';b.type='button';b.title='Profil saya';b.setAttribute('aria-label','Profil saya');b.onclick=()=>window.navigate&&navigate('settings');tr.appendChild(b)}
+ if(!u){if(b)b.remove();popClose();return}
+ if(!b){b=document.createElement('button');b.id='tg-ava';b.type='button';b.title='Profil saya';b.setAttribute('aria-label','Profil saya');b.onclick=popToggle;tr.appendChild(b)}
  b.innerHTML=avaHTML(prof.photo,'tg-ava-s')}
 function inner(){const u=user();
  if(!u)return '<div class="card-title">👤 Akun</div><button class="btn btn-primary" style="margin-top:10px" onclick="tgNeedLogin()">Masuk / Daftar</button>';
  const c=cur(),pwUser=(u.providerData||[]).some(p=>p.providerId==='password');
  return '<div class="card-title">👤 Akun</div>'
- +'<div class="ac-top">'+avaHTML(c.photo,'ac-ava')+'<div style="min-width:0"><b>'+E(c.name||u.displayName||'Tanpa nama')+'</b><div class="text-dim ac-mail">'+E(u.email||'')+'</div></div></div>'
+ +'<div id="pf-prev"><div class="pf-lbl">Pratinjau profil</div>'+pfCard(c)+'</div>'
  +'<div class="field"><label class="label">Nama profil</label><input id="ac-name" class="input" maxlength="50" value="'+E(c.name||u.displayName||'')+'"></div>'
  +'<div class="field"><label class="label">Bio</label><textarea id="ac-bio" class="input" rows="3" maxlength="200">'+E(c.bio)+'</textarea></div>'
  +'<div class="field"><label class="label">Foto profil</label><div class="ac-grid">'+AV.map((a,i)=>'<button type="button" class="ac-av'+(c.photo===a?' on':'')+'" onclick="tgAcAvatar('+i+')" aria-label="Avatar '+(i+1)+'"><img src="'+E(a)+'" alt=""></button>').join('')+'</div>'
@@ -8833,7 +8947,8 @@ function inner(){const u=user();
  +'<p class="card-desc" id="ac-msg" role="status">'+E(msg)+'</p>'}
 const paint=()=>{const e=g('ac-card');if(e)e.innerHTML=inner();topAva()};
 window.tgAccountHTML=()=>'<div class="card" id="ac-card">'+inner()+'</div>';
-const keep=()=>{if(!draft)draft=Object.assign({},prof);const n=g('ac-name'),b=g('ac-bio');if(n)draft.name=n.value;if(b)draft.bio=b.value};
+const keep=()=>{if(!draft)draft=Object.assign({},prof);const n=g('ac-name'),b=g('ac-bio');if(n)draft.name=n.value;if(b)draft.bio=b.value;
+ const v=g('pf-prev');if(v)v.innerHTML='<div class="pf-lbl">Pratinjau profil</div>'+pfCard(draft)};
 document.addEventListener('input',e=>{const id=e.target&&e.target.id;if(id==='ac-name'||id==='ac-bio')keep()});
 window.tgAcAvatar=i=>{keep();draft.photo=AV[i];msg='Klik "Simpan profil" untuk menyimpan.';paint()};
 window.tgAcNoPhoto=()=>{keep();draft.photo='';msg='Klik "Simpan profil" untuk menyimpan.';paint()};
