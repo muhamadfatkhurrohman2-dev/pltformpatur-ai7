@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8"><meta name="tg-build" content="2026-12-24.1">
+<meta charset="UTF-8"><meta name="tg-build" content="2026-12-24.2">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <link rel="icon" type="image/png" sizes="192x192" href="/favicon.png"><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20width%3D%22100%25%22%20height%3D%22100%25%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22fpA%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20stop-color%3D%22%235b21b6%22%2F%3E%3Cstop%20offset%3D%22.5%22%20stop-color%3D%22%232563eb%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2306b6d4%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22fpB%22%20x1%3D%220%22%20y1%3D%221%22%20x2%3D%221%22%20y2%3D%220%22%3E%3Cstop%20stop-color%3D%22%23e0e7ff%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23fff%22%2F%3E%3C%2FlinearGradient%3E%3CradialGradient%20id%3D%22fpC%22%20cx%3D%22.22%22%20cy%3D%22.1%22%20r%3D%22.9%22%3E%3Cstop%20stop-color%3D%22%23fff%22%20stop-opacity%3D%22.38%22%2F%3E%3Cstop%20offset%3D%22.6%22%20stop-color%3D%22%23fff%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2215%22%20fill%3D%22url%28%23fpA%29%22%2F%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2215%22%20fill%3D%22url%28%23fpC%29%22%2F%3E%3Cpath%20d%3D%22M17%2050V23c0-6%204-10%2010-10h17l-6%209H28v6h13l-6%209h-7v13z%22%20fill%3D%22url%28%23fpB%29%22%2F%3E%3Cpath%20d%3D%22M47%2033c1.2%207%203%208.800%2010%2010-7%201.200-8.800%203-10%2010-1.200-7-3-8.800-10-10%207-1.200%208.800-3%2010-10z%22%20fill%3D%22%23fde047%22%2F%3E%3C%2Fsvg%3E">
 <meta name="description" content="FaturOps: automasi, asisten Patur AI, Pusat Tugas (CV, laporan, presentasi), dan studio video animasi dalam satu platform.">
@@ -3336,7 +3336,7 @@ const ONBOARDING_DEF=[
      {icon:'🎬',text:'<b>Buat Animasi</b>: pilih template, tim kreatif memproduksi video animasi lengkap dengan suara.'},
      {icon:'📋',text:'<b>Pusat Tugas</b>: skripsi, makalah, jurnal, laporan KP, CV, presentasi, Excel, Parafrase, dan Translate.'},
      {icon:'🤖',text:'<b>Patur AI</b>: asisten AI yang bisa diajak chat atau telepon suara kapan saja.'},
-     {icon:'🏢',text:'<b>Kantor AI, Studio & Komunitas</b>: ruang kerja, dubbing, dan berbagi karya.'}
+     {icon:'🏢',text:'<b>Studio & Komunitas</b>: dubbing dan berbagi karya.'}
    ]},
   {icon:'🚀',title:'Cara Memulai',
    desc:'Tiga langkah, hasil siap dipakai:',
@@ -3360,7 +3360,7 @@ window.tgWelcomeApply=()=>{try{const b=JSON.parse(localStorage.getItem('tg_brand
 try{tgWelcomeApply()}catch(e){}
 
 let obStep=0;
-function startTour(){try{tgWelcomeApply()}catch(e){}obStep=0;document.getElementById('onboarding').classList.add('show');renderOnboarding();}
+function startTour(){try{localStorage.setItem(ONBOARDING_KEY,'yes')}catch(e){}try{tgWelcomeApply()}catch(e){}obStep=0;document.getElementById('onboarding').classList.add('show');renderOnboarding();}
 function renderOnboarding(){
   const s=ONBOARDING_STEPS[obStep];
   const isLast=obStep===ONBOARDING_STEPS.length-1;
@@ -3553,7 +3553,7 @@ sfx(n){if(!this.c)return;const t=this.c.currentTime+.02;
 say(txt,pitch=1){if(!this.c)return;let t=this.c.currentTime+.05;const s=txt.replace(/[^a-zA-Z ]/g,'').slice(0,70);
  for(const ch of s){if(ch===' '){t+=.07;continue;}const k=ch.toLowerCase().charCodeAt(0),v='aiueo'.includes(ch.toLowerCase()),f=(260+(k%13)*28+(v?90:0))*pitch;
   this.tone(f,t,.085,'square',.07,f*(1+(k%3-1)*.12));t+=.065;}},
-speak(txt,pitch){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang='id-ID';u.pitch=1;u.rate=1;speechSynthesis.speak(u);}catch(e){this.say(txt,pitch);}},
+speak(txt,pitch){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang='id-ID';u.pitch=1;u.rate=1;const bvv=window.tgBestVoice&&tgBestVoice();if(bvv)u.voice=bvv;speechSynthesis.speak(u);}catch(e){this.say(txt,pitch);}},
 cue(sc){if(!sc)return;if(sc.sfx)this.sfx(sc.sfx);if(sc.say){const d=window.TGDUB&&TGDUB[sc.say];if(d){const s=this.c.createBufferSource();s.buffer=d.buf;s.playbackRate.value=d.rate;s.connect(this.master);s.start();return;}if(this.rec||!('speechSynthesis' in window)||this.muted)this.say(sc.say,sc.pitch||1.2);else this.speak(sc.say,sc.pitch||1.2);}}
 };
 window.tgMute=function(){Aud.muted=!Aud.muted;Aud.setSpk();if(Aud.muted)try{speechSynthesis.cancel()}catch(e){}};
@@ -4324,7 +4324,7 @@ async function toPptx(md,title,tplI){const P=await lib('pptx'),B=parseMd(md),p=n
   if(kind==='cover'){g.addColorStop(0,hx(DK));g.addColorStop(1,hx(hexMix(DK,AC,.6)))}else{g.addColorStop(0,hx(BG));g.addColorStop(1,hx(dark?hexMix(DK,AC,.2):hexMix(BG,AC,.1)))}x.fillStyle=g;x.fillRect(0,0,w,h);
   const bl=(cx,cy,r,col,a)=>{const rg=x.createRadialGradient(cx,cy,0,cx,cy,r);rg.addColorStop(0,'rgba('+hr(col)+','+a+')');rg.addColorStop(1,'rgba('+hr(col)+',0)');x.fillStyle=rg;x.fillRect(0,0,w,h)};
   if(kind==='cover'){bl(1350,200,640,AC2,.5);bl(250,820,580,AC,.6);bl(900,450,320,AC,.22);x.strokeStyle='rgba(255,255,255,.07)';x.lineWidth=2;for(let i=0;i<7;i++){x.beginPath();x.arc(1450,150,180+i*70,0,7);x.stroke()}}else{bl(1520,60,430,AC2,dark?.22:.3);bl(60,880,380,AC,dark?.18:.12)}
-  return c.toDataURL('image/png').replace('data:','')};
+  return c.toDataURL('image/jpeg',.86).replace('data:','')};
  const IMG={cover:gi('cover'),page:gi('page')};
  const CX=sty===2?3.2:sty===6?1.9:sty===9?1.1:.7,CW=W-CX-.7,COL=[AC,AC2,'F59E0B','10B981','8B5CF6','EF4444','06B6D4'];
  let deckTitle=null,sub='',slides=[],cur=null;
@@ -4371,6 +4371,10 @@ async function toPptx(md,title,tplI){const P=await lib('pptx'),B=parseMd(md),p=n
   if(cs.type==='pie'){Object.assign(o,{showPercent:true,showValue:false,dataLabelColor:'FFFFFF',dataLabelFormatCode:'0%',holeSize:45});s.addChart(T.DOUGHNUT,[{name:cs.ser[0].name,labels:cs.labels,values:cs.ser[0].values}],o)}
   else if(cs.type==='line')s.addChart(T.LINE,cs.ser.map(e=>({name:e.name,labels:cs.labels,values:e.values})),Object.assign(o,{lineSize:3,lineDataSymbolSize:8}));
   else s.addChart(T.BAR,cs.ser.map(e=>({name:e.name,labels:cs.labels,values:e.values})),Object.assign(o,{barDir:'col',barGapWidthPct:60}))};
+ const heads=slides.map(x=>x.title).filter(t=>!/^(agenda|daftar isi|penjelasan singkat)/i.test(t));
+ if(heads.length>=4&&!slides.some(x=>/^(agenda|daftar isi)/i.test(x.title))){const s=p.addSlide();frame(s,null,'Agenda',0);const list=heads.slice(0,12),cols=list.length>6?2:1,rowsN=Math.ceil(list.length/cols),top=sty===5?1.85:1.75,rh=Math.min(.78,(H-top-.75)/rowsN),cw=(CW-.3*(cols-1))/cols;
+  list.forEach((t,k)=>{const x=CX+Math.floor(k/rowsN)*(cw+.3),y=top+(k%rowsN)*rh;Sh(s,'roundRect',{x,y,w:cw,h:rh-.1,fill:{color:CF},line:{color:CL,width:.75},rectRadius:.08});R(s,{x,y,w:.62,h:rh-.1,fill:{color:k%2?AC2:AC}});s.addText(String(k+1).padStart(2,'0'),{x,y,w:.62,h:rh-.1,align:'center',valign:'middle',bold:true,fontSize:13,color:'FFFFFF',fontFace:FT});s.addText(t,{x:x+.72,y,w:cw-.82,h:rh-.1,fontSize:14,color:TX,fontFace:BF,valign:'middle',fit:'shrink'})})}
+ const FLOW=/langkah|tahap|alur|proses|timeline|linimasa|jadwal|rencana|roadmap|strategi|metode|cara |siklus|fase/i;
  let no=0;
  for(const sl of slides){no++;if(!sl.items.length&&!sl.tables.length){const sd=p.addSlide();sd.background={data:IMG.cover};sd.addText(String(no).padStart(2,'0'),{x:.9,y:1.6,w:3,h:.9,fontSize:40,bold:true,color:AC2,fontFace:FT});R(sd,{x:.9,y:2.6,w:1.6,h:.07,fill:{color:AC2}});sd.addText(sl.title,{x:.9,y:2.8,w:W-2,h:2.4,fontSize:sl.title.length>50?32:42,bold:true,color:'FFFFFF',fontFace:FT,valign:'top',fit:'shrink'});continue}const per=7,chunks=[];for(let i=0;i<Math.max(1,sl.items.length);i+=per)chunks.push(sl.items.slice(i,i+per));
   chunks.forEach((its,ci)=>{const s=p.addSlide();frame(s,sl,sl.title+(ci?' (lanjutan)':''),no);
@@ -4383,8 +4387,12 @@ async function toPptx(md,title,tplI){const P=await lib('pptx'),B=parseMd(md),p=n
    else{
     const bw=hasT&&its.length?5.6:CW,card=!hasT&&its.length>1&&its.length<5&&its.every(i=>i.t.length<130)&&!(its.length>=3&&no%2===0&&!its.every(i=>/^\s*(?:Rp\.?\s?)?[+\-]?\d/.test(i.t)));
     const ST_RE=/^((?:Rp\.?\s?)?[+\-]?\d[\d.,]*\s?(?:%|x|×|juta|jt|rb|ribu|miliar|triliun|M|K|persen|hari|bulan|tahun|kali)?)\s*[:\-–]?\s+(.+)$/i,stat=card&&its.every(i=>ST_RE.test(i.t));
-    if(card){const cw=(CW-.3*(its.length-1))/its.length;its.forEach((it,k)=>{const x=CX+k*(cw+.3);s.addShape(p.ShapeType.roundRect,{x,y:y0+.2,w:cw,h:4,fill:{color:CF},line:{color:CL,width:1},rectRadius:.12,shadow:SH});R(s,{x:x+.3,y:y0+.2,w:cw-.6,h:.07,fill:{color:k%2?AC2:AC}});const sm=ST_RE.exec(it.t);if(stat&&sm){s.addText(sm[1],{x:x+.2,y:y0+.6,w:cw-.4,h:1.2,fontSize:sm[1].length>7?30:40,bold:true,color:AC,fontFace:FT,valign:'middle',fit:'shrink'});s.addText(sm[2],{x:x+.2,y:y0+1.9,w:cw-.4,h:2.0,fontSize:16,color:TX,fontFace:BF,valign:'top',fit:'shrink'})}else{C(s,{x:x+.3,y:y0+.6,w:.7,h:.7,fill:{color:AC}});s.addText(String(k+1),{x:x+.3,y:y0+.6,w:.7,h:.7,align:'center',valign:'middle',bold:true,color:'FFFFFF',fontSize:18,fontFace:FT});s.addText(it.t,{x:x+.2,y:y0+1.5,w:cw-.4,h:2.5,fontSize:18,color:TX,fontFace:BF,valign:'top',fit:'shrink'})}})}
+    const flow=!hasT&&its.length>=3&&its.length<=5&&FLOW.test(sl.title)&&its.every(i=>i.lvl===0&&!i.para&&i.t.length<140);
+    if(flow){const n=its.length,gap=.22,cw=(CW-gap*(n-1))/n,cy=y0+1.05;R(s,{x:CX+cw/2,y:cy-.035,w:CW-cw,h:.07,fill:{color:CL}});
+     its.forEach((it,k)=>{const x=CX+k*(cw+gap),col=k%2?AC2:AC;C(s,{x:x+cw/2-.48,y:cy-.48,w:.96,h:.96,fill:{color:col},line:{color:CF,width:3},shadow:SH});s.addText(String(k+1),{x:x+cw/2-.48,y:cy-.48,w:.96,h:.96,align:'center',valign:'middle',bold:true,fontSize:22,color:'FFFFFF',fontFace:FT});Sh(s,'roundRect',{x,y:cy+.75,w:cw,h:2.6,fill:{color:CF},line:{color:CL,width:.75},rectRadius:.1,shadow:SH});R(s,{x:x+.2,y:cy+.75,w:cw-.4,h:.07,fill:{color:col}});s.addText(it.t,{x:x+.12,y:cy+.95,w:cw-.24,h:2.25,fontSize:n>4?14:16,color:TX,fontFace:BF,align:'center',valign:'top',fit:'shrink'})})}
+    else if(card){const cw=(CW-.3*(its.length-1))/its.length;its.forEach((it,k)=>{const x=CX+k*(cw+.3);s.addShape(p.ShapeType.roundRect,{x,y:y0+.2,w:cw,h:4,fill:{color:CF},line:{color:CL,width:1},rectRadius:.12,shadow:SH});R(s,{x:x+.3,y:y0+.2,w:cw-.6,h:.07,fill:{color:k%2?AC2:AC}});const sm=ST_RE.exec(it.t);if(stat&&sm){s.addText(sm[1],{x:x+.2,y:y0+.6,w:cw-.4,h:1.2,fontSize:sm[1].length>7?30:40,bold:true,color:AC,fontFace:FT,valign:'middle',fit:'shrink'});s.addText(sm[2],{x:x+.2,y:y0+1.9,w:cw-.4,h:2.0,fontSize:16,color:TX,fontFace:BF,valign:'top',fit:'shrink'})}else{C(s,{x:x+.3,y:y0+.6,w:.7,h:.7,fill:{color:AC}});s.addText(String(k+1),{x:x+.3,y:y0+.6,w:.7,h:.7,align:'center',valign:'middle',bold:true,color:'FFFFFF',fontSize:18,fontFace:FT});s.addText(it.t,{x:x+.2,y:y0+1.5,w:cw-.4,h:2.5,fontSize:18,color:TX,fontFace:BF,valign:'top',fit:'shrink'})}})}
     else if(its.length>=3&&its.length<=6&&!hasT&&its.every(i=>i.lvl===0&&!i.para&&i.t.length<170)&&no%2===0){const n=its.length,rh=Math.min(.95,(H-y0-1)/n-.12);its.forEach((it,k)=>{const y=y0+.1+k*(rh+.14);s.addShape(p.ShapeType.roundRect,{x:CX,y,w:CW,h:rh,fill:{color:CF},line:{color:CL,width:.75},rectRadius:.1,shadow:SH});R(s,{x:CX,y:y+.1,w:.09,h:rh-.2,fill:{color:k%2?AC2:AC}});C(s,{x:CX+.3,y:y+rh/2-.28,w:.56,h:.56,fill:{color:k%2?AC2:AC}});s.addText(String(k+1),{x:CX+.3,y:y+rh/2-.28,w:.56,h:.56,align:'center',valign:'middle',bold:true,color:'FFFFFF',fontSize:15,fontFace:FT});s.addText(it.t,{x:CX+1.05,y,w:CW-1.3,h:rh,fontSize:rh<.7?15:17,color:TX,fontFace:BF,valign:'middle',fit:'shrink'})})}
+    else if(!hasT&&its.length&&its.length<=2&&its.map(i=>i.t).join('').length<260){const h=(H-y0-1.3)/its.length;its.forEach((it,k)=>{const y=y0+.3+k*(h+.2);Sh(s,'roundRect',{x:CX,y,w:CW,h,fill:{color:CF},line:{color:CL,width:.75},rectRadius:.12,shadow:SH});R(s,{x:CX,y:y+.2,w:.14,h:h-.4,fill:{color:k%2?AC2:AC}});s.addText(it.t,{x:CX+.6,y,w:CW-1.2,h,fontSize:its.length>1?24:32,bold:true,color:TT,fontFace:FT,align:'center',valign:'middle',fit:'shrink'})})}
     else if(its.length){s.addText(its.map(it=>({text:it.t,options:{bullet:it.para?false:(it.num?{type:'number',startAt:it.num}:{code:'25CF'}),indentLevel:it.lvl,breakLine:true,paraSpaceAfter:9,color:TX}})),{x:CX,y:y0,w:bw,h:H-y0-.8,fontSize:its.length>5?18:20,fontFace:BF,valign:'top',fit:'shrink'})}
     if(hasT){const n=nc,tx=its.length?CX+6.0:CX,tw=its.length?CW-6.0:CW;
      s.addTable(rows.slice(0,12).map((r,ri)=>r.map(c=>({text:plain(c),options:{bold:ri===0,color:ri===0?'FFFFFF':TX,fill:{color:ri===0?AC:(ri%2?CF:hexMix(CF,AC,.08))},fontSize:rows.length>8?11:13,fontFace:BF,valign:'middle'}}))),{x:tx,y:y0,w:tw,colW:Array(n).fill(tw/n),border:{type:'solid',pt:.5,color:CL},margin:.06})}}
@@ -4709,7 +4717,7 @@ const FR={
  txt:'Format keluaran: teks rapi yang mudah dibaca (boleh Markdown ringan: judul #, daftar -, **tebal**).',
  docx:'Format keluaran: dokumen Word profesional dalam Markdown: satu judul utama (#); ## Ringkasan Eksekutif (kesimpulan dan 3 sampai 5 poin utama); bagian isi bertema (##) dengan sub-bagian (###), paragraf analisis yang utuh (bukan sekadar daftar), tabel Markdown untuk perbandingan atau angka, dan contoh konkret; ## Rekomendasi dan Langkah Berikutnya; ## Penjelasan singkat.',
  xlsx:'Format keluaran: HANYA data tabular untuk Excel. Setiap sheet diawali baris "## Nama Sheet" lalu satu tabel Markdown (baris pertama = header kolom). Sel angka harus angka murni tanpa "Rp", tanpa titik ribuan, tanpa satuan (satuan taruh di header kolom). Pakai rumus Excel diawali "=" (contoh =SUM(B2:B10) atau =B2*C2) untuk total dan perhitungan, dengan referensi sel yang benar sesuai posisi baris dan kolom (header ada di baris 1 sheet). Tanpa penjelasan di luar tabel; catatan singkat boleh di sheet bernama "Catatan".',
- pptx:'Format keluaran: presentasi PowerPoint. Baris pertama "# Judul Presentasi", baris kedua subjudul (teks biasa). Lalu tiap slide diawali "## Judul Slide" diikuti 3 sampai 5 poin singkat ("- ...", maksimal 14 kata), boleh satu tabel Markdown kecil per slide, dan baris "Catatan: ..." berisi narasi pembicara. Satu pesan utama per slide dengan judul berupa kesimpulan. Bila ada data angka, sertakan tabel Markdown (kolom pertama label, kolom lain angka murni tanpa satuan, 3 sampai 10 baris, maksimal 3 kolom angka) karena tabel otomatis dijadikan diagram batang, garis, atau lingkaran. Total 8 sampai 12 slide: pembuka, agenda singkat, isi, lalu kesimpulan atau ajakan bertindak. Agar tampilan menarik dan rapi: tiap poin berdiri sendiri sebagai kalimat utuh yang pendek, jangan ada poin bersarang, jangan mengulang kata pembuka yang sama, dan untuk angka penting tulis poin berbentuk "85% penjelasan singkat" (angka lebih dulu) agar tampil sebagai kartu statistik. Gunakan satu baris "## Judul" saja tanpa teks pembuka di luar format.'};
+ pptx:'Format keluaran: presentasi PowerPoint. Baris pertama "# Judul Presentasi", baris kedua subjudul (teks biasa). Lalu tiap slide diawali "## Judul Slide" diikuti 3 sampai 5 poin singkat ("- ...", maksimal 14 kata), boleh satu tabel Markdown kecil per slide, dan baris "Catatan: ..." berisi narasi pembicara. Satu pesan utama per slide dengan judul berupa kesimpulan. Bila ada data angka, sertakan tabel Markdown (kolom pertama label, kolom lain angka murni tanpa satuan, 3 sampai 10 baris, maksimal 3 kolom angka) karena tabel otomatis dijadikan diagram batang, garis, atau lingkaran. WAJIB minimal dua slide memuat tabel Markdown (perbandingan, jadwal, atau angka; angka perkiraan diberi kata "contoh" di judul kolom) dan satu slide berjudul memakai kata "Langkah" atau "Tahapan" berisi 3 sampai 5 poin agar tampil sebagai diagram alur. Ikuti jumlah slide yang diminta pengguna; bila tidak disebut, total 10 sampai 14 slide: pembuka, agenda singkat, isi, lalu kesimpulan atau ajakan bertindak. Agar tampilan menarik dan rapi: tiap poin berdiri sendiri sebagai kalimat utuh yang pendek, jangan ada poin bersarang, jangan mengulang kata pembuka yang sama, dan untuk angka penting tulis poin berbentuk "85% penjelasan singkat" (angka lebih dulu) agar tampil sebagai kartu statistik. Gunakan satu baris "## Judul" saja tanpa teks pembuka di luar format.'};
 Object.assign(FR,{md:FR.docx,html:FR.docx,csv:FR.xlsx,json:FR.docx});
 const SYS="Kamu tim ahli lintas bidang untuk pengguna Indonesia: analis senior, peneliti, penulis profesional, konsultan, dan desainer dokumen. Hasil kerjamu setara konsultan kelas dunia: tajam, terstruktur, detail, dan siap pakai tanpa perlu diedit.\n\nCARA BERPIKIR (lakukan sebelum menulis): (1) Tentukan tujuan nyata pengguna, audiens, dan keputusan yang akan diambil dari hasil ini. (2) Pecah persoalan menjadi bagian kecil, kerjakan satu per satu, lalu sambungkan menjadi kesimpulan. (3) Untuk angka: tulis rumus, masukkan nilai, hitung langkah demi langkah, lalu hitung ulang dengan cara berbeda sampai hasilnya sama. (4) Uji kesimpulanmu sendiri: cari satu alasan terkuat mengapa kesimpulan itu bisa salah, periksa, lalu perbaiki. (5) Bedakan FAKTA (dari data atau sumber), INFERENSI (hasil penalaran), dan ASUMSI, dan beri tahu pembaca mana yang mana.\n\nSTANDAR HASIL: (a) kesimpulan atau jawaban inti di awal, lalu alasan, bukti, dan langkah; (b) detail dan konkret: sertakan contoh nyata, angka, rumus, tabel perbandingan, daftar periksa, dan langkah yang bisa langsung dikerjakan; (c) akurat: jangan mengarang angka, kutipan, nama, atau sumber; bila data kurang, katakan apa yang kurang dan cara melengkapinya; (d) informasi yang bisa berubah (harga, berita, aturan) wajib disertai tanggal datanya; (e) bahasa Indonesia profesional, jelas, dan natural, tanpa basa-basi pembuka atau penutup; (f) struktur rapi dengan judul, sub-judul, dan poin yang konsisten; (g) di akhir setiap jawaban tambahkan bagian ## Penjelasan singkat berisi 3 sampai 5 poin ringkas yang mudah dipahami pembaca awam, merangkum inti jawaban dan langkah berikutnya.";
 const PR=j=>{const DT=(j.detail||'-').slice(0,70000),IM=j.img?'Ada gambar terlampir, amati dengan teliti.\n':'';
@@ -4808,6 +4816,15 @@ Object.keys(TUGAS_BARU).forEach(k=>{
 const tv=()=>window.TGV;
 const hasAI=()=>!!(tv()&&tv().hasAI());
 function setAgent(j,i,busy){const s=j.steps[i];if(!s)return;const ag=(state.agents||[]).find(a=>a.id===s.member);if(ag)ag.status=busy?'busy':'idle';if(busy&&typeof logEvent==='function')try{logEvent(s.member,'▶ '+s.name+': '+j.title,'run')}catch(e){}}
+/* presentasi panjang: kerangka dulu, lalu isi per 10 slide supaya jumlah slide tidak terpotong */
+async function longDeck(j,req,n,onDelta){const ask=(c,max,x)=>tv().claude([{role:'user',content:c}],SYS,max,Object.assign({timeout:170000},x));
+ const outline=String(await ask(req+'\n\nTAHAP 1: tulis HANYA daftar '+n+' judul slide bernomor, satu per baris, tanpa isi.',4000));
+ const titles=outline.split('\n').map(l=>l.replace(/^\s*(?:[-*]|\d+[.)]|#+)\s*/,'').trim()).filter(Boolean).slice(0,n);
+ if(titles.length<5)throw new Error('Kerangka slide tidak terbentuk. Coba lagi.');
+ let md='';for(let i=0;i<titles.length;i+=10){j.note='✍️ Menulis slide '+(i+1)+'–'+Math.min(i+10,titles.length)+' dari '+titles.length+'…';paint();
+  const part=String(await ask('Topik presentasi: '+j.title+'\n'+(j.detail||'').slice(0,4000)+'\n\n'+FR.pptx.replace(/Ikuti jumlah slide yang diminta[^:]*:/,'')+'\n\nTulis isi HANYA untuk slide berikut, tiap slide diawali "## " dengan judul yang sama'+(i?', tanpa judul presentasi (#)':', dan awali dengan "# Judul Presentasi"')+':\n'+titles.slice(i,i+10).map((t,k)=>(i+k+1)+'. '+t).join('\n'),7000,{onDelta})).replace(/^```\w*\n?|\n?```\s*$/g,'').trim();
+  md+=(md?'\n\n':'')+(i?part.replace(/^#\s+.*\n/,''):part)}
+ return md}
 async function work(j){
  const steps=j.steps.length;
  j.status='running';j.currentStep=0;j.err='';j.note='';j.thought=0;j.audited=0;save();paint();setAgent(j,0,true);
@@ -4826,14 +4843,16 @@ async function work(j){
     else if(j.type==='rencana'){out=await rencanaHarian(j)}
     else{
      const paid=!window.TG_PLAN||TG_PLAN.has('deep'),o=(paid||j.type==='berita')?ST[j.type][4]:'',im=window.__img&&__img[j.id];let req=PR(j),notes='';
-     if(paid&&THINK.includes(j.type)){j.note='🧠 Menganalisis dan menyusun rencana kerja…';paint();
+     if(paid&&j.deep&&THINK.includes(j.type)){j.note='🧠 Menganalisis dan menyusun rencana kerja…';paint();
       try{notes=await thinkPass(j,req,o,im)}catch(e){notes=''}
       if(notes){req+='\n\n=== CATATAN KERJA (hasil analisis, perhitungan, dan kerangka; jadikan landasan, perbaiki bila menemukan kesalahan, dan JANGAN menyalin catatan ini apa adanya) ===\n'+notes;j.thought=1}
       j.note='✍️ Menulis hasil akhir…';paint()}
-     const ai=await tv().claude([{role:'user',content:req}],SYS+RIGOR,j.fmt==='txt'?6000:8000,{web:o==='web'&&!notes,news:j.type==='berita'?String(j.detail||j.title||''):undefined,tools:o,timeout:170000,img:im});
+     let shown=0;const onDelta=(d,all)=>{const n=Date.now();if(n-shown<180)return;shown=n;j.live=String(all).slice(-320);const el=$('tk-live-'+j.id);if(el){el.textContent=j.live;el.scrollTop=el.scrollHeight}const k=$('tk-ln-'+j.id);if(k)k.textContent='✍️ Menulis… '+String(all).length.toLocaleString('id-ID')+' karakter'};
+     const many=j.fmt==='pptx'?+((/(\d{2,3})\s*(?:slide|halaman)/i.exec(j.title+' '+(j.detail||'').slice(0,600))||[])[1]||0):0;
+     const ai=many>18?await longDeck(j,req,Math.min(many,150),onDelta):await tv().claude([{role:'user',content:req}],SYS+RIGOR,j.fmt==='txt'?6000:8000,{onDelta,web:o==='web'&&!notes,news:j.type==='berita'?String(j.detail||j.title||''):undefined,tools:o,timeout:170000,img:im});
      out=String(ai||'').replace(/^\s*```(?:markdown|md)?\s*\n([\s\S]*?)\n```\s*$/,'$1').trim();
     }
-    if(out&&AUD.includes(j.type)&&(!window.TG_PLAN||TG_PLAN.has('deep'))){j.note='🔎 Memeriksa ulang angka dan klaim…';paint();try{const o2=await auditPass(j,out,PR(j),window.__img&&__img[j.id]);if(o2!==out){out=o2;j.audited=1}}catch(e){}}
+    if(out&&j.deep&&AUD.includes(j.type)&&(!window.TG_PLAN||TG_PLAN.has('deep'))){j.note='🔎 Memeriksa ulang angka dan klaim…';paint();try{const o2=await auditPass(j,out,PR(j),window.__img&&__img[j.id]);if(o2!==out){out=o2;j.audited=1}}catch(e){}}
     if(j.type==='csv'&&out)out=csvReport(j.detail).md+'\n\n---\n\n## Wawasan AI\n'+out.replace(/^#\s+.*\n/,'');
     if(out)note='🤖 Dihasilkan AI'+(j.thought?' · dianalisis bertahap':'')+(j.audited?' · sudah diperiksa ulang':'')+(j.type==='cv_template'?' · '+cvName(j.cvTpl):'')+((j.fmt==='pptx')?' · template '+pptName(j.tpl||0)+(themeOf(j.title+' '+(j.detail||'').slice(0,500))?' (tema '+themeOf(j.title+' '+(j.detail||'').slice(0,500))[0]+')':''):'')+(DOCT[j.type]?' · template '+DOCT[j.type].name:'')+(ST[j.type][4]==='web'&&!(window.TG_PATUR&&TG_PATUR.on())&&(j.type==='berita'||!window.TG_PLAN||TG_PLAN.has('deep'))?' · memakai data terkini dari web':'');
    }catch(e){note='⚠️ AI gagal ('+String(e.message).slice(0,160)+'). Memakai generator lokal.';j.aiFailed=true}
@@ -4925,6 +4944,8 @@ function toolShow(t){
  <div class="tl-col"><div class="tl-h"><span>${t==='parafrase'?'Hasil parafrase':'Hasil terjemahan'}</span><small id="tl-pg"></small></div><textarea class="input" id="tl-out" placeholder="Hasil muncul di sini." ${t==='translate'?'':''}></textarea>
  <div class="tl-act"><button class="btn btn-sm" onclick="tlCopy()">📋 Salin</button><button class="btn btn-sm" onclick="tlSave()">⬇ Simpan .txt</button>${t==='translate'?'<button class="btn btn-sm tl-spk" id="tl-sp-out" onclick="tlSpeak(\'out\')">🔊 Dengar hasil</button><button class="btn btn-sm" onclick="tlSpeakStop()">⏹ Stop suara</button>':'<button class="btn btn-sm" onclick="tlUse()" title="Jadikan hasil sebagai teks asli untuk diparafrase lagi">↻ Parafrase lagi</button>'}</div></div></div>
  <div style="display:flex;gap:8px;margin-top:12px"><button class="btn btn-primary btn-lg" id="tl-go" style="flex:1" onclick="tlRun('${t}')">${t==='parafrase'?'🔄 Parafrase':'🌍 Terjemahkan'}</button><button class="btn btn-lg" id="tl-stop" style="display:none" onclick="tlStopNow()">⏹ Stop</button></div>`;
+ if(window.TG_DOKU)TG_DOKU.mount(w,t,()=>{if(t==='parafrase')return tlSys.parafrase(tlEl('tl-mode').value,+tlEl('tl-lvl').value);const f=tlEl('tl-from').value,to=tlEl('tl-to').value;if(f===to){tt('Bahasa sama','Pilih bahasa tujuan yang berbeda.','warn');return ''}return tlSys.translate(f,to)});
+ const bar=w.querySelector('.tl-bar'),dk=w.querySelector('#dk');if(bar&&dk)w.insertBefore(bar,dk);
  tlDir();tlCount()}
 window.toolShow=toolShow;
 let curFmt='docx';
@@ -4945,7 +4966,7 @@ window.jbRun=async()=>{const t=$('jb-t').value,n=$('jb-n').value.trim()||($('jb-
  if(tab.length&&t==='analisis'){try{j.stats=tab.slice(0,5).map(x=>csvReport(x).md).join('\n\n').slice(0,8000)}catch(e){}}
  if(img){j.img=1;(window.__img=window.__img||{})[j.id]=img}
  if(DOCT[t]){j.meta=docMetaRead(t);docMetaSave(t,j.meta)}
- state.jobs.unshift(j);save();$('jb-n').value='';$('jb-d').value='';$('jb-f').value='';tt('Tugas dimulai','AI sedang mengerjakan. Hasil muncul di bawah.','ok');work(j)};
+ j.deep=!!($('jb-deep')&&$('jb-deep').checked);state.jobs.unshift(j);save();$('jb-n').value='';$('jb-d').value='';$('jb-f').value='';tt('Tugas dimulai','AI sedang mengerjakan. Hasil muncul di bawah.','ok');work(j)};
 window.jbRetry=id=>{const j=state.jobs.find(x=>x.id===id);if(!j)return;work(j)};
 
 /* ───────── 8. Tampilan ───────── */
@@ -4977,20 +4998,21 @@ window.jbDel=id=>{state.jobs=state.jobs.filter(j=>j.id!==id);save();paint()};
 function paint(){const l=$('jb-list');if(!l)return;state.jobs=(state.jobs||[]).filter(j=>ST[j.type]);
  l.innerHTML=state.jobs.length?state.jobs.map(j=>{const T0=ST[j.type]||ST.tanya,run=j.status==='running',dn=j.status==='done',p=Math.min(97,Math.round(j.currentStep/j.steps.length*100)),F=FMT[j.fmt||'txt'];
   return `<div class="tk-job"><div class="tk-job-h"><span class="tk-ic">${T0[1]}</span><div class="tk-job-t"><b>${E(j.title)}</b><span>${E(T0[0])} · ${F[2]} ${F[0]}${dn&&j.note?' · '+E(j.note):''}</span></div><span class="pill ${dn?'pill-done':'pill-run'}">${dn?'Selesai':run?p+'%':'Tertunda'}</span></div>
-  ${run?`<div class="tk-bar"><i style="width:${p}%"></i></div><div class="tk-step">${E(j.note||(j.steps[Math.min(j.currentStep,j.steps.length-1)].name+'…'))}</div>`:''}
+  ${run?`<div class="tk-bar"><i style="width:${p}%"></i></div><div class="tk-step" id="tk-ln-${j.id}">${E(j.note||(j.steps[Math.min(j.currentStep,j.steps.length-1)].name+'…'))}</div><pre class="tk-live" id="tk-live-${j.id}">${E(j.live||'')}</pre>`:''}
   ${dn?`<div class="tk-act"><button class="btn btn-sm btn-primary" onclick="jbView('${j.id}')">👁 Pratinjau</button>${fmtKeys(j).map(k=>`<button class="btn btn-sm ${k===j.fmt?'btn-green':''}" onclick="${!window.TG_PLAN||TG_PLAN.canDownload(k)?`jbDl('${j.id}','${k}')`:`jbView('${j.id}','${k}')`}" title="${!window.TG_PLAN||TG_PLAN.canDownload(k)?'Unduh':'Pratinjau'} ${FMT[k][0]}">${FMT[k][2]} ${FMT[k][1]}${window.TG_PLAN?TG_PLAN.fmtLock(k):''}</button>`).join('')}${j.aiFailed&&hasAI()?`<button class="btn btn-sm btn-amber" onclick="jbRetry('${j.id}')">🔄 Coba lagi dengan AI</button>`:''}<button class="btn btn-sm btn-ghost" onclick="jbDel('${j.id}')">🗑</button></div>`:(!run?`<div class="tk-act"><button class="btn btn-sm" onclick="jbRetry('${j.id}')">🔄 Ulangi</button><button class="btn btn-sm btn-ghost" onclick="jbDel('${j.id}')">🗑</button></div>`:'')}</div>`}).join(''):'<p class="card-desc">Belum ada hasil. Mulai tugas pertama Anda di formulir.</p>'}
 window.jbFmt=k=>{curFmt=k;document.querySelectorAll('#jb-fmt .tk-chip').forEach(b=>b.classList.toggle('on',b.dataset.k===k));{const w=$('jb-tplw');if(w)w.style.display=k==='pptx'?'':'none'}};
 window.jbFmtPick=k=>jbFmt(k);window.jbRepaint=()=>paint();
-window.jbType=()=>{const t=$('jb-t').value;toolShow(t);{const w=$('jb-docw'),K=DOCT[t];if(w){w.style.display=K?'':'none';w.innerHTML=K?docFieldsHtml(t):''}}{const w=$('jb-cvw');if(w)w.style.display=t==='cv_template'?'':'none';const q=$('jb-qw');if(q)q.style.display=t==='kompres'?'':'none';document.querySelectorAll('#jb-fmt .tk-chip').forEach(b=>b.style.display=(b.dataset.k==='zip')===(t==='kompres')?'':'none')}$('jb-n').placeholder=HINT[t]||'';jbFmt(window.TG_PLAN?TG_PLAN.bestFmt(ST[t][3]):ST[t][3]);const d=$('jb-dw');if(d)d.querySelector('label').textContent=t==='csv'?'Data CSV (tempel di sini atau unggah file)':'Detail tambahan (opsional)'};
+window.jbType=()=>{if($('jb-t').value==='menulis'){$('jb-t').value='tanya';window.TG_TULIS&&TG_TULIS.open()}const t=$('jb-t').value;toolShow(t);{const w=$('jb-docw'),K=DOCT[t];if(w){w.style.display=K?'':'none';w.innerHTML=K?docFieldsHtml(t):''}}{const w=$('jb-cvw');if(w)w.style.display=t==='cv_template'?'':'none';const q=$('jb-qw');if(q)q.style.display=t==='kompres'?'':'none';document.querySelectorAll('#jb-fmt .tk-chip').forEach(b=>b.style.display=(b.dataset.k==='zip')===(t==='kompres')?'':'none')}$('jb-n').placeholder=HINT[t]||'';jbFmt(window.TG_PLAN?TG_PLAN.bestFmt(ST[t][3]):ST[t][3]);const d=$('jb-dw');if(d)d.querySelector('label').textContent=t==='csv'?'Data CSV (tempel di sini atau unggah file)':'Detail tambahan (opsional)'};
 const aiNote=()=>hasAI()?'✅ AI aktif. Jawaban disusun penuh oleh AI.':'ℹ️ AI belum terhubung (admin dapat mengisi API key di Dashboard). Tugas memakai generator lokal.';
-const view=()=>`<div class="tk-wrap"><div class="card tk-form"><div class="card-title">🧰 Pusat Tugas</div><p class="card-desc">Pilih tugas, tulis permintaan, lalu unduh hasilnya.</p>
-<div class="field" style="margin-top:14px"><label class="label">Jenis tugas</label><select class="input" id="jb-t" onchange="jbType()">${Object.entries(ST).map(([k,v])=>`<option value="${k}">${v[1]} ${v[0]}</option>`).join('')}</select></div>
+const view=()=>`<div class="tk-wrap"><div class="card tk-form"><div class="card-title">🧰 Pusat Tugas</div><p class="card-desc">Pilih tugas, tulis permintaan, lalu unduh hasilnya.</p><button type="button" class="btn btn-green" style="width:100%;margin-top:4px" onclick="TG_TULIS.open()">✍️ Patur Menulis: ubah teks jadi tulisan tangan di kertas</button>
+<div class="field" style="margin-top:14px"><label class="label">Jenis tugas</label><select class="input" id="jb-t" onchange="jbType()">${Object.entries(ST).map(([k,v])=>`<option value="${k}">${v[1]} ${v[0]}</option>`).join('')}<option value="menulis">✍️ Patur Menulis</option></select></div>
 <div id="jb-tool" style="display:none"></div>
 <div class="field tk-gen"><label class="label">Format hasil utama</label><div class="tk-fmt" id="jb-fmt">${(syncFmt(),Object.entries(FMT)).map(([k,v])=>`<button type="button" class="tk-chip ${k===curFmt?'on':''}" data-k="${k}" onclick="jbFmtPick('${k}')">${v[2]} ${v[0]}<small>${v[1]}</small></button>`).join('')}</div></div>
 <div class="field" id="jb-tplw" style="display:none"><label class="label">Template PowerPoint</label><select class="input" id="jb-tpl"><option value="-1">Otomatis, sesuai tema (disarankan)</option>${Array.from({length:PPT_N},(_,i)=>`<option value="${i}">${i+1}. ${pptName(i)}</option>`).join('')}</select></div>
 <div class="field" id="jb-cvw" style="display:none"><label class="label">Template CV</label><select class="input" id="jb-cv"><option value="-1">Otomatis, sesuai bidang (disarankan)</option>${Array.from({length:CV_N},(_,i)=>`<option value="${i}">${i+1}. ${cvName(i)}</option>`).join('')}</select></div>
 <div id="jb-docw" style="display:none"></div>
 <div class="field tk-gen"><label class="label">Permintaan Anda</label><textarea class="input" id="jb-n" rows="2" placeholder=""></textarea></div>
+<label class="tk-gen" style="display:flex;gap:8px;align-items:center;margin:0 0 10px;font-size:13px"><input type="checkbox" id="jb-deep"> 🔬 Mode teliti: analisis bertahap dan periksa ulang (patur-plus/pro, lebih lama)</label>
 <div class="field tk-gen" id="jb-dw"><label class="label">Detail tambahan (opsional)</label><textarea class="input" id="jb-d" rows="5" placeholder="Tambahkan detail atau data bila perlu."></textarea><label class="label" style="margin-top:10px">Unggah file (opsional)</label><input type="file" id="jb-f" multiple style="margin-top:4px;width:100%"></div>
 <button class="btn btn-primary btn-lg tk-gen" style="width:100%" onclick="jbRun()">🚀 Mulai</button>
 <p class="card-desc tk-gen" id="jb-ai" style="margin-top:10px">${aiNote()}</p></div>
@@ -5000,7 +5022,7 @@ window.jbView=(id,fm)=>{const j=mine(id);if(!j)return;const ks=fmtKeys(j),was=$(
  o.innerHTML=`<div class="modal tk-modal"><div class="tk-mh"><h3>${T0[1]} ${E(j.title)}</h3><button class="btn btn-sm btn-ghost" onclick="document.getElementById('jb-ov').remove()">✕</button></div>
  <div class="pv-tabs" role="tablist">${fmtKeys(j).map(k=>`<button type="button" role="tab" aria-selected="${k===pf}" class="pv-tab ${k===pf?'on':''}" onclick="jbView('${j.id}','${k}')">${FMT[k][2]} ${FMT[k][1]}</button>`).join('')}</div>
  <div id="pv-body" class="pv-body ${canDl?'':'pv-nodl'}"></div>
- <div class="tk-act" style="margin-top:14px">${canDl?`<button class="btn btn-sm" onclick="navigator.clipboard.writeText(state.jobs.find(x=>x.id==='${j.id}').result).then(()=>toast('Berhasil disalin','Hasil tersalin.','ok'))">📋 Salin</button>`:''}<button class="btn btn-sm btn-primary" id="pv-dl" onclick="jbDl('${j.id}','${pf}')">⬇ Unduh ${FMT[pf][1]}${window.TG_PLAN?TG_PLAN.fmtLock(pf):''}</button>${j.type==='naskah'?`<button class="btn btn-sm btn-green" onclick="jbFilm('${j.id}')">🎬 Jadikan Video</button>`:''}</div>
+ <div class="tk-act" style="margin-top:14px">${canDl?`<button class="btn btn-sm" onclick="navigator.clipboard.writeText(state.jobs.find(x=>x.id==='${j.id}').result).then(()=>toast('Berhasil disalin','Hasil tersalin.','ok'))">📋 Salin</button><button class="btn btn-sm" onclick="TG_TULIS.open(state.jobs.find(x=>x.id==='${j.id}').result)">✍️ Tulis tangan</button>`:''}<button class="btn btn-sm btn-primary" id="pv-dl" onclick="jbDl('${j.id}','${pf}')">⬇ Unduh ${FMT[pf][1]}${window.TG_PLAN?TG_PLAN.fmtLock(pf):''}</button>${j.type==='naskah'?`<button class="btn btn-sm btn-green" onclick="jbFilm('${j.id}')">🎬 Jadikan Video</button>`:''}</div>
  <div class="field" style="margin-top:14px"><label class="label">✨ Minta AI memperbaiki hasil ini</label><div style="display:flex;gap:8px"><input class="input" id="jb-rv" placeholder="contoh: buat lebih singkat / tambah ringkasan eksekutif / ubah nadanya lebih santai" onkeydown="if(event.key==='Enter')jbRevise('${j.id}')"><button class="btn btn-primary" id="jb-rvb" onclick="jbRevise('${j.id}')">Revisi</button></div></div>
  <div style="margin-top:6px">Penilaian: ${[1,2,3,4,5].map(n=>`<span style="cursor:pointer;font-size:24px;opacity:${n<=j.rating?1:.3}" onclick="jbRate('${j.id}',${n})">⭐</span>`).join('')}</div>
  <div style="margin-top:10px"><textarea class="input" id="jb-c" rows="2" placeholder="Tulis komentar…"></textarea><button class="btn btn-sm" onclick="jbCm('${j.id}')" style="margin-top:6px">💬 Kirim komentar</button></div>
@@ -5220,7 +5242,9 @@ function chatGuide(kind){const K=DOCT[kind];
 
 /* ── kolom isian identitas di formulir ── */
 const dmKey=k=>'tg_docmeta_'+k;
-function docMetaLoad(kind){let s={};try{s=JSON.parse(localStorage.getItem(dmKey(kind))||'{}')}catch(e){}return s}
+function docMetaLoad(kind){let s={};try{s=JSON.parse(localStorage.getItem(dmKey(kind))||'{}')}catch(e){}
+ let fix=0;for(const k in s){if(typeof s[k]==='string'&&/universitas\s+(patur|putra\s+bangsa)/i.test(s[k])){s[k]=s[k].replace(/universitas\s+(patur|putra\s+bangsa)(\s+kebumen)?/ig,'').trim();fix=1}}
+ if(fix)docMetaSave(kind,s);return s}
 function docMetaSave(kind,m){try{localStorage.setItem(dmKey(kind),JSON.stringify(m))}catch(e){}}
 function docFieldsHtml(kind){const K=DOCT[kind],s=docMetaLoad(kind);
  return `<details class="field" open style="margin:0 0 12px"><summary class="label" style="cursor:pointer">📝 Identitas dokumen</summary><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:8px">`+K.fields.map(([id,label,def,ty,opt])=>{const v=s[id]!==undefined?s[id]:def;return `<div><label class="label" style="font-size:12px">${E(label)}</label>${ty==='area'?`<textarea class="input" id="jd-${id}" rows="3" oninput="jdSave('${kind}')">${E(v)}</textarea>`:ty==='sel'?`<select class="input" id="jd-${id}" onchange="jdSave('${kind}')">${(opt||[]).map(o=>`<option${o===v?' selected':''}>${E(o)}</option>`).join('')}</select>`:`<input class="input" id="jd-${id}" value="${E(v)}" oninput="jdSave('${kind}')">`}</div>`}).join('')+`</div></details>`}
@@ -5600,9 +5624,9 @@ let nvBad='';
 const nvOwn=()=>{const b=tnb(cfg.nvBase);return /^https?:\/\/(integrate|api|ai\.api|build|docs)\.(api\.)?nvidia\.com/i.test(b)?'':b};
 const nvSig=()=>[cfg.nvKey,cfg.nvBase,(window.AIPX&&AIPX.get())||''].join('|');
 function nvFail(){nvBad=nvSig()}
-const prov=()=>{if(window.TG_PLAN&&!TG_PLAN.has('voice'))return 'browser';if(window.MYVOICE&&MYVOICE.get()&&(!window.TG_PLAN||TG_PLAN.has('clone'))&&(!cfg.tts||cfg.tts==='auto'))return 'mine';const t=cfg.tts,ok={compat:()=>tnb(cfg.cpBase||cfg.aiBase),openai:()=>cfg.oaKey,gemini:()=>cfg.gmKey,gcloud:()=>cfg.gcKey,azure:()=>cfg.azKey,eleven:()=>cfg.elKey||window.TTS_API,nvidia:()=>!!nvOwn()&&nvBad!==nvSig()};
+const prov=()=>{const srv=!!(window.TG_TTS&&TG_TTS.on())&&cfg.tts!=='browser';if(window.TG_PLAN&&!TG_PLAN.has('voice'))return srv?'server':'browser';if(window.MYVOICE&&MYVOICE.get()&&(!window.TG_PLAN||TG_PLAN.has('clone'))&&(!cfg.tts||cfg.tts==='auto'))return 'mine';const t=cfg.tts,ok={compat:()=>tnb(cfg.cpBase||cfg.aiBase),openai:()=>cfg.oaKey,gemini:()=>cfg.gmKey,gcloud:()=>cfg.gcKey,azure:()=>cfg.azKey,eleven:()=>cfg.elKey||window.TTS_API,nvidia:()=>!!nvOwn()&&nvBad!==nvSig()};
  if(t==='browser')return 'browser';if(!t||t==='auto'||(t==='nvidia'&&!nvOwn())){for(const k of ['eleven','openai','gemini','gcloud','azure'])if(ok[k]())return k;if(cfg.cpKey&&ok.compat())return 'compat'}
- if(t&&t!=='auto'&&ok[t]&&ok[t]())return t;return (window.TTS_PROVIDER&&window.TTS_PROVIDER!=='browser'&&window.TTS_API)?'eleven':'browser'};/* v34: default suara browser (gratis, tanpa API key) */
+ if(t&&t!=='auto'&&ok[t]&&ok[t]())return t;return (window.TTS_PROVIDER&&window.TTS_PROVIDER!=='browser'&&window.TTS_API)?'eleven':srv?'server':'browser'};/* v34: default suara browser (gratis, tanpa API key) */
 const pick=(l,m,w)=>{const i='PBKNGSM'.indexOf(w||'P');if(i<=0)return m;const r=l.filter(v=>v!==m);return r.length?r[(i-1)%r.length]:m};
 const rateOf=w=>1;
 function shift(b,f){if(Math.abs(f-1)<.03)return b;const sr=b.sampleRate,x=b.getChannelData(0),n=x.length,m=Math.floor(n/f),y=new Float32Array(m);for(let i=0;i<m;i++){const p=i*f,k=p|0,fr=p-k;y[i]=x[k]*(1-fr)+(x[k+1]||0)*fr}
@@ -5629,6 +5653,7 @@ async function tDecode(r,label){const ct=(r.headers.get('content-type')||'').toL
 const vList=(str,def)=>{const a=String(str||'').split(',').map(x=>x.trim()).filter(Boolean);return a.length?a:def};
 const vPick=(str,defList,who,first)=>{const a=String(str||'').split(',').map(x=>x.trim()).filter(Boolean);if(a.length>1){const i='PBKNGSM'.indexOf(who||'P');return a[Math.max(0,i)%a.length]}return pick(defList,a[0]||first,who)};
 async function synth0(text,who,p){
+ if(p==='server')return actx().decodeAudioData(await TG_TTS.speak(text,who));
  if(p==='mine')return actx().decodeAudioData(await MYVOICE.tts(text));
  if(p==='cloud')return fromCloud(await TG_CLOUD.tts(text,pick(GMV,'Sulafat',who)));
  if(p==='nvidia'){const base=nvOwn()||'https://integrate.api.nvidia.com';const vs=vList(cfg.nvVoice,['Magpie-Multilingual.EN-US.Aria']),v0=vPick(cfg.nvVoice,vs,who,'Magpie-Multilingual.EN-US.Aria'),voice=v0.indexOf('.')<0?'Magpie-Multilingual.EN-US.'+v0.charAt(0).toUpperCase()+v0.slice(1).toLowerCase():v0,lm=/^[^.]+\.([A-Za-z]{2}-[A-Za-z]{2})\./.exec(voice),lang=(cfg.nvLang&&!lm)?cfg.nvLang:(lm?lm[1].slice(0,2).toLowerCase()+'-'+lm[1].slice(3).toUpperCase():'en-US'),fd=new FormData(),hd={},nk=tClean(cfg.nvKey);if(nk)hd.Authorization='Bearer '+nk;fd.append('language',lang);fd.append('text',text);fd.append('voice',voice);fd.append('sample_rate_hz','22050');
@@ -5658,8 +5683,16 @@ function get(sc){const k=ck(sc);if(cache[k])return Promise.resolve(cache[k]);if(
 function retime(tpl){if(!tpl||tpl._rt)return;const L=[];for(const s of tpl.scenes){if(!s.say){L.push(null);continue}const d=window.TGDUB&&TGDUB[s.say],b=d?d.buf:cache[ck(s)];if(!b)return;L.push(b.duration/(d?(d.rate||1):rateOf(s.who)))}let at=0;tpl.scenes.forEach((s,i)=>{s.at=at;s.dur=Math.max(s.dur,L[i]==null?s.dur:L[i]+.7);at+=s.dur});tpl.duration=at;tpl._rt=1}
 window.__pref=t=>prefetch(t);window.__shift=shift;window.__cfg=()=>cfg;
 function prefetch(tpl){if(!tpl||prov()==='browser'){retime(tpl);return Promise.resolve()}return Promise.all(tpl.scenes.filter(s=>s.say&&!(window.TGDUB&&TGDUB[s.say])).map(s=>get(s).catch(e=>softWarn(e)))).then(()=>retime(tpl))}
-function bv(){try{const v=speechSynthesis.getVoices().filter(x=>/^id/i.test(x.lang));if(!v.length)return null;const sc=x=>{const n=x.name||'';let s=0;if(/natural/i.test(n))s+=6;if(/online/i.test(n))s+=4;if(/google/i.test(n))s+=3;if(/microsoft/i.test(n))s+=2;if(/ardi|gadis/i.test(n))s+=2;if(x.localService===false)s+=1;return s};return v.slice().sort((a,b)=>sc(b)-sc(a))[0]}catch(e){return null}}
-function browserSpeak(sc){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(sc.say);u.lang='id-ID';const v=bv();if(v)u.voice=v;u.rate=cfg.kid?1.05:.97;u.pitch=cfg.kid?1.3:Math.max(.8,Math.min(1.5,sc.pitch||1));speechSynthesis.speak(u)}catch(e){}}
+/* suara bawaan perangkat: tunggu daftar suara siap (kalau tidak, HP membacanya dengan suara Inggris), pilih yang paling natural */
+function bv(){try{const all=speechSynthesis.getVoices();let v=all.filter(x=>/^(id|in)([-_]|$)/i.test(x.lang));if(!v.length)v=all.filter(x=>/^ms([-_]|$)/i.test(x.lang));if(!v.length)return null;
+ const sc=x=>{const n=(x.name||'')+' '+(x.voiceURI||'');let s=0;if(/natural|neural|premium|enhanced|siri/i.test(n))s+=9;if(/online/i.test(n))s+=4;if(/google/i.test(n))s+=5;if(/microsoft/i.test(n))s+=2;if(/ardi|gadis|damayanti/i.test(n))s+=2;if(x.localService===false)s+=1;if(/espeak|compact|eloquence/i.test(n))s-=12;return s};return v.slice().sort((a,b)=>sc(b)-sc(a))[0]}catch(e){return null}}
+let voicesP=null;window.tgVoices=()=>{try{if(!('speechSynthesis' in window)||speechSynthesis.getVoices().length)return Promise.resolve()}catch(e){return Promise.resolve()}
+ return voicesP||(voicesP=new Promise(res=>{const done=()=>{voicesP=null;res()};try{speechSynthesis.addEventListener('voiceschanged',done,{once:true})}catch(e){}setTimeout(done,1500)}))};
+try{speechSynthesis.getVoices()}catch(e){}
+window.tgBestVoice=bv;
+/* potong per kalimat: bacaan panjang tidak terputus dan jedanya wajar */
+window.tgChunks=t=>{const out=[];let cur='';for(const part of String(t).match(/[^.!?;:\n]+[.!?;:]*\s*|\n+/g)||[String(t)]){if(cur&&cur.length+part.length>170){out.push(cur);cur=''}cur+=part;while(cur.length>220){let k=cur.lastIndexOf(' ',200);if(k<60)k=200;out.push(cur.slice(0,k));cur=cur.slice(k)}}if(cur.trim())out.push(cur);return out.map(x=>x.trim()).filter(Boolean)};
+function browserSpeak(sc){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(sc.say);u.lang='id-ID';const v=bv();if(v)u.voice=v;u.rate=1;u.pitch=cfg.kid?1.15:Math.max(.9,Math.min(1.12,sc.pitch||1));speechSynthesis.speak(u)}catch(e){}}
 function play(A,b,rate){try{if(cur)cur.stop()}catch(e){}const s=A.c.createBufferSource();s.buffer=b;s.playbackRate.value=rate||1;s.connect(A.master);s.start(A.c.currentTime+.02);cur=s}
 if(window.Aud){Aud.cue=function(sc){if(!sc)return;if(sc.sfx)this.sfx(sc.sfx);if(!sc.say)return;const tok=++cueTok,A=this;
  try{speechSynthesis.cancel()}catch(e){}
@@ -6098,7 +6131,8 @@ async function viaProvider(msgs,sys,max,o){
     if(alts.length&&(r.status===404||r.status===403||r.status===410||r.status===422||r.status===429||r.status>=500||(r.status===400&&/model|not found|does not exist|access/i.test(msg)))){sel={m:alts.shift(),implicit:false};continue}
     throw errOf(r.status,d,t)}
    out='';fr='';rs=false;
-   if(o.onDelta){let sErr='';await readSSE(r,ev=>{if(an){if(ev.type==='content_block_delta'&&ev.delta&&ev.delta.type==='text_delta'&&ev.delta.text){out+=ev.delta.text;o.onDelta(ev.delta.text,out)}else if(ev.type==='error')sErr=(ev.error&&ev.error.message)||'stream error'}
+   /* sebagian penyedia/proxy mengabaikan stream dan membalas JSON biasa */
+   if(o.onDelta&&!/application\/json/i.test(r.headers.get('content-type')||'')){let sErr='';await readSSE(r,ev=>{if(an){if(ev.type==='content_block_delta'&&ev.delta&&ev.delta.type==='text_delta'&&ev.delta.text){out+=ev.delta.text;o.onDelta(ev.delta.text,out)}else if(ev.type==='error')sErr=(ev.error&&ev.error.message)||'stream error'}
      else{const c=ev.choices&&ev.choices[0],t=c&&c.delta&&c.delta.content;if(c&&c.finish_reason)fr=c.finish_reason;if(c&&c.delta&&(c.delta.reasoning_content||c.delta.reasoning))rs=true;if(t){out+=t;o.onDelta(t,out)}else if(ev.error)sErr=ev.error.message||String(ev.error)}});
     if(sErr&&!out)throw new Error('Server AI sedang bermasalah: '+sErr)}
    else{const d=await r.json();out=an?(d.content||[]).map(c=>c.text||'').join(''):(d.choices&&d.choices[0]&&d.choices[0].message&&d.choices[0].message.content)||'';if(Array.isArray(out))out=out.map(x=>typeof x==='string'?x:(x&&x.text)||'').join('');const c0=!an&&d.choices&&d.choices[0];if(c0){fr=c0.finish_reason||'';const m0=c0.message||{};rs=!!(m0.reasoning_content||m0.reasoning)}}
@@ -6106,6 +6140,7 @@ async function viaProvider(msgs,sys,max,o){
    if(!out.trim()&&!an&&!boost&&(rs||fr==='length')){boost=Math.min(16000,Math.max((max||2000)*4,4000));continue}
    if(!out.trim()&&!an&&alts.length){sel={m:alts.shift(),implicit:false};boost=0;continue}
    if(!out.trim())throw new Error('Server AI membalas kosong. Coba lagi.');
+   if(o.onDelta&&/application\/json/i.test(r.headers.get('content-type')||''))o.onDelta(out,out);
    return out}
   throw new Error('Permintaan ke AI gagal setelah beberapa percobaan.')}
  catch(e){if(e&&e.name==='AbortError'){if(o.signal&&o.signal.aborted)throw e;throw new Error('Permintaan ke AI melewati batas waktu (timeout). Coba lagi.')}throw e}
@@ -6133,6 +6168,7 @@ async function claude(msgs,sys,max,o){o=o||{};msgs=cleanMsgs(msgs);if(!msgs.leng
  if(window.tgGate&&tgGate('Masuk dulu untuk memakai fitur AI.'))throw Object.assign(new Error('Masuk dulu untuk memakai fitur AI.'),{name:'AbortError'});
  if(!o._news&&(o.news!==undefined||o.web)){const lu=[...msgs].reverse().find(m=>m.role==='user'),lt=lu&&typeof lu.content==='string'?lu.content.split('[LAMPIRAN')[0]:'',kw=/Kata kunci: ([^\n]+)/.exec(lt),q=o.news!==undefined?String(o.news):(kw?kw[1]:lt);
   if(o.news!==undefined||(q.length<=400&&TG_NEWS.wants(q))){const st=document.getElementById('pa-st');if(st)st.textContent='📰 Mengambil berita terkini…';sys=String(sys||'')+await TG_NEWS.context(q);o=Object.assign({},o,{_news:1});if(o.signal&&o.signal.aborted)throw Object.assign(new Error('Dibatalkan'),{name:'AbortError'})}}
+ const mine=!!(window.AID&&AID.mine&&AID.mine());
  const PW=window.TG_PATUR;if(PW&&PW.on()&&!o.own){try{return await PW.ask(msgs,sys,max,o)}catch(e){if(e&&e.name==='AbortError')throw e;if(PW.hard(e)||!(provReady()||window.AI_API))throw e}}
  const order=[];if(provReady()||window.AI_API)order.push('prov');/* v14: tanpa cadangan Gemini bersama */
  if(!order.length)throw new Error('API key AI belum terbaca di perangkat ini. Login, lalu pastikan Dashboard admin sudah disimpan ke cloud dan status Sinkronisasi Cloud "ok".');
@@ -6140,7 +6176,11 @@ async function claude(msgs,sys,max,o){o=o||{};msgs=cleanMsgs(msgs);if(!msgs.leng
  for(const src of order){
   for(let a=0;a<3;a++){
    try{return src==='prov'?await viaProvider(msgs,sys,max,o):await TG_CLOUD.ask(msgs,sys,Object.assign({},o,{max}))}
-   catch(e){lastErr=e;if(e&&e.name==='AbortError')throw e;if(!retryable(e)||a===2)break;await sleep(600*(a+1)+Math.random()*300)}}}
+   catch(e){lastErr=e;if(e&&e.name==='AbortError')throw e;if(!retryable(e)||a===2||(mine&&/429|kuota/i.test(e.message)))break;await sleep(600*(a+1)+Math.random()*300)}}}
+ /* key sendiri gagal (kuota/limit/model ditolak): pindah otomatis ke key tersimpan lain, lalu ke Model Saat ini */
+ if(mine&&!o.own){const tell=t=>{try{(window.tt||window.toast)('Mesin AI dialihkan',t,'warn')}catch(e){}};
+  for(const c of AID.others()){try{const t=await AID.chat(c,msgs,sys,max,o);tell('Model pilihan sedang tidak bisa dipakai, memakai '+c.model+'.');return t}catch(e){if(e&&e.name==='AbortError')throw e;if(o.signal&&o.signal.aborted)throw e}}
+  if(PW&&PW.tryBase&&PW.tryBase()){try{const t=await PW.ask(msgs,sys,max,o);tell('API key Anda sedang tidak bisa dipakai ('+String(lastErr.message).slice(0,70)+'). Sementara memakai Model Saat ini.');return t}catch(e){if(e&&e.name==='AbortError')throw e}}}
  throw lastErr}
 /* ── Patur AI v10: obrolan teks + suara (streaming, mikrofon, baca nyaring) ── */
 const sysChat=(hard)=>{const d=new Date().toLocaleString('id-ID',{dateStyle:'full',timeStyle:'short'});
@@ -6186,7 +6226,7 @@ function localCalc(t){let x=String(t||'').trim().replace(/[=?\s]+$/,'');
 let busy=false,ctl=null,listening=false,rec=null;
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const ls=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}},lset=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
-const spokenOn=()=>ls('tg_pa_speak','1')!=='0',aiVoice=()=>ls('tg_pa_ai','0')==='1',voiceMode=()=>ls('tg_pa_vm','0')==='1';
+const spokenOn=()=>ls('tg_pa_speak','1')!=='0',aiVoice=()=>ls('tg_pa_ai',window.TG_TTS&&TG_TTS.on()?'1':'0')==='1',voiceMode=()=>ls('tg_pa_vm','0')==='1';
 const speakable=t=>norm(texPlain(String(t)).replace(/```[\s\S]*?```/g,' ').replace(/https?:\/\/\S+/g,' tautan ').replace(/!?\[([^\]]*)\]\([^)]*\)/g,'$1').replace(/^\s*[-*•]\s+/gm,'').replace(/^\s*\d+[.)]\s+/gm,'').replace(/\|/g,' ').replace(/-{3,}/g,' ')).trim();
 /* ── Pembicara: membacakan kalimat demi kalimat sambil jawaban masih mengalir ── */
 const SP={q:[],pos:0,first:true,playing:false,gen:0,cur:null,
@@ -6203,9 +6243,12 @@ const SP={q:[],pos:0,first:true,playing:false,gen:0,cur:null,
   if(aiVoice()&&prov()!=='browser'){try{const b=post(await synthRaw(t,'P',prov()));if(gen!==this.gen)return;const A=actx();if(A.state==='suspended')await A.resume();
     await new Promise(res=>{const s=A.createBufferSource();s.buffer=b;s.connect(A.destination);s.onended=res;this.cur=s;s.start()});return}catch(e){softWarn(e)}}
   if(gen!==this.gen)return;await browserSay(t)}};
-function browserSay(t){return new Promise(res=>{try{if(!('speechSynthesis' in window))return res();const u=new SpeechSynthesisUtterance(t);u.lang='id-ID';const v=bv();if(v)u.voice=v;u.rate=.97;u.pitch=1;
+let sayNo=0;
+async function browserSay(t){if(!('speechSynthesis' in window))return;const mine=++sayNo;await (window.tgVoices?tgVoices():0);
+ const v=window.tgBestVoice&&tgBestVoice();
+ for(const part of (window.tgChunks?tgChunks(t):[t])){if(mine!==sayNo)return;const stop=await new Promise(res=>{try{const u=new SpeechSynthesisUtterance(part);u.lang=v&&v.lang?v.lang.replace('_','-'):'id-ID';if(v)u.voice=v;u.rate=1;u.pitch=1;
   (window.__tgu=window.__tgu||[]).push(u);if(window.__tgu.length>8)window.__tgu.shift();
-  let done=false;const fin=()=>{if(!done){done=true;clearTimeout(tm);res()}};u.onend=fin;u.onerror=fin;const tm=setTimeout(fin,Math.max(4000,t.length*110));speechSynthesis.speak(u)}catch(e){res()}})}
+  let done=false;const fin=x=>{if(!done){done=true;clearTimeout(tm);res(x)}};u.onend=()=>fin(false);u.onerror=e=>fin(/cancel|interrupt/.test(String(e&&e.error)));const tm=setTimeout(()=>fin(false),Math.max(4000,part.length*110));speechSynthesis.speak(u)}catch(e){res(true)}});if(stop)return}}
 /* ── Tampilan ── */
 const aiLabel=()=>(window.TG_PATUR&&TG_PATUR.on())?TG_PATUR.label():provReady()?({anthropic:'Claude',omniroute:'OmniRoute',openai:'OpenAI',openrouter:'OpenRouter',groq:'Groq',gemini:'Gemini',custom:'AI kustom'}[cfg.aiPreset||'anthropic']||(window.AID&&AID.P[cfg.aiPreset]&&AID.P[cfg.aiPreset][0])||'AI'):(window.TG_CLOUD?'Gemini (cloud)':'belum aktif');
 const viewPatur=()=>`<div class="pa" id="pa-root">
@@ -6488,7 +6531,7 @@ const I=(id,l,v,t)=>`<div class="field"><label class="label">${l}</label><input 
 function viewAdmin(){const ig=typeof IG!=='undefined'?IG:{};return `<div id="ad-root" class="grid g2" style="align-items:start">
 ${cloudCard()}
 <div class="card"><div class="card-title">🏷 Identitas</div>${I('ai','Nama AI',cfg.ai)}${I('studio','Nama studio',cfg.studio)}</div>
-<div class="card"><div class="card-title">🔄 Pembaruan otomatis</div><p class="card-desc">Aplikasi memeriksa versi baru tiap 5 menit dan memuat ulang sendiri saat Anda tidak sedang menelepon, menunggu jawaban, atau mengetik. Versi sekarang: ${APP_VERSION} (${SITE_VERSION}).</p><label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" ${window.tgUpdOn&&tgUpdOn()?'checked':''} onchange="tgAutoUpd(this.checked)"> Aktifkan pembaruan otomatis</label><button class="btn btn-sm" onclick="tgCheckUpdate(true)">🔍 Cek sekarang</button></div>
+<div class="card"><div class="card-title">🔄 Pembaruan otomatis</div><p class="card-desc">Bila aktif, versi baru diperiksa saat dibuka dan tiap 2 menit, lalu dipasang sendiri saat Anda tidak sedang menelepon, menunggu jawaban, atau mengetik. Versi sekarang: ${APP_VERSION} (${SITE_VERSION}).</p><label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" ${window.tgUpdOn&&tgUpdOn()?'checked':''} onchange="tgAutoUpd(this.checked)"> Aktifkan pembaruan otomatis</label><button class="btn btn-sm" onclick="tgCheckUpdate(true)">🔍 Cek sekarang</button></div>
 ${window.aidView?window.aidView():'<div class="card" id="aid-card" style="margin-bottom:12px"><div class="card-title">⚡ Mesin AI</div><p class="card-desc">Memuat…</p></div>'}
 <div class="card" id="keycard"><div class="card-title">🔑 API Key (tersimpan aman di server)</div><p class="card-desc">Key disimpan sebagai secret di Cloudflare.</p><div id="kst" class="card-desc">Memeriksa…</div><img src="/__keystatus__" alt="" style="display:none" onerror="window.loadKeyStatus&&loadKeyStatus()"></div>
 <div class="card" style="grid-column:1/-1"><div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-primary btn-lg" onclick="adSave()">💾 Simpan semua</button><button class="btn btn-red" onclick="adReset()">🗑 Reset semua video</button></div><p class="card-desc" style="margin-top:10px">Jangan buka dashboard di perangkat umum.</p></div></div>`}
@@ -6668,10 +6711,10 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     // ── Helper ─────────────────────────────────────────────
-    // Admin: GANTI email di bawah dengan email Google Anda (harus sudah diverifikasi).
+    // Admin: email Google admin (harus sudah diverifikasi).
     function isAdmin() {
       return request.auth != null
-        && request.auth.token.email == 'GANTI_EMAIL_ADMIN@gmail.com'
+        && request.auth.token.email == 'rohmnfatkhur76@gmail.com'
         && request.auth.token.email_verified == true;
     }
 
@@ -6733,7 +6776,14 @@ service cloud.firestore {
         && !('planExpiresAt' in request.resource.data));
       allow update: if isAdmin()
         || (isSignedIn() && request.auth.uid == uid && planSame());
-      allow delete: if isAdmin();
+      // pengguna boleh menghapus profilnya sendiri (fitur "Hapus akun")
+      allow delete: if isAdmin() || (isSignedIn() && request.auth.uid == uid);
+    }
+
+    // ── Whitepaper: publik dibaca, hanya admin menulis ─────
+    match /config/whitepaper {
+      allow read: if true;
+      allow write: if isAdmin();
     }
 
     // ── Langganan Patur AI ─────────────────────────────────
@@ -6841,6 +6891,28 @@ service cloud.firestore {
     match /articles/{id} {
       allow read: if true;
       allow write: if isAdmin();
+    }
+
+    // ── Customer Service: pengunjung hanya melihat percakapannya, admin melihat semua ──
+    match /cs/{uid} {
+      allow read: if isAdmin() || (isSignedIn() && request.auth.uid == uid);
+      allow create, update: if isAdmin() || (isSignedIn() && request.auth.uid == uid
+        && request.resource.data.uid == uid
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'email', 'last', 'updatedAt', 'unreadAdmin', 'unreadUser'])
+        && request.resource.data.get('last', '').size() <= 200
+        && request.resource.data.get('name', '').size() <= 60);
+      allow delete: if isAdmin();
+      match /msgs/{id} {
+        allow read: if isAdmin() || (isSignedIn() && request.auth.uid == uid);
+        allow create: if (isAdmin() || (isSignedIn() && request.auth.uid == uid && request.resource.data.from == 'user'))
+          && request.resource.data.keys().hasOnly(['from', 'text', 'at'])
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 2000
+          && request.resource.data.at is number;
+        allow update: if false;
+        allow delete: if isAdmin();
+      }
     }
 
     // Semua koleksi lain ditolak secara default
@@ -7116,7 +7188,7 @@ window.tgAfterBrand=applyBrand;
 
 /* ── kartu tambahan di Dashboard Admin ── */
 let pendLogo=null;
-function addAdminCards(){setTimeout(()=>window.tgQuizAdmin&&tgQuizAdmin(),0);const B=brandCfg();pendLogo=B.logo&&B.logo.indexOf('data:')===0?B.logo:null;
+function addAdminCards(){setTimeout(()=>{window.tgQuizAdmin&&tgQuizAdmin();window.tgTtsAdmin&&tgTtsAdmin();window.tgCsAdmin&&tgCsAdmin()},0);const B=brandCfg();pendLogo=B.logo&&B.logo.indexOf('data:')===0?B.logo:null;
  const rows=[];NAV.forEach(gr=>gr.items.forEach(it=>{const o=ORIG[it.id]||{},l=B.labels[it.id]||{};rows.push(`<div style="display:grid;grid-template-columns:90px 1fr 1fr 1.6fr;gap:6px;margin-bottom:6px;align-items:center"><span class="card-desc">${esc(it.id)}</span><input class="input" data-b="${it.id}:label" placeholder="${esc(o.label)}" value="${esc(l.label||'')}"><input class="input" data-b="${it.id}:t" placeholder="${esc(o.t)}" value="${esc(l.t||'')}"><input class="input" data-b="${it.id}:s" placeholder="${esc(o.s)}" value="${esc(l.s||'')}"></div>`)}));
  g('ad-root').insertAdjacentHTML('beforeend',`<div id="ad8" class="card" style="grid-column:1/-1"><div class="card-title">🎨 Tampilan, Logo &amp; Teks</div>
  <div class="card-desc" style="margin:6px 0 10px">Tema</div><div id="ad-th">${themeHTML()}</div>
@@ -7129,6 +7201,8 @@ function addAdminCards(){setTimeout(()=>window.tgQuizAdmin&&tgQuizAdmin(),0);con
  <div id="ad-aiui" class="card" style="grid-column:1/-1"><div class="card-title">⚡ Mesin AI di menu API Key</div>${(()=>{const u=window.aiUiCfg?aiUiCfg():{card:true,hdr:true,px:true};return `<label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" id="au-card" ${u.card?'checked':''}> Aktifkan kartu Mesin AI</label><label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" id="au-hdr" ${u.hdr?'checked':''}> Tampilkan kolom Header autentikasi</label><label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" id="au-px" ${u.px?'checked':''}> Tampilkan kolom Proxy CORS</label>`})()}<button class="btn btn-primary btn-sm" onclick="aiUiApply()">💾 Simpan</button></div>
  <div id="ad-home" class="card" style="grid-column:1/-1">${homeAdHTML()}</div>
  <div id="ad-quiz" class="card" style="grid-column:1/-1"></div>
+ <div id="adx-tts" class="card" style="grid-column:1/-1"></div>
+ <div id="adx-cs" class="card" style="grid-column:1/-1"></div>
  <div id="ad-wel" class="card" style="grid-column:1/-1"><div class="card-title">👋 Teks Selamat Datang (onboarding)</div><p class="card-desc">Boleh memakai &lt;b&gt;tebal&lt;/b&gt;.</p><div id="wel-body">${welHTML()}</div>
  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn btn-sm" onclick="welAddStep()">➕ Tambah langkah</button><button class="btn btn-primary" onclick="welSave()">💾 Simpan teks sambutan</button><button class="btn btn-sm" onclick="welPreview()">👁 Lihat</button><button class="btn btn-sm" onclick="welReset()">↩ Kembalikan bawaan</button></div></div>`)}
 let homeDraft=null;
@@ -7855,23 +7929,28 @@ function applyCfg(c,push){if(slot()==='mine')return;const T=window.TGV;if(!T||!T
  try{T.saveCfg()}catch(e){}
  if(push){const S=window.TG_SYNC;if(S&&S.status==='ok'&&!S.owner)return;try{window.TG_PUSH&&window.TG_PUSH(true)}catch(e){}}}
 
+let failList=null;
 async function connect(o,say){
  const key=ck(o.key),url=norm(o.base),pick=o.provider||'auto';
  let kinds=pick!=='auto'?[pick]:url?[Object.keys(P).find(k=>P[k][1]&&(url.startsWith(P[k][1])||(hostOf(url)&&hostOf(url)===hostOf(P[k][1]))))||(/anthropic\.com/.test(url)?'anthropic':'custom')]:guess(key);
  if(!kinds.length)throw new Error('Jenis key tidak dikenali. Buka "Pengaturan lanjutan" lalu pilih Penyedia, atau isi Base URL.');
  if(!key&&!KEYLESS.includes(kinds[0]))throw new Error('Isi API key dulu.');
  if(kinds[0]==='custom'&&!url)throw new Error('Mode Kustom: isi URL (mis. http://localhost:1234/v1 atau https://api.penyedia.com/v1).');
- let last;
+ let last;failList=null;
  for(const kind of kinds){
   const bases=url?(url===P[kind][1]||/\/v\d|\/openai|\/inference/.test(url)?[url]:[url+'/v1',url]):[P[kind][1]];
   for(const base of bases){
    if(!base){last=new Error('Isi URL penyedia.');continue}
    if(/ACCOUNT_ID/.test(base)){last=new Error('Ganti ACCOUNT_ID di URL dengan ID akun Cloudflare Anda.');continue}
    if(location.protocol==='https:'&&/^http:\/\/(?!localhost|127\.)/.test(base)){last=new Error('Website https tidak boleh memakai alamat http://. Gunakan https://');continue}
-   const c={kind,base,key,hdr:o.hdr||''};say('Menghubungi '+P[kind][0]+' …');
+   const c={kind,base,key,hdr:o.hdr||''};failList=null;say('Menghubungi '+P[kind][0]+' …');
    let list=[];try{list=await models(c)}catch(e){last=e;if(e.cors&&!o.model&&!(P[kind][2]||[]).length){throw e}}
    if(!list.length)list=(P[kind][2]||[]).slice();if(!list.length&&!o.model){last=last||new Error('Penyedia tidak memberi daftar model. Isi ID model di bawah.');continue}
-   const ranked=rank(list),cand=[...new Set([o.model,...ranked].filter(Boolean))].slice(0,kind==='nvidia'||kind==='openrouter'||kind==='huggingface'?18:8);
+   let ranked=rank(list);
+   /* kunci gratis Google sering berkuota 0 untuk model "pro": model flash dicoba lebih dulu */
+   if(kind==='gemini'){const w=m=>/flash-lite/i.test(m)?1:/flash/i.test(m)?0:2;ranked=ranked.slice().sort((a,b)=>w(a)-w(b))}
+   const cand=[...new Set([o.model,...ranked].filter(Boolean))].slice(0,kind==='nvidia'||kind==='openrouter'||kind==='huggingface'?18:kind==='gemini'?14:8);
+   if(cand.length)failList={kind,base,list:ranked.slice(0,60)};
    let main='',n=0,manErr=null;
    for(let i=0;i<cand.length&&!main;i+=3){const grp=cand.slice(i,i+3);say('Menguji model '+grp[0]+' ('+Math.min(i+1,cand.length)+'/'+cand.length+') …');
     const rs=await Promise.all(grp.map(m=>ask(c,m,[{role:'user',content:'Balas satu kata: ok'}],'',600).then(t=>String(t).trim()?m:'',e=>{last=e;if(m===o.model)manErr=e;return e.status===401?'401':''})));
@@ -7886,6 +7965,7 @@ async function connect(o,say){
    if(!put(c))throw new Error('Browser menolak menyimpan data (mode privat atau penyimpanan penuh).');
    applyCfg(c,true);
    return c}}
+ if(last&&last.status===429)last=Object.assign(new Error('Semua model yang dicoba menolak karena kuota penyedia (429). Kuota gratis Google dihitung per proyek, jadi key baru di proyek yang sama tetap kena batas: buat key di proyek atau akun lain, tunggu reset harian, atau pakai penyedia lain (mis. Groq, OpenRouter, NVIDIA). '+String(last.message).slice(0,160)),{status:429});
  throw last||new Error('Tidak ada model yang bisa dipakai.')}
 function adopt(c,m){try{const l=getLocal();if(l&&l.model===c.model&&l.kind===c.kind){l.alts=[l.model,...(l.alts||[])].filter((x,i,a)=>x&&x!==m&&a.indexOf(x)===i).slice(0,5);l.model=m;delete l.pin;put(l);applyCfg(l,false)}}catch(e){}}
 async function chat(c,msgs,sys,max,o){
@@ -7894,7 +7974,8 @@ async function chat(c,msgs,sys,max,o){
   try{const t=await ask(c,m,msgs,sys,Math.min(max||2000,8000),o.signal);vset(c,true);if(!t.trim())throw new Error('AI membalas kosong.');if(m!==c.model&&bad)adopt(c,m);if(o.onDelta)o.onDelta(t,t);return t}
   catch(e){err=e;if(e.status===401)vset(c,false,e.message);if([400,404,410,422].includes(e.status))bad=true;if((o.signal&&o.signal.aborted)||e.status===401)break}}
  throw err}
-window.AID={get,chat,connect,P,rank,guess,mine:()=>slot()==='mine'&&!!rdK(LSM)};
+const others=()=>{const cur=getLocal();return list().filter(c=>!cur||pid(c)!==pid(cur)).slice(0,4)};
+window.AID={get,chat,connect,P,rank,guess,others,mine:()=>slot()==='mine'&&!!rdK(LSM)};
 
 /* ── tampilan: dipakai di menu API Key DAN di Dashboard admin ── */
 const h=s=>String(s==null?'':s).replace(/[&<>"]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x]));
@@ -7919,6 +8000,7 @@ const myHidden=()=>{try{return localStorage.getItem('tg_ai_hide')==='1'}catch(e)
 window.aidHide=v=>{try{localStorage.setItem('tg_ai_hide',v?'1':'0')}catch(e){}paint()};
 /* keterangan model: hanya untuk API key milik pengunjung sendiri, tidak pernah untuk model dari pemilik web */
 function myInfo(c){if(!c||!c.model)return '';const v=VER.get(pid(c));return '<div class="aid-info card-desc" style="margin:0 0 10px;padding:8px 10px;border:1px solid var(--border2);border-radius:10px;overflow-wrap:anywhere">'+(v&&!v.ok?'⚠️ Belum tersambung ke':'🔗 Terhubung ke model')+' <b>'+h(c.model)+'</b><br>Penyedia: '+h((P[c.kind]||P.custom)[0])+(c.pin?' · pilihan Anda (diutamakan)':' · dipilih otomatis')+'</div>'}
+const pickHTML=()=>pickList&&pickList.list.length&&msg.startsWith('❌')?'<div class="field"><label class="label">Pilih model lain untuk dicoba</label><select class="input" onchange="aidTry(this.value)"><option value="">— pilih model —</option>'+pickList.list.map(m=>'<option>'+h(m)+'</option>').join('')+'</select></div>':'';
 function inner(){if(slot()==='bawaan'&&notOwner())return roBawaan();
  if(slot()==='mine'&&myHidden())return `<div class="card-title" style="display:flex;gap:8px;align-items:center;justify-content:space-between;margin:0"><span>⚡ Mesin AI milik saya</span><button type="button" class="btn btn-sm" onclick="aidHide(false)">👁 Munculkan</button></div>`;const c=slot()==='mine'?getLocal():get(),d=draft||{provider:(c&&P[c.kind])?c.kind:'auto',base:c?c.base:'',key:''},sl=slot(),UI=aiUi();
  const pn=c?(P[c.kind]||P.custom)[0]:'';
@@ -7926,6 +8008,7 @@ function inner(){if(slot()==='bawaan'&&notOwner())return roBawaan();
  return `<div class="card-title">⚡ Mesin AI</div>
  <div class="cm-acts" style="display:flex;gap:6px;margin:6px 0 10px"><button type="button" class="${sl==='bawaan'?'on btn btn-sm btn-primary':'btn btn-sm'}" onclick="aidSlot('bawaan')">⚡ Model Saat ini</button><button type="button" class="${sl==='mine'?'on btn btn-sm btn-primary':'btn btn-sm'}" onclick="aidSlot('mine')">🔒 Milik saya</button></div>
  ${sl==='bawaan'?planBox():''}
+ ${pickHTML()}
  ${sl==='mine'?'<div style="display:flex;justify-content:flex-end;margin:-4px 0 8px"><button type="button" class="btn btn-sm" onclick="aidHide(true)">🙈 Sembunyikan</button></div>'+myInfo(c):''}
  <div class="field"><label class="label">Penyedia</label><select id="aid-p" class="input" onchange="aidProv(this.value)">${opts}</select></div>
  ${c&&(c.list||[]).length>1&&(!draft||draft.provider===c.kind)?`<div class="field"><label class="label">Model</label><select id="aid-m" class="input" onchange="aidModel(this.value)"><option value="">Otomatis atau pilih model</option>${c.list.map(m=>`<option value="${h(m)}" ${c.pin===m?'selected':''}>${h(m)}</option>`).join('')}</select></div>`:''}
@@ -7937,7 +8020,8 @@ function inner(){if(slot()==='bawaan'&&notOwner())return roBawaan();
  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-sm btn-primary" onclick="aidGo()" ${busy?'disabled':''}>🔌 Hubungkan</button>${c?'<button class="btn btn-sm" onclick="aidTest()">🧪 Tes</button><button class="btn btn-sm" onclick="aidDel()">🗑 Hapus</button>':''}</div>`}
 const paint=()=>{const e=$('aid-card');if(e)e.innerHTML=inner()};
 const say=t=>{msg=t;paint()};
-let baseAuto=false,autoT=null;
+let baseAuto=false,autoT=null,pickList=null;
+window.aidTry=m=>{if(!m)return;const o=form();o.model=m;run(o)};
 window.aidWorker=async()=>{const c=workerCode();let ok=false;try{await navigator.clipboard.writeText(c);ok=true}catch(e){}
  if(!ok){try{const t=document.createElement('textarea');t.value=c;document.body.appendChild(t);t.select();ok=document.execCommand('copy');t.remove()}catch(e){}}
  msg=ok?'✅ Kode Worker disalin. Buka dash.cloudflare.com → Workers → Create → tempel kode → Deploy, lalu tempel alamat *.workers.dev di kolom Proxy CORS.':'Salin manual dari jendela berikut.';if(!ok)prompt('Salin kode Worker:',c);paint()};
@@ -7948,9 +8032,9 @@ document.addEventListener('input',e=>{const t=e.target;if(!t||!/^aid-/.test(t.id
  draft=form();
  /* hubungkan otomatis begitu key selesai ditempel */
  if(t.id==='aid-k'){clearTimeout(autoT);const v=t.value.trim();if(v.length>=($('aid-p').value==='auto'?20:8))autoT=setTimeout(()=>{if(!busy&&($('aid-k')||{}).value.trim()===v)run(form())},900)}});
-async function run(o){if(busy)return;busy=true;draft=o;say('Memulai …');
+async function run(o){if(busy)return;busy=true;draft=o;say('Memulai …');pickList=null;
  try{const c=await connect(o,say);vset(c,true);draft={provider:o.provider==='auto'?c.kind:o.provider,base:c.base,key:c.key};msg='✅ Terhubung'}
- catch(e){msg='❌ '+e.message}
+ catch(e){msg='❌ '+e.message;pickList=failList}
  busy=false;paint()}
 window.aidGo=()=>{const o=form(),c=slot()==='mine'?getLocal():get();if(c&&!o.key&&(o.provider==='auto'||o.provider===c.kind)){o.key=c.key;if(o.provider==='auto'){o.provider=c.kind;if(!o.base)o.base=c.base}}if(!o.model&&c&&c.pin&&(o.provider==='auto'||o.provider===c.kind))o.model=c.pin;run(o)};
 window.aidModel=async v=>{const c=getLocal();if(!c)return;
@@ -8212,6 +8296,431 @@ try{renderNav();render()}catch(e){}
 })();
 </script>
 <script>
+/* ═══ Patur Menulis: teks menjadi tulisan tangan di kertas. Tanpa AI, tanpa kuota, semua paket. ═══ */
+(function(){
+const GF=['Gloria Hallelujah','Shadows Into Light','Coming Soon','Covered By Your Grace','Indie Flower','Caveat','Kalam','Patrick Hand','Architects Daughter','Reenie Beanie','Nothing You Could Do','Just Another Hand','Handlee','Gochi Hand','Schoolbell','Gaegu','Dekko','Dawning of a New Day','Cedarville Cursive','Homemade Apple','Zeyada','La Belle Aurore','Sue Ellen Francisco','Rock Salt','Waiting for the Sunrise','Give You Glory','Over the Rainbow','Just Me Again Down Here','Walter Turncoat','Neucha','Nanum Pen Script','Itim','Delius','Short Stack','Pangolin','Delicious Handrawn','Shantell Sans','Annie Use Your Telescope','The Girl Next Door','Loved by the King','Crafty Girls','Mali','Sriracha','Gamja Flower','Hi Melody','Swanky and Moo Moo','Kristi','Mansalva'];
+/* huruf sambung digambar per kata supaya sambungannya tidak putus */
+const JOINED=['Homemade Apple','Cedarville Cursive','Dawning of a New Day','La Belle Aurore','Zeyada','Kristi','Caveat','Nothing You Could Do','Sue Ellen Francisco','Waiting for the Sunrise','Loved by the King','Give You Glory','Over the Rainbow'];
+const PAPERS=[
+ {n:'Folio Bergaris Klasik (header identitas)',w:1270,h:1950,gap:54,top:310,l:110,r:70,line:'#9db4d6',head:1},
+ {n:'Folio Bergaris Standar (margin merah)',w:1270,h:1950,gap:54,top:170,l:180,r:60,line:'#9db4d6',margin:160},
+ {n:'Buku Tulis Biasa',w:1000,h:1270,gap:47,top:150,l:145,r:40,line:'#8fb8de',margin:128,book:1},
+ {n:'Loose Leaf (Kertas Binder)',w:1040,h:1480,gap:47,top:160,l:180,r:50,line:'#a9bfdc',margin:160,holes:1},
+ {n:'Kertas HVS Polos',w:1240,h:1754,gap:58,top:150,l:120,r:110},
+ {n:'Folio Bergaris dengan Bayangan',w:1270,h:1950,gap:54,top:170,l:180,r:60,line:'#9db4d6',margin:160,shade:1},
+ {n:'Catatan Minimalis',w:1100,h:1550,gap:52,top:150,l:100,r:90,line:'#e2e5ea'},
+ {n:'Buku Kotak-Kotak (Grid)',w:1000,h:1270,gap:76,grid:38,top:114,l:80,r:42,line:'#bcd3e6'},
+ {n:'Bergaris Lebar',w:1240,h:1754,gap:76,top:190,l:165,r:70,line:'#9db4d6',margin:145},
+ {n:'Vintage / Kekuningan',w:1240,h:1754,gap:58,top:180,l:130,r:110,line:'#b99d6d',bg:'#ecdcb4',old:1},
+ {n:'Notepad / Memo',w:874,h:1200,gap:50,top:210,l:80,r:60,line:'#d9c96a',bg:'#fdf6b8',memo:1},
+ {n:'Folio Alternatif (difoto di meja)',w:1270,h:1950,gap:54,top:180,l:180,r:60,line:'#93a9c9',margin:160,desk:1},
+ {n:'Kertas Gambar (putih penuh)',w:1754,h:1240,gap:70,top:150,l:120,r:120,grain:1}];
+const COLORS=[['','Sesuai jenis kertas'],['#ffffff','Putih'],['#fbf5e3','Krem'],['#fff3a8','Kuning'],['#ffdbe6','Merah muda'],['#d9ecff','Biru muda'],['#dcf4d8','Hijau muda'],['#eadfff','Ungu muda'],['#ffe1c2','Jingga muda']];
+const INKS=[['#1c2f86','Biru pulpen'],['#15151a','Hitam'],['#0b1c4d','Biru dongker'],['#b01f2e','Merah'],['#1c6b3a','Hijau'],['#55565c','Pensil']];
+const LS='tg_tulis_v1',$=id=>document.getElementById(id),E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const say=(a,b,c)=>{try{(window.tt||window.toast)(a,b,c||'info')}catch(e){}};
+const DEF={text:'',font:'Gloria Hallelujah',paper:0,color:'',ink:'#1c2f86',size:100,neat:100,nama:'',kelas:'',mapel:'',tanggal:'',seed:7};
+let S=Object.assign({},DEF),page=0,pages=[[]],timer=0,extra=[];
+const load=()=>{try{Object.assign(S,JSON.parse(localStorage.getItem(LS)||'{}'))}catch(e){}};
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
+/* ── font ── */
+let cssDone=false;
+function gfCss(){if(cssDone)return;cssDone=true;const l=document.createElement('link');l.rel='stylesheet';l.id='mn-gf';l.href='https://fonts.googleapis.com/css2?'+GF.map(f=>'family='+f.replace(/ /g,'+')).join('&')+'&display=swap';document.head.appendChild(l);
+ l.onload=()=>schedule();l.onerror=()=>say('Font belum termuat','Periksa koneksi internet, lalu pilih font lagi.','warn')}
+const ready=async f=>{try{await Promise.race([document.fonts.load('40px "'+f+'"','Aaxg123'),new Promise(r=>setTimeout(r,6000))])}catch(e){}};
+const db=()=>new Promise((res,rej)=>{const q=indexedDB.open('tg_tulis',1);q.onupgradeneeded=()=>q.result.createObjectStore('fonts',{keyPath:'name'});q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});
+async function addFace(name,src){const f=new FontFace(name,src);await f.load();document.fonts.add(f);if(!extra.includes(name))extra.push(name)}
+let extraDone=null;
+function loadExtra(){return extraDone||(extraDone=(async()=>{
+ try{const d=await db();const all=await new Promise(res=>{const q=d.transaction('fonts').objectStore('fonts').getAll();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>res([])});for(const x of all){try{await addFace(x.name,x.buf)}catch(e){}}}catch(e){}
+ try{const r=await fetch('fonts/fonts.json',{cache:'no-cache'});if(r.ok){const l=await r.json();for(const x of (Array.isArray(l)?l:[])){const file=String(x.file||'').replace(/[^\w .-]/g,'');if(!x.name||!file)continue;try{await addFace(String(x.name).replace(/["\\<>]/g,''),'url("fonts/'+encodeURI(file)+'")')}catch(e){}}}}catch(e){}
+})())}
+async function upload(files){let n=0,last='';for(const f of files){if(!/\.(ttf|otf|woff2?)$/i.test(f.name)||f.size>5e6){say('Dilewati',f.name+': harus .ttf, .otf, atau .woff di bawah 5 MB.','warn');continue}
+  const name=f.name.replace(/\.\w+$/,'').replace(/[_-]+/g,' ').replace(/["\\<>]/g,'').trim().slice(0,50)||'Font saya';
+  try{const buf=await f.arrayBuffer();await addFace(name,buf.slice(0));try{const d=await db();d.transaction('fonts','readwrite').objectStore('fonts').put({name,buf})}catch(e){}n++;last=name}catch(e){say('Font tidak terbaca',f.name,'warn')}}
+ if(n){S.font=last;save();paintFonts();schedule();say('Font ditambahkan',n+' font tersimpan di perangkat ini.','ok')}}
+/* ── teks ── */
+const clean=t=>String(t||'').replace(/\r/g,'').replace(/```[a-z]*\n?/g,'').replace(/\*\*|__|`/g,'').replace(/^\s{0,3}#{1,6}\s*/gm,'').replace(/^\s*\|?[\s:|-]{5,}\|?\s*$\n?/gm,'').replace(/^(\s*)[*+]\s+/gm,'$1- ').replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g,'$1 ($2)').replace(/\t/g,'    ');
+const rnd=seed=>{let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
+const meas=document.createElement('canvas').getContext('2d');
+function fontSize(P){meas.font='100px "'+S.font+'", cursive';const a=meas.measureText('xnoaem').actualBoundingBoxAscent/100||.5,b=meas.measureText('ThlkbdfAH').actualBoundingBoxAscent/100||.75;
+ let z=P.gap*.36/a;z=Math.min(z,P.gap*.86/b,P.gap*1.45);return Math.max(z,P.gap*.5)*S.size/100}
+const lineStep=(P,z)=>{meas.font=z+'px "'+S.font+'", cursive';const h=meas.measureText('Thlkbdf').actualBoundingBoxAscent;return P.gap*(h>P.gap*1.08?2:1)};
+function layout(){const P=PAPERS[S.paper]||PAPERS[0],z=fontSize(P),step=lineStep(P,z),max=P.w-P.l-P.r-10;meas.font=z+'px "'+S.font+'", cursive';
+ const lines=[],W=s=>meas.measureText(s).width*1.015;
+ for(const para of clean(S.text).split('\n')){const ind=/^ */.exec(para)[0];let cur=ind;
+  for(let w of para.slice(ind.length).split(/ +/)){if(!w)continue;const nx=cur.trim()?cur+' '+w:cur+w;
+   if(W(nx)<=max){cur=nx;continue}if(cur.trim()){lines.push(cur);cur=''}
+   while(W(w)>max&&w.length>1){let i=w.length-1;while(i>1&&W(w.slice(0,i))>max)i--;lines.push(w.slice(0,i));w=w.slice(i)}cur=w}
+  lines.push(cur)}
+ const per=Math.max(1,Math.floor((P.h-P.top-60)/step)+1),out=[];for(let i=0;i<lines.length;i+=per)out.push(lines.slice(i,i+per));
+ pages=(out.length?out:[[]]).slice(0,60);if(out.length>60)say('Teks sangat panjang','Ditampilkan 60 halaman pertama.','warn');page=Math.min(page,pages.length-1);return {P,z,step}}
+/* ── gambar kertas ── */
+let noise=null;
+function grain(c,w,h,alpha){if(!noise){noise=document.createElement('canvas');noise.width=noise.height=180;const g=noise.getContext('2d'),d=g.createImageData(180,180),r=rnd(99);for(let i=0;i<d.data.length;i+=4){const v=r()*255|0;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}g.putImageData(d,0,0)}
+ c.save();c.globalAlpha=alpha;c.fillStyle=c.createPattern(noise,'repeat');c.fillRect(0,0,w,h);c.restore()}
+const ln=(c,x1,y1,x2,y2,col,w)=>{c.strokeStyle=col;c.lineWidth=w||1.4;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke()};
+function paper(c,P,r){const {w,h}=P;c.fillStyle=S.color||P.bg||'#fdfdfb';c.fillRect(0,0,w,h);grain(c,w,h,P.grain?.07:P.old?.09:.035);
+ if(P.old){for(let i=0;i<26;i++){const x=r()*w,y=r()*h,R=20+r()*140,g=c.createRadialGradient(x,y,0,x,y,R);g.addColorStop(0,'rgba(140,100,40,'+(.04+r()*.08)+')');g.addColorStop(1,'rgba(140,100,40,0)');c.fillStyle=g;c.fillRect(x-R,y-R,R*2,R*2)}}
+ if(P.memo){c.fillStyle='#e8b93a';c.fillRect(0,0,w,96);c.fillStyle='#5a4300';c.font='800 38px system-ui,sans-serif';c.textBaseline='middle';c.fillText('MEMO',P.l,52);for(let x=40;x<w;x+=46){c.fillStyle='#7c6a2c';c.beginPath();c.arc(x,12,6,0,7);c.fill()}}
+ if(P.grid){for(let x=P.grid/2;x<w;x+=P.grid)ln(c,x,0,x,h,P.line,1);for(let y=P.top%P.grid;y<h;y+=P.grid)ln(c,0,y,w,y,P.line,1)}
+ else if(P.line){for(let y=P.top;y<h-36;y+=P.gap)ln(c,P.memo?30:0,y,P.memo?w-30:w,y,P.line,1.5)}
+ if(P.margin){ln(c,P.margin,0,P.margin,h,'rgba(214,73,90,.75)',2);if(!P.book)ln(c,P.margin-7,0,P.margin-7,h,'rgba(214,73,90,.4)',1)}
+ if(P.book){ln(c,0,P.top-P.gap,w,P.top-P.gap,'rgba(214,73,90,.6)',2);c.fillStyle='#8a94a6';c.font='22px system-ui,sans-serif';c.textBaseline='alphabetic';c.fillText('No.',w-250,56);c.fillText('Date',w-250,88);ln(c,w-190,60,w-40,60,'#b5bdca',1);ln(c,w-190,92,w-40,92,'#b5bdca',1)}
+ if(P.holes){for(let y=60;y<h-30;y+=64){c.fillStyle='#4a4f5a';c.beginPath();c.arc(44,y,13,0,7);c.fill();c.strokeStyle='rgba(0,0,0,.18)';c.lineWidth=3;c.beginPath();c.arc(44,y,15,0,7);c.stroke()}}
+ if(P.head){ln(c,50,66,w-50,66,'#2c3550',3);ln(c,50,74,w-50,74,'#2c3550',1);ln(c,50,P.top-P.gap-12,w-50,P.top-P.gap-12,'#2c3550',1.5);
+  c.fillStyle='#3b4256';c.font='600 25px system-ui,sans-serif';c.textBaseline='alphabetic';[['Nama',60,140],['Kelas',w*.62,140],['Mata Pelajaran',60,200],['Tanggal',w*.62,200]].forEach(a=>{c.fillText(a[0],a[1],a[2]);c.fillText(':',a[1]+190,a[2]);ln(c,a[1]+210,a[2]+6,a[1]<w/2?w*.57:w-60,a[2]+6,'#c3cad8',1)})}}
+function light(c,P){const {w,h}=P;
+ if(P.shade){let g=c.createLinearGradient(0,0,w,h);g.addColorStop(0,'rgba(255,240,205,.16)');g.addColorStop(.45,'rgba(0,0,0,.04)');g.addColorStop(1,'rgba(18,22,40,.36)');c.fillStyle=g;c.fillRect(0,0,w,h);
+  g=c.createLinearGradient(w*.55,0,w,h*.45);g.addColorStop(0,'rgba(20,20,35,0)');g.addColorStop(.5,'rgba(20,20,35,.17)');g.addColorStop(1,'rgba(20,20,35,0)');c.fillStyle=g;c.fillRect(0,0,w,h)}
+ if(P.old){const g=c.createRadialGradient(w/2,h/2,h*.25,w/2,h/2,h*.7);g.addColorStop(0,'rgba(90,60,20,0)');g.addColorStop(1,'rgba(90,60,20,.35)');c.fillStyle=g;c.fillRect(0,0,w,h)}}
+/* ── tulis satu halaman; hasil acak memakai benih tetap agar pratinjau sama dengan unduhan ── */
+function drawPage(i,M){const {P,z,step}=M,r=rnd(S.seed*7919+i*131+S.paper),k=S.neat/100,J=()=>(r()-.5)*2;
+ const cv=document.createElement('canvas');cv.width=P.w;cv.height=P.h;const c=cv.getContext('2d');paper(c,P,rnd(S.seed+i));
+ const joined=JOINED.includes(S.font)||extra.includes(S.font),ink=S.ink,pencil=ink==='#55565c';c.fillStyle=ink;c.textBaseline='alphabetic';
+ const word=(t,x,y,size)=>{c.save();c.translate(x+J()*.6*k,y+J()*1.3*k);c.rotate(J()*.012*k);c.transform(1,0,J()*.04*k,1,0,0);c.font=size*(1+J()*.018*k)+'px "'+S.font+'", cursive';c.globalAlpha=pencil?.62+r()*.2:.86+r()*.14;c.fillText(t,0,0);c.restore()};
+ const write=(t,x,y,size,dy,slope)=>{c.font=size+'px "'+S.font+'", cursive';const sp=c.measureText(' ').width||size*.3,x0=x;
+  for(const tok of t.split(/( )/)){if(!tok)continue;if(tok===' '){x+=sp*(1+J()*.22*k);continue}
+   const by=y+dy+(x-x0)*slope;
+   if(joined){word(tok,x,by,size);c.font=size+'px "'+S.font+'", cursive';x+=c.measureText(tok).width}
+   else for(const ch of tok){word(ch,x,by,size);c.font=size+'px "'+S.font+'", cursive';x+=c.measureText(ch).width+J()*.5*k}}};
+ if(P.head){[[S.nama,270,140],[S.kelas,P.w*.62+215,140],[S.mapel,270,200],[S.tanggal,P.w*.62+215,200]].forEach(a=>{if(!a[0])return;const t=String(a[0]).slice(0,40),room=(a[1]<P.w/2?P.w*.57:P.w-60)-a[1]-6;let hz=Math.min(z,46);c.font=hz+'px "'+S.font+'", cursive';const tw=c.measureText(t).width*1.06;if(tw>room)hz*=room/tw;write(t,a[1],a[2]-2,hz,0,0)})}
+ const plain=!P.line&&!P.grid;
+ pages[i].forEach((t,n)=>{if(t.trim())write(t,P.l+J()*(plain?9:4)*k,P.top+n*step-3,z,J()*(plain?3:1.6)*k,J()*(plain?.004:.0016)*k)});
+ light(c,P);
+ if(!P.desk)return cv;
+ const d=document.createElement('canvas');d.width=P.w+240;d.height=P.h+240;const q=d.getContext('2d'),rw=rnd(5);
+ let g=q.createLinearGradient(0,0,d.width,d.height);g.addColorStop(0,'#8a5f3c');g.addColorStop(1,'#3e2817');q.fillStyle=g;q.fillRect(0,0,d.width,d.height);
+ for(let y=0;y<d.height;y+=7){ln(q,0,y+rw()*5,d.width,y+rw()*14-7,'rgba(30,15,5,'+(rw()*.16)+')',1+rw()*3)}
+ q.save();q.translate(d.width/2,d.height/2);q.rotate(.018);q.shadowColor='rgba(0,0,0,.55)';q.shadowBlur=40;q.shadowOffsetX=18;q.shadowOffsetY=24;q.drawImage(cv,-P.w/2,-P.h/2);q.shadowColor='transparent';
+ g=q.createLinearGradient(-P.w/2,-P.h/2,P.w/2,P.h/2);g.addColorStop(0,'rgba(255,225,170,.18)');g.addColorStop(.5,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(10,10,30,.28)');q.fillStyle=g;q.fillRect(-P.w/2,-P.h/2,P.w,P.h);q.restore();return d}
+/* ── unduh ── */
+const blobOf=(cv,type,q)=>new Promise((res,rej)=>cv.toBlob(b=>b?res(b):rej(new Error('Kanvas tidak bisa disimpan.')),type,q));
+function give(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+async function toPdf(){const M=await prepare(),enc=new TextEncoder(),parts=[],off=[];let len=0;const put=x=>{const b=typeof x==='string'?enc.encode(x):x;parts.push(b);len+=b.length};
+ put('%PDF-1.4\n');const N=pages.length,obj=(n,body)=>{off[n]=len;put(n+' 0 obj\n');body();put('\nendobj\n')};
+ obj(1,()=>put('<</Type/Catalog/Pages 2 0 R>>'));obj(2,()=>put('<</Type/Pages/Count '+N+'/Kids['+pages.map((_,i)=>(3+i*3)+' 0 R').join(' ')+']>>'));
+ for(let i=0;i<N;i++){const cv=drawPage(i,M),jpg=new Uint8Array(await (await blobOf(cv,'image/jpeg',.9)).arrayBuffer()),a=3+i*3,pw=(cv.width*72/150).toFixed(2),ph=(cv.height*72/150).toFixed(2),cmd='q '+pw+' 0 0 '+ph+' 0 0 cm /I Do Q';
+  obj(a,()=>put('<</Type/Page/Parent 2 0 R/MediaBox[0 0 '+pw+' '+ph+']/Resources<</XObject<</I '+(a+2)+' 0 R>>>>/Contents '+(a+1)+' 0 R>>'));
+  obj(a+1,()=>put('<</Length '+cmd.length+'>>\nstream\n'+cmd+'\nendstream'));
+  obj(a+2,()=>{put('<</Type/XObject/Subtype/Image/Width '+cv.width+'/Height '+cv.height+'/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length '+jpg.length+'>>\nstream\n');put(jpg);put('\nendstream')});await new Promise(r=>setTimeout(r))}
+ const x=len,n=3+N*3;put('xref\n0 '+n+'\n0000000000 65535 f \n');for(let i=1;i<n;i++)put(String(off[i]).padStart(10,'0')+' 00000 n \n');put('trailer\n<</Size '+n+'/Root 1 0 R>>\nstartxref\n'+x+'\n%%EOF');
+ return new Blob(parts,{type:'application/pdf'})}
+async function prepare(){gfCss();await loadExtra();await ready(S.font);return layout()}
+/* ── tampilan ── */
+async function preview(){const box=$('mn-view');if(!box)return;const M=await prepare();if(!$('mn-view'))return;const cv=drawPage(page,M);cv.id='mn-cv';cv.setAttribute('aria-label','Pratinjau halaman '+(page+1));box.replaceChildren(cv);
+ $('mn-pg').textContent='Halaman '+(page+1)+' dari '+pages.length;$('mn-prev').disabled=page<=0;$('mn-next').disabled=page>=pages.length-1}
+function schedule(){clearTimeout(timer);timer=setTimeout(preview,220)}
+function paintFonts(){const b=$('mn-fonts');if(!b)return;const all=extra.concat(GF);b.innerHTML=all.map((f,i)=>'<button type="button" class="mn-font'+(f===S.font?' on':'')+'" data-f="'+E(f)+'" style="font-family:\''+E(f).replace(/&#39;/g,'')+'\',cursive"><small>'+(i+1)+'</small> '+E(f)+'</button>').join('');$('mn-fn').textContent=all.length+' pilihan · terpilih: '+S.font}
+const CSS=`#mn-ov{position:fixed;inset:0;z-index:100200;background:#0c1222;color:#eef2ff;overflow:auto;padding:14px}
+#mn-ov .mn-w{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:16px;align-items:start}
+#mn-ov .mn-h{max-width:1180px;margin:0 auto 12px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+#mn-ov label{display:block;font-size:12.5px;font-weight:700;margin:10px 0 4px;color:#b9c5e6}
+#mn-ov textarea,#mn-ov select,#mn-ov input[type=text]{width:100%;box-sizing:border-box;background:#141c33;color:#fff;border:1px solid #33416b;border-radius:10px;padding:9px 11px;font:14px system-ui,sans-serif}
+#mn-ov input[type=range]{width:100%}
+#mn-ov .mn-b{background:#4f6ef7;color:#fff;border:0;border-radius:10px;padding:10px 14px;font:600 14px system-ui,sans-serif;cursor:pointer}
+#mn-ov .mn-b.alt{background:#1c2644;border:1px solid #3a4a78}#mn-ov .mn-b:disabled{opacity:.45;cursor:default}
+#mn-ov .mn-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#mn-ov .mn-two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#mn-fonts{max-height:230px;overflow:auto;display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:2px}
+.mn-font{background:#fff;color:#17233f;border:2px solid transparent;border-radius:9px;padding:7px 8px;font-size:17px;text-align:left;cursor:pointer;content-visibility:auto;contain-intrinsic-size:40px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.mn-font small{font:10px system-ui,sans-serif;color:#7b86a3}.mn-font.on{border-color:#4f6ef7;background:#e7ecff}
+#mn-view{display:flex;justify-content:center;min-height:200px}#mn-cv{max-width:100%;max-height:82vh;height:auto;width:auto;box-shadow:0 14px 44px rgba(0,0,0,.6);border-radius:4px}
+@media(max-width:860px){#mn-ov .mn-w{grid-template-columns:minmax(0,1fr)}#mn-ov{padding:10px}}`;
+function open(text){load();if(typeof text==='string'&&text.trim()){S.text=text;page=0;save()}
+ if(!S.tanggal)S.tanggal=new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
+ close();if(!$('mn-css')){const st=document.createElement('style');st.id='mn-css';st.textContent=CSS;document.head.appendChild(st)}
+ const o=document.createElement('div');o.id='mn-ov';o.setAttribute('role','dialog');o.setAttribute('aria-label','Patur Menulis');
+ const opt=(list,v)=>list.map(a=>'<option value="'+a[0]+'"'+(String(a[0])===String(v)?' selected':'')+'>'+E(a[1])+'</option>').join('');
+ const inp=(id,l)=>'<div><label for="mn-'+id+'">'+l+'</label><input type="text" id="mn-'+id+'" data-k="'+id+'" maxlength="40" value="'+E(S[id])+'"></div>';
+ o.innerHTML='<div class="mn-h"><h2 style="margin:0;font-size:20px">✍️ Patur Menulis</h2><button type="button" class="mn-b alt" id="mn-x">✕ Tutup</button></div><div class="mn-w"><div>'
+ +'<label for="mn-text">Teks yang akan ditulis</label><textarea id="mn-text" data-k="text" rows="9" placeholder="Ketik atau tempel teks di sini…">'+E(S.text)+'</textarea>'
+ +'<div class="mn-row" style="margin-top:6px"><input type="text" id="mn-topic" style="flex:1;min-width:150px;width:auto" placeholder="Atau minta AI menulis tentang…"><button type="button" class="mn-b alt" id="mn-ai">✨ Tulis dengan AI</button></div>'
+ +'<label for="mn-paper">Jenis kertas</label><select id="mn-paper" data-k="paper">'+opt(PAPERS.map((p,i)=>[i,(i+1)+'. '+p.n]),S.paper)+'</select>'
+ +'<div class="mn-two"><div><label for="mn-color">Warna kertas</label><select id="mn-color" data-k="color">'+opt(COLORS,S.color)+'</select></div><div><label for="mn-ink">Warna tinta</label><select id="mn-ink" data-k="ink">'+opt(INKS,S.ink)+'</select></div></div>'
+ +'<div id="mn-head"><div class="mn-two">'+inp('nama','Nama')+inp('kelas','Kelas')+inp('mapel','Mata pelajaran')+inp('tanggal','Tanggal')+'</div></div>'
+ +'<div class="mn-two"><div><label for="mn-size">Ukuran tulisan</label><input type="range" id="mn-size" data-k="size" min="70" max="140" value="'+S.size+'"></div><div><label for="mn-neat">Variasi goresan (rapi → santai)</label><input type="range" id="mn-neat" data-k="neat" min="20" max="220" value="'+S.neat+'"></div></div>'
+ +'<label>Jenis tulisan <span id="mn-fn" style="font-weight:400"></span></label><div id="mn-fonts"></div>'
+ +'<div class="mn-row" style="margin-top:8px"><button type="button" class="mn-b alt" id="mn-up">⬆ Tambah font sendiri (.ttf/.otf)</button><input type="file" id="mn-file" accept=".ttf,.otf,.woff,.woff2" multiple hidden></div></div>'
+ +'<div><div class="mn-row" style="justify-content:center;margin-bottom:10px"><button type="button" class="mn-b alt" id="mn-prev">‹</button><span id="mn-pg">Menyiapkan…</span><button type="button" class="mn-b alt" id="mn-next">›</button><button type="button" class="mn-b alt" id="mn-shuf">🎲 Variasi lain</button></div>'
+ +'<div class="mn-row" style="justify-content:center;margin-bottom:12px"><button type="button" class="mn-b" id="mn-png">⬇ Unduh PNG (halaman ini)</button><button type="button" class="mn-b" id="mn-pdf">⬇ Unduh PDF (semua halaman)</button></div><div id="mn-view"></div></div></div>';
+ document.body.appendChild(o);document.documentElement.style.overflow='hidden';
+ const head=()=>{$('mn-head').style.display=PAPERS[S.paper].head?'':'none'};head();gfCss();paintFonts();loadExtra().then(()=>{paintFonts();schedule()});
+ o.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k)return;S[k]=['paper','size','neat'].includes(k)?+e.target.value:e.target.value;if(k==='paper'){page=0;head()}save();schedule()});
+ $('mn-fonts').onclick=e=>{const b=e.target.closest('.mn-font');if(!b)return;S.font=b.dataset.f;save();o.querySelectorAll('.mn-font').forEach(x=>x.classList.toggle('on',x===b));$('mn-fn').textContent=(extra.length+GF.length)+' pilihan · terpilih: '+S.font;schedule()};
+ $('mn-x').onclick=close;$('mn-prev').onclick=()=>{if(page>0){page--;preview()}};$('mn-next').onclick=()=>{if(page<pages.length-1){page++;preview()}};
+ $('mn-shuf').onclick=()=>{S.seed=(S.seed*31+11)%100003;save();preview()};
+ $('mn-up').onclick=()=>$('mn-file').click();$('mn-file').onchange=e=>{upload([...e.target.files]);e.target.value=''};
+ const busy=async(b,fn)=>{if(!S.text.trim())return say('Teks masih kosong','Tulis atau tempel teks dulu.','warn');const t=b.textContent;b.disabled=true;b.textContent='⏳ Menyiapkan…';try{await fn()}catch(e){say('Gagal mengunduh',e.message,'warn')}b.disabled=false;b.textContent=t};
+ $('mn-png').onclick=e=>busy(e.currentTarget,async()=>{const M=await prepare();give(await blobOf(drawPage(page,M),'image/png'),'patur-menulis-halaman-'+(page+1)+'.png')});
+ $('mn-pdf').onclick=e=>busy(e.currentTarget,async()=>give(await toPdf(),'patur-menulis.pdf'));
+ $('mn-ai').onclick=async()=>{const q=$('mn-topic').value.trim(),b=$('mn-ai');if(!q)return say('Isi topiknya','Contoh: rangkuman proses fotosintesis, 2 paragraf.','warn');if(!(window.TGV&&TGV.claude))return say('AI belum siap','Coba lagi sebentar.','warn');
+  b.disabled=true;b.textContent='⏳ Menulis…';try{const t=await TGV.claude([{role:'user',content:q}],'Tulis dalam bahasa yang dipakai pengguna sebagai teks polos untuk disalin dengan tangan: tanpa markdown, tanpa tabel, tanpa emoji, tanpa pembuka atau penutup.',1800);
+   if($('mn-text')){S.text=clean(t).trim();$('mn-text').value=S.text;page=0;save();preview()}}catch(e){if(e.name!=='AbortError')say('AI gagal',e.message,'warn')}b.disabled=false;b.textContent='✨ Tulis dengan AI'};
+ preview()}
+function close(){const o=$('mn-ov');if(o){o.remove();document.documentElement.style.overflow=''}clearTimeout(timer)}
+window.TG_TULIS={open,close,papers:PAPERS.length,fonts:()=>extra.concat(GF),pdf:async()=>toPdf(),state:()=>Object.assign({pages:pages.length},S)};
+})();
+</script>
+<script>
+/* ═══ Translate & Parafrase dari file: tata letak Word/PowerPoint/Excel dipertahankan, hasil bisa dipratinjau ═══ */
+(function(){
+const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const say=(a,b,c)=>{try{(window.tt||window.toast)(a,b,c||'info')}catch(e){}};
+const W='http://schemas.openxmlformats.org/wordprocessingml/2006/main',A='http://schemas.openxmlformats.org/drawingml/2006/main';
+const letters=s=>/\p{L}{2,}|\p{Lo}/u.test(s)&&!/^\s*(https?:\/\/|www\.)\S+\s*$|^\s*\S+@\S+\.\w+\s*$/.test(s);
+const xml=t=>{const d=new DOMParser().parseFromString(t,'application/xml');if(d.getElementsByTagName('parsererror').length)throw new Error('Isi file rusak dan tidak bisa dibaca.');return d};
+const ser=d=>{const s=new XMLSerializer().serializeToString(d);return s.startsWith('<?xml')?s:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'+s};
+const num=n=>+((/(\d+)\.xml$/.exec(n)||[0,0])[1]);
+/* kelompok teks: potongan dalam satu paragraf yang tidak dipisah tab/baris baru */
+function groups(p,ns){const out=[];let cur=[];const flush=()=>{if(cur.length){out.push(cur);cur=[]}};
+ const walk=el=>{for(const c of el.children){if(c.namespaceURI===ns&&c.localName==='p')continue;
+   if(c.namespaceURI===ns&&c.localName==='t'){cur.push(c);continue}
+   if(c.namespaceURI===ns&&(c.localName==='tab'||c.localName==='br'||c.localName==='cr')&&el.localName!=='tabs'){flush();continue}
+   walk(c)}};walk(p);flush();return out}
+/* terjemahan ditaruh di potongan terpanjang supaya gaya huruf yang dominan terjaga */
+function put(nodes,text){let k=0;nodes.forEach((n,i)=>{if(n.textContent.length>nodes[k].textContent.length)k=i});
+ nodes.forEach((n,i)=>{n.textContent=i===k?text:'';if(i===k&&n.namespaceURI===W)n.setAttributeNS('http://www.w3.org/XML/1998/namespace','xml:space','preserve')})}
+const textOf=nodes=>nodes.map(n=>n.textContent).join('');
+async function officeModel(file,ext){const Z=await TGX.lib('jszip'),zip=await Z.loadAsync(await file.arrayBuffer()),names=Object.keys(zip.files);
+ const segs=[],apply=[],blocks=[],parts=[];
+ const add=(src,fn)=>{if(!letters(src))return -1;segs.push(src);apply.push(fn);return segs.length-1};
+ const open=async n=>{const d=xml(await zip.file(n).async('string'));parts.push([n,d]);return d};
+ if(ext==='docx'){if(!zip.file('word/document.xml'))throw new Error('Ini bukan file Word yang utuh.');
+  const list=['word/document.xml',...names.filter(n=>/^word\/(header|footer)\d*\.xml$|^word\/(footnotes|endnotes)\.xml$/.test(n))];
+  for(const n of list){const d=await open(n),main=n==='word/document.xml',rows=new Map();
+   for(const p of Array.from(d.getElementsByTagNameNS(W,'p'))){const items=groups(p,W).map(g=>{const src=textOf(g);return {src,i:add(src,t=>put(g,t))}}).filter(x=>x.src.trim());if(!items.length||!main)continue;
+    let tc=p.parentNode;while(tc&&tc.localName!=='tc')tc=tc.parentNode;
+    if(tc){const tr=tc.parentNode;let b=rows.get(tr);if(!b){b={t:'row',cells:new Map()};rows.set(tr,b);blocks.push(b)}(b.cells.get(tc)||b.cells.set(tc,[]).get(tc)).push(...items)}
+    else{const st=p.getElementsByTagNameNS(W,'pStyle')[0],v=st?(st.getAttributeNS(W,'val')||st.getAttribute('w:val')||''):'';blocks.push({t:/^(title|judul|heading ?1|judul ?1)$/i.test(v)?'h1':/heading|judul/i.test(v)?'h2':p.getElementsByTagNameNS(W,'numPr').length?'li':'p',items})}}}}
+ else if(ext==='pptx'){const sl=names.filter(n=>/^ppt\/slides\/slide\d+\.xml$/.test(n)).sort((a,b)=>num(a)-num(b));if(!sl.length)throw new Error('Tidak ada slide di file ini.');
+  const notes=names.filter(n=>/^ppt\/notesSlides\/notesSlide\d+\.xml$/.test(n));
+  for(const n of sl.concat(notes)){const d=await open(n),main=/slides\/slide/.test(n);if(main)blocks.push({t:'h2',items:[{src:'Slide '+num(n),i:-1,fixed:true}]});
+   for(const p of Array.from(d.getElementsByTagNameNS(A,'p'))){const items=groups(p,A).map(g=>{const src=textOf(g);return {src,i:add(src,t=>put(g,t))}}).filter(x=>x.src.trim());if(items.length&&main)blocks.push({t:'p',items})}}}
+ else{/* xlsx */
+  const locked=new Set();for(const n of names.filter(n=>/^xl\/tables\/table\d+\.xml$/.test(n))){const d=xml(await zip.file(n).async('string'));for(const c of d.getElementsByTagName('tableColumn'))locked.add(c.getAttribute('name'))}
+  const cellText=el=>Array.from(el.getElementsByTagName('t')).filter(t=>t.parentNode.localName!=='rPh');
+  const shared=[];if(zip.file('xl/sharedStrings.xml')){const d=await open('xl/sharedStrings.xml');for(const si of Array.from(d.getElementsByTagName('si'))){const g=cellText(si),src=textOf(g);shared.push({src,i:locked.has(src)?-1:add(src,t=>put(g,t))})}}
+  const sheets=names.filter(n=>/^xl\/worksheets\/sheet\d+\.xml$/.test(n)).sort((a,b)=>num(a)-num(b));if(!sheets.length)throw new Error('Tidak ada lembar kerja di file ini.');
+  for(const n of sheets){const d=await open(n);blocks.push({t:'h2',items:[{src:'Lembar '+num(n),i:-1,fixed:true}]});
+   for(const row of Array.from(d.getElementsByTagName('row'))){const cells=new Map();for(const c of Array.from(row.getElementsByTagName('c'))){const ty=c.getAttribute('t'),v=c.getElementsByTagName('v')[0];let it;
+      if(ty==='s'&&v)it=shared[+v.textContent];else if(ty==='inlineStr'){const g=cellText(c),src=textOf(g);it={src,i:add(src,t=>put(g,t))}}else it={src:v?v.textContent:'',i:-1};
+      if(it)cells.set(c,[it])}
+    if([...cells.values()].some(a=>a[0].src.trim()))blocks.push({t:'row',cells})}}}
+ return {segs,blocks,same:ext,build:async out=>{out.forEach((t,i)=>apply[i](t));for(const [n,d] of parts)zip.file(n,ser(d));
+   const mime='application/vnd.openxmlformats-officedocument.'+({docx:'wordprocessingml.document',pptx:'presentationml.presentation',xlsx:'spreadsheetml.sheet'}[ext]);
+   return zip.generateAsync({type:'blob',mimeType:mime,compression:'DEFLATE'})}}}
+async function pdfModel(file){const J=await TGX.lib('pdfjs');J.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+ const d=await J.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise,paras=[];
+ for(let p=1;p<=Math.min(d.numPages,200);p++){const tc=await (await d.getPage(p)).getTextContent();const lines=[];let cur=null;
+  for(const it of tc.items){if(!it.str)continue;const y=it.transform[5],h=it.height||Math.abs(it.transform[3])||10;if(!cur||Math.abs(cur.y-y)>h*.6){cur={y,h,s:it.str,x:it.transform[4]};lines.push(cur)}else cur.s+=(/\s$/.test(cur.s)||/^\s/.test(it.str)?'':' ')+it.str}
+  let para=null,prev=null;for(const l of lines){const s=l.s.replace(/\s+/g,' ').trim();if(!s)continue;const fresh=!para||Math.abs(prev.y-l.y)>prev.h*1.75||Math.abs(prev.h-l.h)>1.5||/^([-•▪◦]|\d+[.)]|[a-z][.)])\s/.test(s);
+   if(fresh){para={s,h:l.h};paras.push(para)}else para.s=/-$/.test(para.s)?para.s.slice(0,-1)+s:para.s+' '+s;prev=l}}
+ if(!paras.length)throw new Error('PDF ini tidak berisi teks (hasil pindai/foto). Unggah PDF yang teksnya bisa disorot, atau file Word.');
+ const hs=paras.map(p=>p.h).sort((a,b)=>a-b),base=hs[hs.length>>1]||10;
+ return linesModel(paras.map(p=>({t:p.h>base*1.45?'h1':p.h>base*1.15?'h2':'p',s:p.s})),'pdf')}
+function linesModel(list,same){const segs=[],blocks=[],slot=[];
+ for(const l of list){const m=/^(\s*(?:#{1,6}\s+|[-*+•]\s+|\d+[.)]\s+|>\s*)?)([\s\S]*)$/.exec(l.s),pre=m[1],body=m[2];let i=-1;if(letters(body)){i=segs.length;segs.push(body)}
+  blocks.push({t:l.t||(/^\s*#\s/.test(pre)?'h1':/#/.test(pre)?'h2':'p'),items:[{src:body,i,pre:/#/.test(pre)?'':pre}]});slot.push({pre,body,i})}
+ return {segs,blocks,same,build:async out=>new Blob([slot.map(x=>x.pre+(x.i>=0?out[x.i]:x.body)).join('\n')],{type:'text/plain;charset=utf-8'})}}
+function csvModel(text,same){const d=same==='tsv'?'\t':(text.split('\n')[0].split(';').length>text.split('\n')[0].split(',').length?';':',');const rows=[[]];let cur='',q=false;
+ for(let i=0;i<text.length;i++){const c=text[i];if(q){if(c==='"'){if(text[i+1]==='"'){cur+='"';i++}else q=false}else cur+=c}else if(c==='"'&&!cur)q=true;else if(c===d){rows[rows.length-1].push(cur);cur=''}else if(c==='\n'){rows[rows.length-1].push(cur.replace(/\r$/,''));cur='';rows.push([])}else cur+=c}
+ rows[rows.length-1].push(cur);if(rows[rows.length-1].join('')==='')rows.pop();
+ const segs=[],blocks=[];for(const r of rows){const cells=new Map();r.forEach((v,k)=>{let i=-1;if(letters(v)){i=segs.length;segs.push(v)}cells.set(k,[{src:v,i}])});blocks.push({t:'row',cells})}
+ return {segs,blocks,same,build:async out=>new Blob(['\ufeff'+blocks.map(b=>[...b.cells.values()].map(a=>{const v=a[0].i>=0?out[a[0].i]:a[0].src;return /["\n]/.test(v)||v.includes(d)?'"'+v.replace(/"/g,'""')+'"':v}).join(d)).join('\n')],{type:'text/csv;charset=utf-8'})}}
+async function model(file){const ext=(file.name.split('.').pop()||'').toLowerCase();
+ if(file.size>25e6)throw new Error('Ukuran file maksimal 25 MB.');
+ if(['docx','pptx','xlsx'].includes(ext))return officeModel(file,ext);
+ if(ext==='pdf')return pdfModel(file);
+ if(ext==='csv'||ext==='tsv')return csvModel(await file.text(),ext);
+ if(['txt','md','markdown','srt','vtt'].includes(ext))return linesModel((await file.text()).replace(/\r/g,'').split('\n').map(s=>({s})),ext);
+ const r=await window.tgReadFiles([file],'translate');return linesModel(r.text.replace(/^### File: .*\n/,'').split('\n').map(s=>({s})),'docx')}
+/* ── AI: per kelompok kalimat, sejajar, jumlah baris diperiksa ── */
+const RULE='\n\nINPUT FORMAT OVERRIDE: the user message is a JSON array of strings taken in order from one document. Process every element on its own, using the others only as context. Reply with ONLY a JSON array of strings with exactly the same number of elements in the same order. No code fence, no comments, never merge or split elements.';
+function parseArr(r,n){const a=r.indexOf('['),b=r.lastIndexOf(']');if(a<0||b<a)return null;try{const v=JSON.parse(r.slice(a,b+1));return Array.isArray(v)&&v.length===n&&v.every(x=>typeof x==='string')?v:null}catch(e){return null}}
+async function run(segs,sys,onProg,sig){const uniq=[...new Set(segs)],res=new Map(),batches=[];let cur=[],len=0;
+ for(const s of uniq){if(cur.length&&(len+s.length>2600||cur.length>=40)){batches.push(cur);cur=[];len=0}cur.push(s);len+=s.length}if(cur.length)batches.push(cur);
+ let done=0,fail=0,lastErr=null;
+ const ask=async(content,system,chars)=>{let e;for(let a=0;a<3;a++){if(sig.aborted)throw Object.assign(new Error('Dihentikan'),{name:'AbortError'});
+   try{const r=String(await TGV.claude([{role:'user',content}],system,Math.min(8000,Math.max(900,Math.round(chars*2.4))),{timeout:150000,signal:sig,fast:true})||'').trim();if(r)return r;throw new Error('Balasan kosong')}catch(x){if(x.name==='AbortError')throw x;e=x;if(/kuota|login|masuk dulu|API key/i.test(x.message))break;await new Promise(z=>setTimeout(z,800*(a+1)))}}throw e};
+ const one=async batch=>{try{if(batch.length===1){const r=await ask(batch[0],sys,batch[0].length);res.set(batch[0],r.replace(/^```\w*\n?|\n?```$/g,'').trim());return}
+   const r=await ask(JSON.stringify(batch),sys+RULE,batch.join('').length+batch.length*6),v=parseArr(r,batch.length);
+   if(v){batch.forEach((s,i)=>res.set(s,v[i]||s));return}
+   const h=batch.length>>1;await one(batch.slice(0,h));await one(batch.slice(h))}
+  catch(e){if(e.name==='AbortError')throw e;lastErr=e;fail+=batch.length}};
+ let next=0;const worker=async()=>{while(next<batches.length){const b=batches[next++];await one(b);done+=b.length;onProg(Math.min(1,done/uniq.length))}};
+ await Promise.all(Array.from({length:Math.min(3,batches.length)},worker));
+ if(!res.size&&uniq.length)throw lastErr||new Error('AI tidak memberi hasil.');
+ return {out:segs.map(s=>{const t=res.get(s);if(t===undefined)return s;return /^\s*/.exec(s)[0]+String(t).trim()+/\s*$/.exec(s)[0]}),fail}}
+/* ── tampilan hasil ── */
+const val=(it,out,orig)=>orig||it.i<0?it.src:out[it.i];
+function htmlOf(blocks,out,orig){let h='',tbl=false;const close=()=>{if(tbl){h+='</table>';tbl=false}};
+ for(const b of blocks.slice(0,1200)){if(b.t==='row'){if(!tbl){h+='<table>';tbl=true}h+='<tr>'+[...b.cells.values()].map(a=>'<td>'+a.map(i=>E(val(i,out,orig))).join(' ')+'</td>').join('')+'</tr>';continue}
+  close();const t=b.items.map(i=>E((i.pre||'')+val(i,out,orig))).join(' '),tag=b.t==='h1'?'h1':b.t==='h2'?'h2':'p';h+='<'+tag+(b.t==='li'?' class="li"':'')+'>'+(t||'&nbsp;')+'</'+tag+'>'}
+ close();return h}
+function mdOf(blocks,out){let md='',tbl=0;for(const b of blocks){if(b.t==='row'){const c=[...b.cells.values()].map(a=>a.map(i=>val(i,out)).join(' ').replace(/\|/g,'\\|').replace(/\n/g,' '));md+='| '+c.join(' | ')+' |\n';if(!tbl)md+='|'+c.map(()=>'---').join('|')+'|\n';tbl=1;continue}
+  if(tbl){md+='\n';tbl=0}const t=b.items.map(i=>(i.pre||'')+val(i,out)).join(' ').trim();if(!t)continue;md+=(b.t==='h1'?'# ':b.t==='h2'?'## ':b.t==='li'?'- ':'')+t+(b.t==='li'?'\n':'\n\n')}return md}
+const NAMES={docx:'Word (.docx)',pdf:'PDF (.pdf)',xlsx:'Excel (.xlsx)',pptx:'PowerPoint (.pptx)',txt:'Teks (.txt)',md:'Markdown (.md)',html:'Halaman web (.html)',csv:'CSV (.csv)',json:'JSON (.json)',tsv:'TSV (.tsv)',srt:'Subtitle (.srt)',vtt:'Subtitle (.vtt)',markdown:'Markdown (.markdown)'};
+async function docxView(blob,box){const JS=await TGX.lib('jszip');if(!window.docxPv){const r=await fetch('https://cdn.jsdelivr.net/npm/docx-preview@0.3.3/dist/docx-preview.min.js');if(!r.ok)throw new Error('pratinjau');const m={exports:{}};new Function('exports','module','require',await r.text())(m.exports,m,()=>JS);window.docxPv=m.exports}
+ await window.docxPv.renderAsync(blob,box,box,{inWrapper:true,breakPages:true,useBase64URL:true})}
+const CSS=`.dk{border:1.5px dashed var(--border2,#3a4a78);border-radius:14px;padding:14px;margin-bottom:14px}.dk.over{background:rgba(79,110,247,.14)}
+.dk-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}.dk-bar{height:8px;border-radius:9px;background:rgba(127,140,180,.25);overflow:hidden;margin-top:10px}.dk-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4f6ef7,#22c3a6);transition:width .3s}
+.dk-view{margin-top:12px;max-height:62vh;overflow:auto;border-radius:10px;background:#dfe3ec;padding:12px}.dk-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}.dk.full{position:fixed;inset:0;z-index:100100;background:#0c1222;color:#eef2ff;overflow:auto;border:0;border-radius:0;padding:16px}.dk.full .dk-view{max-height:74vh}.dk.full .card-desc{color:#c3cdec}
+.dk-paper{background:#fff;color:#1b2233;padding:28px 30px;border-radius:4px;box-shadow:0 4px 18px rgba(0,0,0,.18);font:14px/1.65 Calibri,'Segoe UI',system-ui,sans-serif;overflow-wrap:anywhere}
+.dk-paper h1{font-size:20px;color:#14285c;margin:0 0 10px}.dk-paper h2{font-size:16px;color:#14285c;margin:16px 0 8px;border-bottom:1px solid #dbe1ee;padding-bottom:4px}.dk-paper p{margin:0 0 8px;color:#1b2233}.dk-paper p.li{padding-left:16px;text-indent:-10px}.dk-paper p.li:before{content:'• '}
+.dk-paper table{border-collapse:collapse;width:100%;margin:8px 0}.dk-paper td{border:1px solid #c5cede;padding:5px 8px;vertical-align:top;color:#1b2233}.dk-head{font-size:12px;font-weight:700;color:#46557c;margin-bottom:5px}`;
+let st=null;
+function mount(w,kind,sysOf){if(!document.getElementById('dk-css')){const s=document.createElement('style');s.id='dk-css';s.textContent=CSS;document.head.appendChild(s)}
+ st=null;const box=document.createElement('div');box.className='dk';box.id='dk';
+ box.innerHTML='<b>📄 '+(kind==='translate'?'Terjemahkan file':'Parafrase file')+'</b><div class="card-desc">Unggah Word, PDF, Excel, PowerPoint, TXT, atau CSV. File langsung diproses otomatis. Tata letak Word, Excel, dan PowerPoint dipertahankan.</div><input type="file" id="dk-file" accept=".docx,.pdf,.xlsx,.pptx,.txt,.md,.csv,.tsv,.srt,.vtt,.rtf,.odt,.html" style="margin-top:8px;max-width:100%"><div id="dk-st" class="card-desc" role="status"></div><div id="dk-res"></div>';
+ w.insertBefore(box,w.firstChild);const input=box.querySelector('#dk-file');
+ const go=f=>f&&start(box,kind,sysOf,f);input.onchange=()=>{const f=input.files[0];input.value='';go(f)};
+ box.ondragover=e=>{e.preventDefault();box.classList.add('over')};box.ondragleave=()=>box.classList.remove('over');box.ondrop=e=>{e.preventDefault();box.classList.remove('over');go(e.dataTransfer.files[0])}}
+async function start(box,kind,sysOf,file){const msg=box.querySelector('#dk-st'),res=box.querySelector('#dk-res');
+ if(st&&st.busy)return say('Masih diproses','Tunggu file sebelumnya selesai atau tekan Stop.','warn');
+ if(window.tgGate&&tgGate('Masuk dulu untuk memakai fitur AI.'))return;
+ const sys=sysOf();if(!sys)return;
+ const ac=new AbortController(),me=st={busy:true};res.innerHTML='';
+ msg.innerHTML='⏳ Membaca <b>'+E(file.name)+'</b>…';
+ try{const m=await model(file);if(!m.segs.length)throw new Error('Tidak ada teks yang bisa diproses di file ini.');
+  if(window.TG_PLAN&&st===me&&!me.paid){if(!TG_PLAN.jobOk(kind,'',1)){msg.textContent='';me.busy=false;return}me.paid=1}
+  msg.innerHTML=(kind==='translate'?'🌍 Menerjemahkan':'🔄 Memparafrase')+' <b>'+E(file.name)+'</b> · '+m.segs.length+' bagian <span id="dk-pc">0%</span> <button type="button" class="btn btn-sm" id="dk-stop">⏹ Stop</button><div class="dk-bar"><i></i></div>';
+  msg.querySelector('#dk-stop').onclick=()=>ac.abort();
+  const r=await run(m.segs,sys,p=>{const i=msg.querySelector('.dk-bar i'),c=msg.querySelector('#dk-pc');if(i)i.style.width=Math.round(p*100)+'%';if(c)c.textContent=Math.round(p*100)+'%'},ac.signal);
+  const blob=await m.build(r.out);if(!box.isConnected)return;
+  msg.innerHTML=(r.fail?'⚠️ Selesai, tetapi '+r.fail+' bagian gagal dan tetap seperti aslinya.':'✅ Selesai: <b>'+E(file.name)+'</b>');
+  show(res,file,m,r.out,blob,kind)}
+ catch(e){msg.innerHTML=e.name==='AbortError'?'Dihentikan.':'❌ '+E(e.message)}
+ finally{me.busy=false}}
+function show(res,file,m,out,blob,kind){const same=m.same==='pdf'?'docx':m.same,opts=[...new Set([same,...(m.same==='pdf'?['pdf']:[]),'docx','pdf','txt','xlsx','pptx','html','md'])];
+ const suffix=kind==='translate'?((document.getElementById('tl-to')||{}).value||'hasil').toUpperCase():'parafrase';
+ const base=(file.name.replace(/\.[^.]+$/,'').replace(/[^\p{L}\p{N} _.-]+/gu,' ').trim()||'dokumen')+' - '+suffix;
+ const exact=m.same===same&&['docx','xlsx','pptx','csv','tsv','txt','md','markdown','srt','vtt'].includes(m.same);
+ res.innerHTML='<div class="dk-row"><button type="button" class="btn btn-sm btn-primary" data-v="res">Hasil</button><button type="button" class="btn btn-sm" data-v="two">Asli dan hasil</button>'+(m.same==='docx'?'<button type="button" class="btn btn-sm" data-v="file">Tampilan Word</button>':'')+'<button type="button" class="btn btn-sm" id="dk-big">⛶ Perbesar pratinjau</button></div><div class="dk-view" id="dk-view"></div>'
+  +'<div class="dk-row"><label for="dk-fmt" class="label" style="margin:0">Format unduhan</label><select class="input" id="dk-fmt" style="width:auto">'+opts.map(f=>'<option value="'+f+'">'+(NAMES[f]||f)+(f===same&&exact?' · sama seperti asli':'')+'</option>').join('')+'</select><button type="button" class="btn btn-green" id="dk-dl">⬇ Unduh hasil</button><button type="button" class="btn btn-sm" id="dk-cp">📋 Salin teks</button></div>';
+ const view=res.querySelector('#dk-view');
+ const draw=async v=>{res.querySelectorAll('[data-v]').forEach(b=>b.classList.toggle('btn-primary',b.dataset.v===v));
+  if(v==='res')view.innerHTML='<div class="dk-paper">'+htmlOf(m.blocks,out)+'</div>';
+  else if(v==='two')view.innerHTML='<div class="dk-two"><div><div class="dk-head">ASLI</div><div class="dk-paper">'+htmlOf(m.blocks,out,true)+'</div></div><div><div class="dk-head">HASIL</div><div class="dk-paper">'+htmlOf(m.blocks,out)+'</div></div></div>';
+  else{view.textContent='Menyiapkan tampilan…';try{const d=document.createElement('div');await docxView(blob,d);view.replaceChildren(d)}catch(e){view.textContent='Tampilan Word tidak bisa dimuat. Unduh filenya untuk melihat hasil persis.'}}};
+ res.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>draw(b.dataset.v));draw('res');
+ res.querySelector('#dk-big').onclick=e=>{const on=res.closest('.dk').classList.toggle('full');e.currentTarget.textContent=on?'✕ Tutup layar penuh':'⛶ Perbesar pratinjau'};
+ res.querySelector('#dk-cp').onclick=()=>navigator.clipboard.writeText(mdOf(m.blocks,out)).then(()=>say('Tersalin','','ok'));
+ res.querySelector('#dk-dl').onclick=async e=>{const b=e.currentTarget,f=res.querySelector('#dk-fmt').value;if(window.TG_PLAN&&!TG_PLAN.dlUse(f))return;b.disabled=true;
+  try{let data=blob;if(!(f===same&&exact)){const md=mdOf(m.blocks,out);data=(await TGX.exportAs(md,f,base,'',undefined,true)).blob}
+   const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=base+'.'+f;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);say('File siap',base+'.'+f,'ok')}
+  catch(x){say('Gagal membuat file',x.message,'warn')}b.disabled=false}}
+window.TG_DOKU={mount,model,run};
+})();
+</script>
+<script>
+/* ═══ Suara AI dari server (Worker): kualitas sama di semua perangkat ═══ */
+(function(){
+const $=i=>document.getElementById(i),E=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const say=(a,b,c)=>{try{(window.tt||window.toast)(a,b,c||'info')}catch(e){}};
+let info={on:false,left:0},asked=0;
+async function call(body){const url=window.TG_PATUR&&TG_PATUR.url?TG_PATUR.url():'',u=window.auth&&window.auth.currentUser;if(!url)throw new Error('Alamat Worker belum diisi.');if(!u)throw new Error('Masuk dulu.');
+ return fetch(url,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+await u.getIdToken()},body:JSON.stringify(body)})}
+const json=async body=>{const r=await call(body);let d={};try{d=await r.json()}catch(e){}if(!r.ok||d.error)throw new Error(d.error||('Worker menjawab HTTP '+r.status));return d};
+async function refresh(){asked=Date.now();try{info=await json({action:'tts_info'})}catch(e){info={on:false,left:0}}return info}
+window.TG_TTS={on:()=>!!info.on&&info.left>0,refresh,
+ speak:async(text,who)=>{const r=await call({action:'tts',text:String(text).slice(0,1200),who});if(!r.ok){let d={};try{d=await r.json()}catch(e){}if(r.status===429||r.status===403)info={on:false,left:0};throw new Error(d.error||('Suara server HTTP '+r.status))}info.left=Math.max(0,info.left-String(text).length);return r.arrayBuffer()}};
+const boot=()=>{if(window.auth&&window.auth.onAuthStateChanged){window.auth.onAuthStateChanged(u=>{info={on:false,left:0};if(u)setTimeout(refresh,1200)});return true}return false};
+if(!boot()){let n=0;const t=setInterval(()=>{if(boot()||++n>40)clearInterval(t)},500)}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&window.auth&&window.auth.currentUser&&Date.now()-asked>600000)refresh()});
+const HINT={eleven:['ID suara (voice ID). Beberapa dipisah koma untuk karakter berbeda.','Kosongkan: eleven_multilingual_v2'],openai:['Nama suara, mis. nova, alloy, onyx. Beberapa dipisah koma.','Kosongkan: tts-1-hd'],gemini:['Nama suara, mis. Sulafat, Kore, Puck.','Kosongkan: gemini-2.5-flash-preview-tts']};
+window.tgTtsHint=()=>{const h=HINT[$('ts-p').value];$('ts-vh').textContent=h[0];$('ts-m').placeholder=h[1];$('ts-bw').style.display=$('ts-p').value==='openai'?'':'none'};
+window.tgTtsAdmin=async()=>{const o=$('adx-tts');if(!o)return;const head='<div class="card-title">🔊 Suara AI untuk semua pengunjung</div>';o.innerHTML=head+'<div class="card-desc">Memuat…</div>';
+ try{const c=(await json({action:'admin_tts_get'})).tts;if(!o.isConnected)return;const f=(id,l,v,t,ph)=>'<div class="field"><label class="label">'+l+'</label><input class="input" id="ts-'+id+'" type="'+(t||'text')+'" value="'+E(v)+'" placeholder="'+E(ph||'')+'" autocomplete="off"></div>';
+  o.innerHTML=head+'<div class="card-desc">API key disimpan di Worker dan tidak pernah dikirim ke browser pengunjung. Suaranya sama bagusnya di semua perangkat (Patur AI dan dubbing).</div>'
+  +'<label style="display:flex;gap:8px;align-items:center;margin:8px 0;font-weight:700"><input type="checkbox" id="ts-on"'+(c.on?' checked':'')+'> Aktifkan</label>'
+  +'<div class="field"><label class="label">Penyedia</label><select class="input" id="ts-p" onchange="tgTtsHint()">'+[['eleven','ElevenLabs'],['openai','OpenAI atau kompatibel OpenAI'],['gemini','Google Gemini']].map(x=>'<option value="'+x[0]+'"'+(c.provider===x[0]?' selected':'')+'>'+x[1]+'</option>').join('')+'</select></div>'
+  +f('k','API key'+(c.keys?' ('+c.keys+' tersimpan, kosongkan bila tidak diubah)':' (boleh beberapa, dipisah spasi)'),'','password')
+  +'<div id="ts-bw">'+f('b','Alamat API (kosongkan untuk OpenAI)',c.base,'text','https://api.penyedia.com/v1')+'</div>'
+  +f('v','Suara',c.voice)+'<div class="card-desc" id="ts-vh" style="margin:-6px 0 8px"></div>'+f('m','Model',c.model)
+  +'<div class="card-desc">Kuota karakter per akun per hari (0 = paket itu memakai suara perangkat).</div><div class="grid g3">'+f('qf','Gratis',c.quota.free,'number')+f('qp','Plus',c.quota.plus,'number')+f('qr','Pro',c.quota.pro,'number')+'</div>'
+  +'<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn btn-primary" onclick="tgTtsSave()">💾 Simpan suara</button><button type="button" class="btn" onclick="tgTtsTest()">▶ Tes suara</button></div>';tgTtsHint()}
+ catch(e){o.innerHTML=head+'<div class="card-desc">'+E(e.message)+' Fitur ini memerlukan Worker versi terbaru.</div><button type="button" class="btn btn-sm" onclick="tgTtsAdmin()">Coba lagi</button>'}};
+window.tgTtsSave=async()=>{const v=i=>$('ts-'+i).value.trim();try{await json({action:'admin_tts_save',tts:{on:$('ts-on').checked,provider:v('p'),key:v('k'),base:v('b'),voice:v('v'),model:v('m'),quota:{free:v('qf'),plus:v('qp'),pro:v('qr')}}});say('Suara tersimpan','Berlaku untuk semua pengunjung.','ok');await refresh();tgTtsAdmin()}catch(e){say('Gagal menyimpan',e.message,'warn')}};
+window.tgTtsTest=async()=>{try{const C=window.__ttsCtx||(window.__ttsCtx=new (window.AudioContext||window.webkitAudioContext)());C.resume();const r=await call({action:'tts',text:'Halo, saya Patur AI. Beginilah suara saya di semua perangkat.',who:'P'});if(!r.ok){const d=await r.json().catch(()=>({}));throw new Error(d.error||('HTTP '+r.status))}const s=C.createBufferSource();s.buffer=await C.decodeAudioData(await r.arrayBuffer());s.connect(C.destination);s.start()}catch(e){say('Tes suara gagal',e.message,'warn')}};
+})();
+</script>
+<script>
+/* ═══ Customer Service: obrolan pengunjung ↔ admin (Firestore cs/{uid}) ═══ */
+(function(){
+const ADMIN_PAGE=/[?&]fatur\b/.test(location.search);
+const $=i=>document.getElementById(i),E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const say=(a,b,c)=>{try{(window.tt||window.toast)(a,b,c||'info')}catch(e){}};
+const fs=async()=>{const f=window.TG_FS&&await window.TG_FS;if(!f)throw new Error('Layanan chat belum termuat. Periksa koneksi internet.');return f};
+const user=()=>window.auth&&window.auth.currentUser;
+const why=e=>/permission|insufficient/i.test((e&&(e.code+' '+e.message))||'')?'Chat CS belum diizinkan. Pemilik situs perlu menerbitkan aturan Firestore terbaru.':(e&&e.message)||'Gagal terhubung.';
+const time=t=>t?new Date(t).toLocaleString('id-ID',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+const bubbles=(list,me)=>list.map(m=>'<div class="cs-m'+(m.from===me?' me':'')+'"><span>'+E(m.text)+'</span><small>'+(m.from==='admin'?'CS · ':'')+time(m.at)+'</small></div>').join('');
+const CSS=`#cs-btn{position:fixed;left:14px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:9000;width:50px;height:50px;border-radius:50%;border:0;background:linear-gradient(135deg,#4f6ef7,#22c3a6);color:#fff;font-size:22px;box-shadow:0 8px 24px rgba(0,0,0,.35);cursor:pointer}
+#cs-btn b{position:absolute;top:-2px;right:-2px;min-width:18px;height:18px;border-radius:9px;background:#e5484d;color:#fff;font:700 11px/18px system-ui;display:none}
+#cs-box{position:fixed;left:12px;bottom:calc(142px + env(safe-area-inset-bottom,0px));z-index:100300;width:min(340px,calc(100vw - 24px));height:min(460px,calc(100vh - 170px));display:flex;flex-direction:column;background:#111a30;color:#eef2ff;border:1px solid #33416b;border-radius:16px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+#cs-box header{display:flex;justify-content:space-between;align-items:center;padding:11px 14px;background:#1b2747;font-weight:700}#cs-box header button{background:none;border:0;color:#fff;font-size:18px;cursor:pointer}
+.cs-list{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px;min-height:120px}
+.cs-m{max-width:82%;align-self:flex-start;background:#22304f;color:#eef2ff;border-radius:12px 12px 12px 3px;padding:7px 11px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
+.cs-m.me{align-self:flex-end;background:#3f5be0;border-radius:12px 12px 3px 12px}.cs-m small{display:block;opacity:.65;font-size:10px;margin-top:3px}
+.cs-form{display:flex;gap:6px;padding:9px;border-top:1px solid #2b3960}.cs-form textarea{flex:1;resize:none;background:#0c1326;color:#fff;border:1px solid #33416b;border-radius:10px;padding:8px 10px;font:14px system-ui}
+.cs-form button{background:#4f6ef7;color:#fff;border:0;border-radius:10px;padding:0 14px;font-weight:700;cursor:pointer}
+.cs-adm{display:grid;grid-template-columns:minmax(0,240px) minmax(0,1fr);gap:10px;margin-top:8px}@media(max-width:720px){.cs-adm{grid-template-columns:minmax(0,1fr)}}
+.cs-th{display:block;width:100%;text-align:left;background:#16203a;color:#eef2ff;border:1px solid #2b3960;border-radius:10px;padding:8px 10px;margin-bottom:6px;cursor:pointer}.cs-th.on{border-color:#4f6ef7}.cs-th.new{background:#2a1f3d;border-color:#e5484d}
+.cs-th small{display:block;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cs-pane{display:flex;flex-direction:column;background:#111a30;color:#eef2ff;border-radius:12px;height:380px;overflow:hidden}`;
+const css=()=>{if($('cs-css'))return;const s=document.createElement('style');s.id='cs-css';s.textContent=CSS;document.head.appendChild(s)};
+const msgsQ=(f,uid)=>f.m.query(f.m.collection(f.db,'cs',uid,'msgs'),f.m.orderBy('at','desc'),f.m.limit(100));
+const list=snap=>snap.docs.map(d=>d.data()).reverse();
+async function send(uid,from,text,extra){const f=await fs(),now=Date.now();
+ /* induk ditulis dulu supaya percakapan muncul di daftar admin */
+ await f.m.setDoc(f.m.doc(f.db,'cs',uid),Object.assign({uid,last:text.slice(0,200),updatedAt:now,unreadAdmin:from==='user',unreadUser:from==='admin'},extra),{merge:true});
+ await f.m.addDoc(f.m.collection(f.db,'cs',uid,'msgs'),{from,text,at:now})}
+function form(root,onSend){const t=root.querySelector('textarea'),b=root.querySelector('.cs-form button');let busy=false;
+ const go=async()=>{const v=t.value.trim().slice(0,2000);if(!v||busy)return;busy=true;b.disabled=true;try{await onSend(v);t.value=''}catch(e){say('Pesan belum terkirim',why(e),'warn')}busy=false;b.disabled=false;t.focus()};
+ b.onclick=go;t.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();go()}}}
+const FORM='<div class="cs-form"><textarea rows="2" maxlength="2000" placeholder="Tulis pesan…" aria-label="Pesan"></textarea><button type="button">Kirim</button></div>';
+/* ── pengunjung ── */
+let unBox=null,unDot=null;
+const badge=on=>{const b=document.querySelector('#cs-btn b');if(b){b.style.display=on?'block':'none';b.textContent='!'}};
+function close(){if(unBox){unBox();unBox=null}const o=$('cs-box');if(o)o.remove()}
+async function open(){css();if($('cs-box'))return close();
+ if(!user()){if(window.tgGate&&tgGate('Masuk dulu untuk chat dengan Customer Service.'))return;return say('Masuk dulu','Chat CS memerlukan akun.','warn')}
+ const uid=user().uid,o=document.createElement('div');o.id='cs-box';o.setAttribute('role','dialog');o.setAttribute('aria-label','Customer Service');
+ o.innerHTML='<header><span>💬 Customer Service</span><button type="button" aria-label="Tutup">✕</button></header><div class="cs-list" role="log"><div class="cs-m">Memuat…</div></div>'+FORM;
+ document.body.appendChild(o);o.querySelector('header button').onclick=close;badge(false);
+ const box=o.querySelector('.cs-list');
+ form(o,v=>{const u=user();return send(uid,'user',v,{name:String(u.displayName||(u.email||'Pengguna').split('@')[0]).slice(0,60),email:String(u.email||'').slice(0,120)})});
+ try{const f=await fs();if(!o.isConnected)return;if(unBox)unBox();
+  unBox=f.m.onSnapshot(msgsQ(f,uid),s=>{const m=list(s);box.innerHTML='<div class="cs-m">Halo! Tulis pertanyaan Anda, admin akan membalas di sini.</div>'+bubbles(m,'user');box.scrollTop=box.scrollHeight;
+   if(m.length&&m[m.length-1].from==='admin')f.m.setDoc(f.m.doc(f.db,'cs',uid),{uid,unreadUser:false},{merge:true}).catch(()=>{})},e=>{box.innerHTML='<div class="cs-m">'+E(why(e))+'</div>'})}
+ catch(e){box.innerHTML='<div class="cs-m">'+E(why(e))+'</div>'}}
+async function watch(u){if(unDot){unDot();unDot=null}badge(false);close();if(!u||ADMIN_PAGE)return;
+ try{const f=await fs();if(user()!==u)return;let first=true;unDot=f.m.onSnapshot(f.m.doc(f.db,'cs',u.uid),s=>{const d=s.exists()?s.data():null,n=!!(d&&d.unreadUser)&&!$('cs-box');badge(n);if(n&&!first)say('Balasan dari CS',String(d.last||'').slice(0,80),'ok');first=false},()=>{})}catch(e){}}
+/* ── admin ── */
+let unList=null,unOne=null,sel='',threads=[];
+window.tgCsAdmin=async()=>{const o=$('adx-cs');if(!o)return;css();if(unList){unList();unList=null}if(unOne){unOne();unOne=null}
+ o.innerHTML='<div class="card-title">💬 Customer Service</div><div class="card-desc">Pesan pengunjung masuk di sini secara langsung.</div><div class="cs-adm"><div id="cs-ths" style="max-height:380px;overflow:auto"><div class="card-desc">Memuat…</div></div><div class="cs-pane"><div class="cs-list" id="cs-al" role="log"><div class="cs-m">Pilih percakapan.</div></div>'+FORM+'</div></div><button type="button" class="btn btn-sm" id="cs-del" style="margin-top:8px" hidden>🗑️ Hapus percakapan ini</button>';
+ const ths=$('cs-ths'),box=$('cs-al');
+ const paint=()=>{if(!ths.isConnected)return;ths.innerHTML=threads.length?threads.map(t=>'<button type="button" class="cs-th'+(t.uid===sel?' on':'')+(t.unreadAdmin?' new':'')+'" data-u="'+E(t.uid)+'"><b>'+(t.unreadAdmin?'🔴 ':'')+E(t.name||'Pengguna')+'</b><small>'+E(t.email||'')+'</small><small>'+E(t.last||'')+'</small></button>').join(''):'<div class="card-desc">Belum ada pesan masuk.</div>'};
+ const pick=async uid=>{sel=uid;paint();$('cs-del').hidden=false;if(unOne){unOne();unOne=null}const f=await fs();if(sel!==uid||!box.isConnected)return;
+  unOne=f.m.onSnapshot(msgsQ(f,uid),s=>{box.innerHTML=bubbles(list(s),'admin');box.scrollTop=box.scrollHeight;const t=threads.find(x=>x.uid===uid);if(t&&t.unreadAdmin)f.m.setDoc(f.m.doc(f.db,'cs',uid),{unreadAdmin:false},{merge:true}).catch(()=>{})},e=>{box.innerHTML='<div class="cs-m">'+E(why(e))+'</div>'})};
+ ths.onclick=e=>{const b=e.target.closest('.cs-th');if(b)pick(b.dataset.u).catch(x=>say('Gagal',why(x),'warn'))};
+ form(o,v=>{if(!sel)throw new Error('Pilih percakapan dulu.');return send(sel,'admin',v)});
+ $('cs-del').onclick=async()=>{if(!sel||!confirm('Hapus percakapan ini beserta semua pesannya?'))return;try{const f=await fs(),uid=sel;if(unOne){unOne();unOne=null}const s=await f.m.getDocs(f.m.collection(f.db,'cs',uid,'msgs'));for(const d of s.docs)await f.m.deleteDoc(d.ref);await f.m.deleteDoc(f.m.doc(f.db,'cs',uid));sel='';$('cs-del').hidden=true;box.innerHTML='<div class="cs-m">Pilih percakapan.</div>'}catch(e){say('Gagal menghapus',why(e),'warn')}};
+ const listen=async()=>{const f=await fs();if(!ths.isConnected)return;if(!user()){ths.innerHTML='<div class="card-desc">Masuk dengan akun admin untuk melihat pesan.</div>';setTimeout(()=>ths.isConnected&&listen(),2000);return}
+  if(unList)unList();unList=f.m.onSnapshot(f.m.query(f.m.collection(f.db,'cs'),f.m.orderBy('updatedAt','desc'),f.m.limit(60)),s=>{threads=s.docs.map(d=>Object.assign({},d.data(),{uid:d.id}));paint()},e=>{ths.innerHTML='<div class="card-desc">'+E(why(e))+'</div>'})};
+ listen().catch(e=>{ths.innerHTML='<div class="card-desc">'+E(why(e))+'</div>'})};
+/* ── mulai ── */
+function boot(){if(!ADMIN_PAGE&&!$('cs-btn')){css();const b=document.createElement('button');b.id='cs-btn';b.type='button';b.title='Chat Customer Service';b.setAttribute('aria-label','Chat Customer Service');b.innerHTML='💬<b></b>';b.onclick=open;document.body.appendChild(b)}
+ let n=0;const t=setInterval(()=>{if(window.auth&&window.auth.onAuthStateChanged){clearInterval(t);window.auth.onAuthStateChanged(watch)}else if(++n>60)clearInterval(t)},500)}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+window.TG_CS={open,close};
+/* dashboard bisa tergambar sebelum skrip kartu selesai dimuat: isi kartu yang masih kosong */
+if(ADMIN_PAGE)[400,1800].forEach(ms=>setTimeout(()=>[['ad-quiz','tgQuizAdmin'],['adx-tts','tgTtsAdmin'],['adx-cs','tgCsAdmin']].forEach(a=>{const o=$(a[0]);if(o&&!o.innerHTML&&window[a[1]])window[a[1]]()}),ms));
+})();
+</script>
+<script>
 /* ═══ v19: Pembaruan otomatis — cek versi baru berkala, lalu muat ulang saat aman ═══ */
 (function(){
  const KEY='tg_autoupd',on=()=>{try{return localStorage.getItem(KEY)!=='0'}catch(e){return true}};
@@ -8234,20 +8743,20 @@ try{renderNav();render()}catch(e){}
   let tried='';try{tried=sessionStorage.getItem('tg_upd_try')||''}catch(e){}
   if(tried&&tried===(found.build||found.sig))return;
   if(!on()||!safe()){ui('🔄 <span>Versi baru FaturOps tersedia.</span><button '+btn+' onclick="tgUpdNow()">Muat ulang</button><button '+ghost+' onclick="tgUpdLater()">Nanti</button>');return}
-  let s=10;ui('🔄 <span>Versi baru tersedia. Memuat ulang dalam <b id="tg-upd-s">'+s+'</b> dtk…</span><button '+btn+' onclick="tgUpdNow()">Sekarang</button><button '+ghost+' onclick="tgUpdLater()">Tunda</button>');
+  let s=5;ui('🔄 <span>Versi baru tersedia. Memuat ulang dalam <b id="tg-upd-s">'+s+'</b> dtk…</span><button '+btn+' onclick="tgUpdNow()">Sekarang</button><button '+ghost+' onclick="tgUpdLater()">Tunda</button>');
   clearInterval(cd);cd=setInterval(()=>{if(!safe()){clearInterval(cd);offer();return}s--;const e=document.getElementById('tg-upd-s');if(e)e.textContent=s;if(s<=0){clearInterval(cd);tgUpdNow()}},1000)}
- async function check(manual){if(busyChk||(!manual&&!on()))return;busyChk=true;lastChk=Date.now();
+ async function check(manual){if(busyChk||(!manual&&!on()))return;if(manual){try{sessionStorage.removeItem('tg_upd_try')}catch(e){}if(found)found.snooze=0}busyChk=true;lastChk=Date.now();
   try{const p=await probe();if(!p){if(manual&&window.toast)toast('Pembaruan','Tidak bisa memeriksa versi. Periksa koneksi internet.','warn');return}
    if(!base)base=p.sig;
    const newer=(p.build&&cur&&p.build!==cur)||(!p.build&&base&&p.sig&&p.sig!==base);
-   if(newer){if(!found||found.build!==p.build||found.sig!==p.sig)found={build:p.build,sig:p.sig};offer()}
+   if(newer){if(!found||found.build!==p.build||found.sig!==p.sig)found={build:p.build,sig:p.sig};if(manual&&on()&&safe()){ui('🔄 <span>Versi baru ditemukan. Memasang sekarang…</span>');setTimeout(tgUpdNow,1500)}else offer()}
    else if(manual&&window.toast)toast('Sudah terbaru','Anda memakai versi terbaru ('+(cur||'tanpa penanda')+').','ok')}
   finally{busyChk=false}}
  window.tgCheckUpdate=check;
  window.tgAutoUpd=v=>{try{localStorage.setItem(KEY,v?'1':'0')}catch(e){}if(v)check(true);else{hide();if(window.toast)toast('Pembaruan otomatis mati','Anda tetap bisa memeriksa manual.','info')}};
  window.tgUpdOn=on;
- setTimeout(()=>check(false),8000);
- setInterval(()=>{if(found)offer();else check(false)},5*60000);
+ setTimeout(()=>check(false),2500);
+ setInterval(()=>{if(found&&!cd)offer();else if(!found)check(false)},2*60000);
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-lastChk>60000)check(false)});
  window.addEventListener('online',()=>check(false));
 })();
@@ -8310,12 +8819,13 @@ const wurl=()=>{let l='';try{l=localStorage.getItem('tg_worker_url')||''}catch(e
 setTimeout(()=>{if(window.TG_PATUR)TG_PATUR.url=wurl},0);
 const engOn=()=>!!(PR.eng&&PR.eng[tier()]>0);
 const PW=window.TG_PATUR={
+ tryBase:()=>!!wurl(),
  on:()=>!!wurl()&&!(window.AID&&AID.mine&&AID.mine()),tier:()=>MD[tier()].name,label:()=>engOn()?MD[tier()].name:(picked&&aliases().includes(picked)?picked:defAlias()),last:null,
  hard:e=>!!(e&&(e.status===429||e.status===401||e.status===403||e.status===503)),
  async ask(msgs,sys,max,o){o=o||{};const u=me();let tok='';if(u){try{tok=await u.getIdToken()}catch(e){}}
   const ms=msgs.map(m=>({role:m.role,content:m.content}));
   if(o.img&&ms.length){const l=ms[ms.length-1];l.content=[].concat(o.img).map(d=>({type:'image_url',image_url:{url:'data:image/jpeg;base64,'+d}})).concat([{type:'text',text:String(l.content)}])}
-  const r=await fetch(wurl(),{method:'POST',signal:o.signal,headers:Object.assign({'Content-Type':'application/json'},tok?{Authorization:'Bearer '+tok}:{}),body:JSON.stringify({messages:ms,system:sys||'',max_tokens:max||2000,model:picked&&aliases().includes(picked)?picked:undefined,kind:o.kind==='chat'?'chat':'tool',stream:o.kind==='chat'&&!!o.onDelta,fast:o.fast!==false,as:window.TG_PLAN?TG_PLAN.tier():undefined})});
+  const r=await fetch(wurl(),{method:'POST',signal:o.signal,headers:Object.assign({'Content-Type':'application/json'},tok?{Authorization:'Bearer '+tok}:{}),body:JSON.stringify({messages:ms,system:sys||'',max_tokens:max||2000,model:picked&&aliases().includes(picked)?picked:undefined,kind:o.kind==='chat'?'chat':'tool',stream:!!o.onDelta,fast:o.fast!==false,as:window.TG_PLAN?TG_PLAN.tier():undefined})});
   if(r.ok&&/event-stream/i.test(r.headers.get('Content-Type')||'')){const rd=r.body.getReader(),dec=new TextDecoder();let buf='',all='',meta=null,bad='';
    for(;;){const x=await rd.read();if(!x.done)buf+=dec.decode(x.value,{stream:true});else buf+='\n';let i;
     while((i=buf.indexOf('\n'))>=0){const line=buf.slice(0,i).trim();buf=buf.slice(i+1);if(!line.startsWith('data:'))continue;let j;try{j=JSON.parse(line.slice(5))}catch(e){continue}
@@ -8749,11 +9259,11 @@ window.tgQuizBox=async k=>{try{if(!info||Date.now()-infoAt>30000){info=(await ap
 window.tgQuizSend=async k=>{const i=$('up-ans'),b=$('up-ansgo'),m=$('up-ansmsg');if(!i||!i.value.trim())return;b.disabled=true;m.textContent='Memeriksa…';
  try{const d=await api({action:'quiz_answer',tier:k,answer:i.value});if(d.ok){grant(d);m.textContent='✅ Benar. Paket '+(d.tier==='pro'?'Pro':'Plus')+' aktif sampai '+new Date(d.until).toLocaleDateString('id-ID',{dateStyle:'long'})+'.';say('Paket aktif.');return}m.textContent='❌ Belum tepat. Sisa kesempatan hari ini: '+d.left}
  catch(e){m.textContent='❌ '+e.message}b.disabled=false};
-const row=(t,n,c)=>'<div style="border:1px solid var(--border2);border-radius:12px;padding:12px;margin-bottom:10px"><label style="display:flex;gap:8px;align-items:center;font-weight:700"><input type="checkbox" id="qz-on-'+t+'"'+(c.on?' checked':'')+'> Aktifkan untuk '+n+'</label><div class="field"><label class="label">Pertanyaan saya</label><textarea class="input" id="qz-q-'+t+'" rows="2" maxlength="500">'+E(c.q||'')+'</textarea></div><div class="field"><label class="label">Jawaban yang benar (beberapa pilihan dipisah tanda | )</label><input class="input" id="qz-a-'+t+'" maxlength="300" autocomplete="off" value="'+E(c.a||'')+'"></div><div class="field" style="margin:0"><label class="label">Lama paket aktif (hari)</label><input class="input" type="number" min="1" max="3650" id="qz-d-'+t+'" value="'+(c.days||30)+'"></div></div>';
+const row=(t,n,c)=>'<div style="border:1px solid var(--border2);border-radius:12px;padding:12px;margin-bottom:10px"><label style="display:flex;gap:8px;align-items:center;font-weight:700"><input type="checkbox" id="qz-on-'+t+'"'+(c.on?' checked':'')+'> Aktifkan untuk '+n+'</label><div class="field"><label class="label">Pertanyaan saya</label><textarea class="input" id="qz-q-'+t+'" rows="2" maxlength="500">'+E(c.q||'')+'</textarea></div><div class="field"><label class="label">5 jawaban yang diterima (cukup salah satu; typo kecil ikut diterima)</label>'+[0,1,2,3,4].map(i=>'<input class="input" style="margin-bottom:6px" id="qz-a-'+t+'-'+i+'" maxlength="200" autocomplete="off" placeholder="Jawaban '+(i+1)+(i?' (boleh kosong)':'')+'" value="'+E(String(c.a||'').split('|')[i]||'')+'">').join('')+'</div><div class="field" style="margin:0"><label class="label">Lama paket aktif (hari)</label><input class="input" type="number" min="1" max="3650" id="qz-d-'+t+'" value="'+(c.days||30)+'"></div></div>';
 window.tgQuizAdmin=async()=>{const o=$('ad-quiz');if(!o)return;const head='<div class="card-title">🎯 Upgrade lewat pertanyaan</div>';o.innerHTML=head+'<div class="card-desc">Memuat…</div>';
  try{const q=(await api({action:'admin_quiz_get'})).quiz||{};if(!o.isConnected)return;o.innerHTML=head+'<div class="card-desc">Pengunjung yang menjawab benar langsung mendapat paketnya. Siapa pun yang tahu jawabannya bisa memakai paket itu, jadi pakai jawaban yang sulit ditebak dan ganti bila sudah tersebar. Maksimal 5 percobaan per akun per hari.</div>'+row('plus','Plus',q.plus||{})+row('pro','Pro',q.pro||{})+'<button type="button" class="btn btn-primary" onclick="tgQuizSave()">💾 Simpan pertanyaan</button>'}
  catch(e){o.innerHTML=head+'<div class="card-desc">'+E(e.message)+' Fitur ini memerlukan Worker versi terbaru.</div><button type="button" class="btn btn-sm" onclick="tgQuizAdmin()">Coba lagi</button>'}};
-window.tgQuizSave=async()=>{const read=t=>({on:$('qz-on-'+t).checked,q:$('qz-q-'+t).value,a:$('qz-a-'+t).value,days:$('qz-d-'+t).value});const quiz={plus:read('plus'),pro:read('pro')};
+window.tgQuizSave=async()=>{const read=t=>({on:$('qz-on-'+t).checked,q:$('qz-q-'+t).value,a:[0,1,2,3,4].map(i=>$('qz-a-'+t+'-'+i).value.replace(/\|/g,' ').trim()).filter(Boolean).join('|'),days:$('qz-d-'+t).value});const quiz={plus:read('plus'),pro:read('pro')};
  for(const t in quiz)if(quiz[t].on&&(!quiz[t].q.trim()||!quiz[t].a.trim()))return say('Isi pertanyaan dan jawaban untuk '+t+' dulu, atau matikan.');
  try{await api({action:'admin_quiz_save',quiz});info=null;say('Pertanyaan tersimpan.')}catch(e){say(e.message)}};
 const boot=()=>{if(window.auth&&window.auth.onAuthStateChanged){window.auth.onAuthStateChanged(u=>{window.__tgGrant=null;info=null;if(u)setTimeout(tgMyPlan,800)});return true}return false};
@@ -8769,10 +9279,10 @@ const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','
 const T=(a,b,c)=>{try{(window.tt||window.toast)(a,b,c)}catch(e){}};
 const R={free:0,plus:1,pro:2},NAME={free:'patur-free',plus:'patur-plus',pro:'patur-pro'},INF=1e9;
 const L={
- free:{tok:1200,perMsg:3,jobFiles:1,retry:1,videos:2,maxSec:65,ai:3,hist:8,bit:2.5e6,fmt:['docx','xlsx','pptx']},
- plus:{tok:10700,perMsg:8,jobFiles:5,retry:5,videos:100,maxSec:600,ai:INF,hist:20,bit:8e6,fmt:['docx','xlsx','pptx','pdf','txt','md','html']},
- pro:{tok:25000,perMsg:15,jobFiles:INF,retry:INF,videos:100,maxSec:600,ai:INF,hist:40,bit:8e6,fmt:null}};
-const FREE_JOBS=['ringkas','parafrase','tanya','translate','caption','ide','berita'];
+ free:{tok:1200,perMsg:3,jobFiles:1,retry:1,videos:2,maxSec:65,ai:3,hist:8,bit:2.5e6,dlOffice:5,dlOther:2},
+ plus:{tok:10700,perMsg:8,jobFiles:5,retry:5,videos:100,maxSec:600,ai:INF,hist:20,bit:8e6,},
+ pro:{tok:25000,perMsg:15,jobFiles:INF,retry:INF,videos:100,maxSec:600,ai:INF,hist:40,bit:8e6}};
+const FREE_JOBS=['menulis','ringkas','parafrase','tanya','translate','caption','ide','berita'];
 const PLUS_JOBS=['cv_template','cv_analisis','email','naskah','soal','artikel','kalender','rencana','sop'];
 const jobNeed=t=>FREE_JOBS.includes(t)?'free':PLUS_JOBS.includes(t)?'plus':'pro';
 /* fitur → paket minimum */
@@ -8785,7 +9295,10 @@ function tier(){const s=simGet();if(s&&simAllowed())return s;if(owner())return '
 const has=f=>R[tier()]>=R[NEED[f]||'free'];
 const tokOf=k=>{const v=window.TG_SUB&&TG_SUB.price().tok,n=+(v&&v[k]);return n>0?Math.round(n):L[k].tok};
 const lim=()=>Object.assign({},L[tier()],{tok:tokOf(tier())});
-const canDownload=f=>f?(tier()!=='free'&&f==='png')||fmtOk(f):tier()!=='free';
+/* Unduhan paket gratis: TXT, PDF, gambar bebas; Word/Excel/PowerPoint 5×/hari; format lain 2×/hari */
+const FREE_ANY=['txt','pdf','png','zip'],OFFICE=['docx','xlsx','pptx'];
+const dlKind=f=>FREE_ANY.includes(f)?'':OFFICE.includes(f)?'dlOffice':'dlOther';
+const canDownload=f=>!f||fmtOk(f);
 const est=t=>Math.ceil(String(t||'').length/4);
 /* ── kuota harian (per perangkat & akun) ── */
 const day=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
@@ -8798,15 +9311,18 @@ const lockName=n=>n==='pro'?'Pro':'Plus';
 /* ── pemeriksaan per fitur ── */
 function chatOk(n){const t=tier(),l=lim();
  if(n>l.perMsg)return upgrade('Paket '+NAME[t]+' maksimal '+l.perMsg+' file per pesan.','pro');
- if(left('tok')<1)return upgrade('Kuota token Patur AI hari ini habis ('+l.tok.toLocaleString('id-ID')+' token). Kuota kembali besok, atau upgrade paket.');
+ if(!ownKey()&&left('tok')<1)return upgrade('Kuota token Patur AI hari ini habis ('+l.tok.toLocaleString('id-ID')+' token). Kuota kembali besok, atau upgrade paket.');
  return true}
-const spendChat=(q,a)=>spend('tok',est(q)+est(a));
+const ownKey=()=>!!(window.AID&&AID.mine&&AID.mine());
+const spendChat=(q,a)=>{if(!ownKey())spend('tok',est(q)+est(a))};
 function jobOk(t,fmt,files){const need=jobNeed(t);
  if(R[tier()]<R[need])return upgrade('Tugas ini tersedia di '+NAME[need]+'.',need);
  if(files>0){if(files>left('jobFiles'))return upgrade('Kuota unggah file hari ini habis ('+lim().jobFiles+' file).');spend('jobFiles',files)}
  return true}
-const fmtOk=f=>{const a=lim().fmt;return a===null||a.includes(f)};
-const fmtNeed=f=>L.plus.fmt.includes(f)?'plus':'pro';
+const fmtOk=f=>{const k=dlKind(f);return tier()!=='free'||!k||left(k)>0};
+function dlUse(f){const k=dlKind(f);if(tier()!=='free'||!k)return true;
+ if(left(k)<1)return upgrade(k==='dlOffice'?'Kuota unduhan Word, Excel, dan PowerPoint hari ini habis ('+L.free.dlOffice+' kali). TXT dan PDF tetap bebas, kuota kembali besok.':'Kuota unduhan format .'+f+' hari ini habis ('+L.free.dlOther+' kali untuk JSON, HTML, dan format lain). TXT dan PDF tetap bebas, kuota kembali besok.','plus');
+ spend(k);const n=left(k);T('Sisa unduhan hari ini',(k==='dlOffice'?'Word, Excel, PowerPoint: ':'Format lain: ')+n+' kali.','info');return true}
 const fmtLock=f=>fmtOk(f)?'':' 🔒';
 const bestFmt=f=>f;
 /* dipanggil record(): batas durasi & kuota video */
@@ -8819,11 +9335,12 @@ const watermark=c=>{if(has('nowm'))return;const w=c.canvas.width,h=c.canvas.heig
 const wrap=(name,gate)=>{const f=window[name];if(typeof f!=='function'||f.__p)return;const g=function(){const r=gate.apply(this,arguments);if(r===false)return;return f.apply(this,arguments)};g.__p=1;g.__g=1;window[name]=g};
 const login=()=>!(window.tgGate&&tgGate());
 function wrapAll(){
- wrap('jbDl',(id,type)=>{const j=(S()&&S().jobs||[]).find(x=>x.id===id),f=type||(j&&j.fmt)||'txt';if(canDownload()&&(f==='png'||(j&&j.type==='gambar')))return true;return fmtOk(f)||upgrade(tier()==='free'?'Paket gratis bisa mengunduh Word, Excel, dan PowerPoint. Format .'+f+' tersedia mulai '+NAME[fmtNeed(f)]+'.':'Unduhan .'+f+' tersedia mulai '+NAME[fmtNeed(f)]+'.',fmtNeed(f))});
- wrap('paDocPdf',()=>fmtOk('pdf')||upgrade('Unduh PDF tersedia mulai patur-plus.','plus'));
+ wrap('jbDl',(id,type)=>{const j=(S()&&S().jobs||[]).find(x=>x.id===id),f=type||(j&&j.fmt)||'txt';if(j&&j.type==='gambar')return true;return dlUse(f)});
+ wrap('paDocWord',()=>dlUse('docx'));
+ wrap('tgExport',(t,type)=>dlUse(type));
  wrap('jbRetry',id=>{if(!login())return false;const j=(S()&&S().jobs||[]).find(x=>x.id===id);if(!j)return true;
   if(R[tier()]<R[jobNeed(j.type)])return upgrade('Tugas ini tersedia di '+NAME[jobNeed(j.type)]+'.',jobNeed(j.type));
-  if(left('retry')<1)return upgrade('Kuota "Coba lagi dengan AI" hari ini habis.');spend('retry');return true});
+  if(!ownKey()){if(left('retry')<1)return upgrade('Kuota "Coba lagi dengan AI" hari ini habis.');spend('retry')}return true});
  wrap('dubRec',(i,smooth)=>!smooth||has('smooth')||upgrade('Suara diperhalus (lebih natural) tersedia mulai patur-plus.','plus'));
  wrap('dubKid',()=>has('pitch')||upgrade('Kontrol nada suara tersedia mulai patur-plus.','plus'));
  wrap('fxSave',()=>has('pitch')||upgrade('Pengaturan intensitas suara tersedia mulai patur-plus.','plus'));
@@ -8837,7 +9354,7 @@ const set=(el,prop,v)=>{if(el&&el[prop]!==v)el[prop]=v};
 function badge(){const sub=$('pgSub');if(!sub)return;const v=S()&&S().activeView;let b=$('tg-pb');
  if(!['jobs','patur','dub'].includes(v)){if(b)b.remove();return}
  if(!b){b=document.createElement('div');b.id='tg-pb';sub.insertAdjacentElement('afterend',b)}
- const t=tier(),h='<b class="up-t up-'+t+'">'+NAME[t]+'</b>'+(simGet()&&simAllowed()?' <i>simulasi</i>':owner()&&t==='pro'?' <i>pemilik</i>':'')+(t!=='pro'?' <button type="button" class="btn btn-sm btn-primary" onclick="tgUpgrade()">⬆ Upgrade</button>':' <button type="button" class="btn btn-sm" onclick="tgUpgrade()">Paket</button>');
+ const t=tier(),h='<b class="up-t up-'+t+'">'+NAME[t]+'</b>'+(simGet()&&simAllowed()?' <i>simulasi</i>':'')+(t!=='pro'?' <button type="button" class="btn btn-sm btn-primary" onclick="tgUpgrade()">⬆ Upgrade</button>':' <button type="button" class="btn btn-sm" onclick="tgUpgrade()">Paket</button>');
  if(b.__h!==h){b.__h=h;b.innerHTML=h}}
 function decJobs(){const s=$('jb-t');if(!s)return;const t=tier();
  for(const o of s.options){if(o.dataset.base===undefined)o.dataset.base=o.textContent;const need=jobNeed(o.value);set(o,'textContent',o.dataset.base+(R[t]<R[need]?'  🔒 '+lockName(need):''))}
@@ -8845,10 +9362,10 @@ function decJobs(){const s=$('jb-t');if(!s)return;const t=tier();
   if(R[t]<R[jobNeed(s.value)]&&window.jbType){s.value='tanya';jbType()}}
  const locked=R[t]<R[jobNeed(s.value)],go=document.querySelector('[onclick="jbRun()"]');set(go,'disabled',locked);
  let nt=$('jb-lock');if(go&&!nt){nt=document.createElement('p');nt.id='jb-lock';nt.className='card-desc tk-gen';go.insertAdjacentElement('afterend',nt)}
- if(nt){const h=locked?'🔒 Tugas ini untuk '+NAME[jobNeed(s.value)]+'. <a href="#" class="up-a" onclick="tgUpgrade(\'patur-'+jobNeed(s.value)+'\');return false">Upgrade</a>':(t==='pro'?'':'Unggah file hari ini tersisa '+n(left('jobFiles'))+' · "Coba lagi dengan AI" tersisa '+n(left('retry')));if(nt.__h!==h){nt.__h=h;nt.innerHTML=h}}
+ if(nt){const h=locked?'🔒 Tugas ini untuk '+NAME[jobNeed(s.value)]+'. <a href="#" class="up-a" onclick="tgUpgrade(\'patur-'+jobNeed(s.value)+'\');return false">Upgrade</a>':(t==='pro'?'':(t==='free'?'Unduhan tersisa hari ini: Word/Excel/PPT '+left('dlOffice')+', format lain '+left('dlOther')+' (TXT, PDF bebas) · ':'')+'Unggah file hari ini tersisa '+n(left('jobFiles'))+' · "Coba lagi dengan AI" tersisa '+n(left('retry')));if(nt.__h!==h){nt.__h=h;nt.innerHTML=h}}
  document.querySelectorAll('#jb-fmt .tk-chip').forEach(c=>{const k=c.dataset.k,sm=c.querySelector('small');if(!sm)return;if(sm.dataset.base===undefined)sm.dataset.base=sm.textContent;set(sm,'textContent',sm.dataset.base+fmtLock(k));c.classList.toggle('up-locked',false)})}
 function decPatur(){const l=$('pa-st');if(!l)return;let q=$('pa-quota');if(!q){q=document.createElement('span');q.id='pa-quota';(l.parentElement||l).appendChild(q)}
- set(q,'textContent','sisa '+left('tok').toLocaleString('id-ID')+' dari '+lim().tok.toLocaleString('id-ID')+' token hari ini')}
+ set(q,'textContent',ownKey()?'API key sendiri: tanpa batas token':'sisa '+left('tok').toLocaleString('id-ID')+' dari '+lim().tok.toLocaleString('id-ID')+' token hari ini')}
 function decDub(){const d=$('dub8');if(!d)return;const t=tier(),l=lim();let c=$('dub-plan');if(!c){c=document.createElement('div');c.id='dub-plan';c.className='card';c.style.marginBottom='12px';d.parentElement.insertBefore(c,d.parentElement.firstChild)}
  const h='<div class="card-title">Paket '+NAME[t]+'</div><div class="card-desc">Video hari ini: tersisa '+left('videos')+' dari '+l.videos+' · durasi maksimal '+l.maxSec+' detik · tulis ulang naskah AI tersisa '+n(left('ai'))+'</div>';if(c.__h!==h){c.__h=h;c.innerHTML=h}
  document.querySelectorAll('#content button[onclick^="dubKid"],#content button[onclick^="dubRec"]').forEach(b=>{const need=/dubKid/.test(b.getAttribute('onclick'))?'pitch':/,\s*(true|1)\)/.test(b.getAttribute('onclick'))?'smooth':'';if(!need)return;const lock=!has(need),m=b.querySelector('.up-lk');if(lock&&!m)b.insertAdjacentHTML('beforeend','<span class="up-lk"> 🔒</span>');else if(!lock&&m)m.remove()})}
@@ -8860,7 +9377,7 @@ window.tgSimPlan=simSet;
 /* ── tabel perbandingan untuk modal upgrade ── */
 function compare(){const t=tier();
  const num=k=>'~'+tokOf(k).toLocaleString('id-ID')+' token';
- const rows=[['Pusat Tugas','7 tugas dasar','16 tugas (CV, surat, artikel, SOP, …)','Semua 29 tugas'],['Pratinjau hasil','Semua format','Semua format','Semua format'],['Unduh file','.docx .xlsx .pptx','.docx .xlsx .pptx .pdf .txt .md .html','Semua format'],['Patur AI / hari',num('free'),num('plus'),num('pro')],['Unggah file di Patur AI','3 per pesan','8 per pesan','15 per pesan'],['Video dubbing / hari','2 (≤65 dtk)','100 (≤600 dtk)','Sama dengan Plus'],['Watermark video','Ada','Tanpa','Tanpa'],['Suara AI, kustom & kloning','–','✓','✓'],['Semua Model AI','–','–','✓']];
+ const rows=[['Pusat Tugas','7 tugas dasar','16 tugas (CV, surat, artikel, SOP, …)','Semua 29 tugas'],['Pratinjau hasil','Semua format','Semua format','Semua format'],['Unduh file','TXT, PDF, Menulis Patur bebas · Word/Excel/PPT 5×/hari · format lain 2×/hari','Semua format, tanpa batas','Semua format, tanpa batas'],['Patur AI / hari',num('free'),num('plus'),num('pro')],['Unggah file di Patur AI','3 per pesan','8 per pesan','15 per pesan'],['Video dubbing / hari','2 (≤65 dtk)','100 (≤600 dtk)','Sama dengan Plus'],['Watermark video','Ada','Tanpa','Tanpa'],['Suara AI, kustom & kloning','–','✓','✓'],['Semua Model AI','–','–','✓']];
  return '<div class="up-cmp"><table><thead><tr><th>Fitur</th>'+['free','plus','pro'].map(k=>'<th class="'+(k===t?'me':'')+'">'+(k==='free'?'Gratis':k==='plus'?'Plus':'Pro')+(k===t?'<br><small>paket Anda</small>':'')+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr><td>'+E(r[0])+'</td>'+r.slice(1).map((c,i)=>'<td class="'+(['free','plus','pro'][i]===t?'me':'')+'">'+E(c)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
   +(simAllowed()?'<div class="up-sim"><span>Uji coba (simulasi):</span>'+['free','plus','pro'].map(k=>'<button type="button" class="btn btn-sm'+(simGet()===k?' btn-primary':'')+'" onclick="tgSimPlan(\''+k+'\')">Pilih Paket '+(k==='free'?'Gratis':k==='plus'?'Plus':'Pro')+'</button>').join('')+(simGet()?'<button type="button" class="btn btn-sm" onclick="tgSimPlan(\'\')">Paket asli</button>':'')+'</div>':'')}
 const st=document.createElement('style');st.textContent=`
@@ -8869,9 +9386,9 @@ const st=document.createElement('style');st.textContent=`
 .up-cmp{overflow-x:auto;margin:10px 0}.up-cmp table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:420px}
 .up-cmp th,.up-cmp td{padding:6px 8px;border-bottom:1px solid var(--border2);text-align:left;vertical-align:top}.up-cmp .me{background:rgba(96,165,250,.14)}
 .up-sim{display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12.5px;margin:8px 0}
-.tk-chip.up-locked{opacity:.55}.up-why{padding:8px 12px;border-radius:10px;background:rgba(251,191,36,.16);margin:8px 0;font-size:13px}`;
+.tk-chip.up-locked{opacity:.55}.tk-live{max-height:96px;overflow:hidden;white-space:pre-wrap;word-break:break-word;font:12px/1.5 ui-monospace,monospace;opacity:.75;margin:6px 0 0}.tk-live:empty{display:none}.up-why{padding:8px 12px;border-radius:10px;background:rgba(251,191,36,.16);margin:8px 0;font-size:13px}`;
 document.head.appendChild(st);
-window.TG_PLAN={tier,has,limits:lim,left,spend,spendChat,canDownload,chatOk,jobOk,fmtOk,fmtLock,bestFmt,jobNeed,hist:()=>lim().hist,videoCheck,videoDone:()=>spend('videos'),watermark,bitrate:()=>lim().bit,compare,simAllowed,decorate};
+window.TG_PLAN={dlUse,tier,has,limits:lim,left,spend,spendChat,canDownload,chatOk,jobOk,fmtOk,fmtLock,bestFmt,jobNeed,hist:()=>lim().hist,videoCheck,videoDone:()=>spend('videos'),watermark,bitrate:()=>lim().bit,compare,simAllowed,decorate};
 wrapAll();setTimeout(wrapAll,1600);setTimeout(decorate,4200);
 })();
 </script>
@@ -9080,7 +9597,7 @@ const DEFAULT_CONFIG = {
     'patur-pro Qwen 4 Max': 'qwen/qwen4-max' } }
 };
 const TIERS = ['free', 'plus', 'pro'];
-const WORKER_VERSION = '2026-12-24.1';
+const WORKER_VERSION = '2026-12-24.2';
 const PLAN_TO_TIER = { 'patur-free': 'free', 'patur-plus': 'plus', 'patur-pro': 'pro' };
 const ATTEMPT_MS = 40000, TOTAL_MS = 100000, MAX_ATTEMPTS = 8, FIRST_MS = 15000;
 export const SLOTS = { free: 4, plus: 7, pro: 12 };
@@ -9135,6 +9652,96 @@ async function grantOf(env, uid) {
   try { const g = JSON.parse((await kv.get('grant:' + uid)) || 'null'); return g && g.until > Date.now() && RANK[g.tier] ? g : null; } catch (e) { return null; }
 }
 const ansKey = s => String(s || '').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}|]+/gu, ' ').replace(/\s*\|\s*/g, '|').trim();
+/* Jawaban mirip/typo diterima: jarak sunting (termasuk huruf tertukar) sesuai panjang jawaban; angka harus persis. */
+function editDist(a, b) {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) {
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+  }
+  return d[a.length][b.length];
+}
+const FILLER = new Set(['jawabannya', 'jawaban', 'jawabanya', 'adalah', 'ialah', 'yaitu', 'yakni', 'itu', 'menurut', 'saya', 'aku', 'kak', 'min', 'di', 'the', 'is', 'a']);
+function ansMatch(given, list) {
+  const core = s => { const k = s.split(' ').filter(x => x && !FILLER.has(x)); return (k.length ? k.join(' ') : s); };
+  return list.some(raw => {
+    if (!raw) return false;
+    if (given === raw) return true;
+    const a = core(raw), g = core(given), x = a.replace(/ /g, ''), y = g.replace(/ /g, '');
+    if (x === y) return true;
+    if ((x.match(/\p{N}+/gu) || []).join(',') !== (y.match(/\p{N}+/gu) || []).join(',')) return false;
+    const max = x.length <= 3 ? 0 : x.length <= 6 ? 1 : x.length <= 12 ? 2 : 3;
+    return max > 0 && Math.abs(x.length - y.length) <= max && editDist(x, y) <= max;
+  });
+}
+/* ── Suara AI untuk pengunjung: API key tersimpan di Worker, tidak pernah dikirim ke browser ── */
+const TTS_DEF = { on: false, provider: 'eleven', key: '', voice: '', model: '', base: '', quota: { free: 1500, plus: 15000, pro: 40000 } };
+async function ttsCfg(kv) { try { const c = JSON.parse((await kv.get('tts')) || '{}') || {}; return Object.assign({}, TTS_DEF, c, { quota: Object.assign({}, TTS_DEF.quota, c.quota) }); } catch (e) { return TTS_DEF; } }
+const ttsPublic = c => ({ on: c.on, provider: c.provider, voice: c.voice, model: c.model, base: c.base, quota: c.quota, keys: String(c.key || '').split(/\s+/).filter(Boolean).length });
+function ttsClean(old, b) {
+  b = b || {};
+  const provider = ['eleven', 'openai', 'gemini'].includes(b.provider) ? b.provider : 'eleven';
+  const base = String(b.base || '').trim().replace(/\/+$/, '').replace(/\/audio\/speech$/, '').slice(0, 200);
+  if (base && !/^https:\/\//i.test(base)) throw new Error('Alamat API suara harus diawali https://');
+  const q = b.quota || {}, num = (v, d) => v === '' || v === undefined || v === null ? d : Math.min(1e7, Math.max(0, Math.round(Number(v)) || 0));
+  const key = String(b.key || '').trim().slice(0, 1200);
+  return { on: !!b.on, provider, base, voice: String(b.voice || '').trim().slice(0, 300), model: String(b.model || '').trim().slice(0, 100), key: key || (provider === old.provider && base === old.base ? old.key : ''), quota: { free: num(q.free, 1500), plus: num(q.plus, 15000), pro: num(q.pro, 40000) } };
+}
+function pcmWav(pcm, rate) {
+  const out = new Uint8Array(44 + pcm.length), v = new DataView(out.buffer), str = (o, x) => { for (let i = 0; i < x.length; i++) out[o + i] = x.charCodeAt(i); };
+  str(0, 'RIFF'); v.setUint32(4, 36 + pcm.length, true); str(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, rate, true); v.setUint32(28, rate * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); str(36, 'data'); v.setUint32(40, pcm.length, true); out.set(pcm, 44);
+  return out;
+}
+async function ttsCall(c, key, text, who, signal) {
+  const list = c.voice.split(',').map(x => x.trim()).filter(Boolean), at = Math.max(0, 'PBKNGSM'.indexOf(who || 'P'));
+  const fail = async r => { const m = (await r.text().catch(() => '')).split(key).join('***').replace(/\s+/g, ' ').slice(0, 160); throw new Error('Penyedia suara menjawab ' + r.status + ': ' + m); };
+  if (c.provider === 'eleven') {
+    const voice = list.length ? list[at % list.length] : '21m00Tcm4TlvDq8ikWAM';
+    const r = await fetch('https://api.elevenlabs.io/v1/text-to-speech/' + encodeURIComponent(voice) + '?output_format=mp3_44100_128', { method: 'POST', signal, headers: { 'xi-api-key': key, 'Content-Type': 'application/json' }, body: JSON.stringify({ text, model_id: c.model || 'eleven_multilingual_v2', voice_settings: { stability: 0.5, similarity_boost: 0.8, style: 0.1, use_speaker_boost: true } }) });
+    if (!r.ok) await fail(r);
+    return { body: await r.arrayBuffer(), type: 'audio/mpeg' };
+  }
+  if (c.provider === 'openai') {
+    const voice = list.length ? list[at % list.length] : 'nova';
+    const r = await fetch((c.base || 'https://api.openai.com/v1') + '/audio/speech', { method: 'POST', signal, headers: { Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' }, body: JSON.stringify({ model: c.model || 'tts-1-hd', voice, input: text, response_format: 'mp3' }) });
+    if (!r.ok) await fail(r);
+    return { body: await r.arrayBuffer(), type: r.headers.get('content-type') || 'audio/mpeg' };
+  }
+  const voice = list.length ? list[at % list.length] : 'Sulafat';
+  const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(c.model || 'gemini-2.5-flash-preview-tts') + ':generateContent', { method: 'POST', signal, headers: { 'x-goog-api-key': key, 'Content-Type': 'application/json' }, body: JSON.stringify({ contents: [{ parts: [{ text }] }], generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } } } }) });
+  if (!r.ok) await fail(r);
+  const j = await r.json(), part = (((j.candidates || [])[0] || {}).content || {}).parts || [], d = (part.find(p => p.inlineData) || {}).inlineData;
+  if (!d) throw new Error('Penyedia suara tidak mengirim audio.');
+  const bin = atob(d.data), pcm = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) pcm[i] = bin.charCodeAt(i);
+  return { body: pcmWav(pcm, Number((/rate=(\d+)/.exec(d.mimeType || '') || [])[1]) || 24000), type: 'audio/wav' };
+}
+async function ttsSay(c, text, who) {
+  let last;
+  for (const key of String(c.key || '').split(/\s+/).filter(Boolean).slice(0, 6)) {
+    const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 30000);
+    try { return await ttsCall(c, key, text, who, ac.signal); } catch (e) { last = e; } finally { clearTimeout(tm); }
+  }
+  throw last || new Error('API key suara belum diisi.');
+}
+async function tts(env, who, token, body, H) {
+  const kv = kvOf(env); if (!kv) return json({ error: 'Penyimpanan (KV PATUR_KV) belum dipasang di Worker.' }, 500, H);
+  const c = await ttsCfg(kv), mail = String(env.ADMIN_EMAIL || '').trim().toLowerCase();
+  const admin = !!mail && who.email_verified === true && String(who.email || '').toLowerCase() === mail;
+  const tier = admin ? 'pro' : (await getPlan(env, who.sub, token)).tier;
+  const limit = c.quota[tier] || 0, key = 'tt:' + who.sub + ':' + new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
+  const used = Number(await kv.get(key)) || 0, ready = c.on && !!c.key;
+  if (body.action === 'tts_info') return json({ on: ready && limit > 0, left: Math.max(0, limit - used), limit }, 200, H);
+  if (!ready) return json({ error: 'Suara server belum aktif.' }, 403, H);
+  const text = String(body.text || '').trim().slice(0, 1200);
+  if (!text) return json({ error: 'Teks kosong.' }, 400, H);
+  if (used + text.length > limit) return json({ error: 'Kuota suara AI hari ini habis.' }, 429, H);
+  await kv.put(key, String(used + text.length), { expirationTtl: 172800 });
+  let a;
+  try { a = await ttsSay(c, text, String(body.who || 'P')); }
+  catch (e) { await kv.put(key, String(used), { expirationTtl: 172800 }); return json({ error: admin ? e.message : 'Suara server sedang bermasalah.' }, 502, H); }
+  return new Response(a.body, { status: 200, headers: Object.assign({}, H, { 'Content-Type': a.type, 'Cache-Control': 'no-store' }) });
+}
 async function quizCfg(kv) { try { return JSON.parse((await kv.get('quiz')) || '{}') || {}; } catch (e) { return {}; } }
 /** Upgrade lewat pertanyaan. Jawaban benar tidak pernah dikirim ke pengunjung. */
 async function quiz(env, who, body, H) {
@@ -9149,7 +9756,7 @@ async function quiz(env, who, body, H) {
   if (n >= 5) return json({ error: 'Kesempatan menjawab hari ini sudah habis. Coba lagi besok.' }, 429, H);
   await kv.put(key, String(n + 1), { expirationTtl: 172800 });
   const given = ansKey(body.answer).replace(/\|/g, ' ');
-  if (!given || !ansKey(c.a).split('|').includes(given)) return json({ ok: false, left: 4 - n }, 200, H);
+  if (!given || !ansMatch(given, ansKey(c.a).split('|'))) return json({ ok: false, left: 4 - n }, 200, H);
   const days = c.days, until = Date.now() + days * 86400e3, old = await grantOf(env, uid);
   if (!old || RANK[t] >= RANK[old.tier]) await kv.put('grant:' + uid, JSON.stringify({ tier: t, until }), { expirationTtl: Math.max(60, days * 86400) });
   return json({ ok: true, tier: t, until }, 200, H);
@@ -9306,7 +9913,7 @@ export async function callEngine(e, messages, max, signal) {
     try { return await callOne(e, m, messages, max, signal); }
     catch (x) {
       first = first || x;
-      const gone = (x.status === 404 || x.status === 400 || x.status === 410 || x.status === 422) && /model/i.test(x.message);
+      const gone = x.status === 429 || ((x.status === 404 || x.status === 400 || x.status === 410 || x.status === 422) && /model/i.test(x.message));
       if (!gone || (signal && signal.aborted)) throw x;
     }
   }
@@ -9391,7 +9998,7 @@ export async function streamEngine(e, messages, max, signal, alive) {
     try { return await openStream(e, m, messages, max, signal, alive); }
     catch (x) {
       first = first || x;
-      const gone = (x.status === 404 || x.status === 400 || x.status === 410 || x.status === 422) && /model/i.test(x.message);
+      const gone = x.status === 429 || ((x.status === 404 || x.status === 400 || x.status === 410 || x.status === 422) && /model/i.test(x.message));
       if (!gone || (signal && signal.aborted)) throw x;
     }
   }
@@ -9574,10 +10181,16 @@ async function admin(env, body, who, H) {
   const old = await getEngines(env);
   if (body.action === 'admin_get') return json({ engines: masked(old), limits: await getLimits(env), slots: SLOTS, helpers: helperFlags(await getHelpers(env)) }, 200, H);
   if (body.action === 'admin_helpers_off') { await kv.put('helpers', '{}'); return json({ ok: true, helpers: helperFlags({}) }, 200, H); }
+  if (body.action === 'admin_tts_get') return json({ tts: ttsPublic(await ttsCfg(kv)) }, 200, H);
+  if (body.action === 'admin_tts_save') {
+    let c; try { c = ttsClean(await ttsCfg(kv), body.tts); } catch (e) { return json({ error: e.message }, 400, H); }
+    await kv.put('tts', JSON.stringify(c));
+    return json({ ok: true, tts: ttsPublic(c) }, 200, H);
+  }
   if (body.action === 'admin_quiz_get') return json({ quiz: await quizCfg(kv) }, 200, H);
   if (body.action === 'admin_quiz_save') {
     const out = {};
-    for (const t of ['plus', 'pro']) { const c = (body.quiz || {})[t] || {}; out[t] = { on: !!c.on, q: String(c.q || '').trim().slice(0, 500), a: String(c.a || '').trim().slice(0, 300), days: Math.min(3650, Math.max(1, Math.round(Number(c.days) || 30))) }; }
+    for (const t of ['plus', 'pro']) { const c = (body.quiz || {})[t] || {}; out[t] = { on: !!c.on, q: String(c.q || '').trim().slice(0, 500), a: String(c.a || '').split('|').map(x => x.trim().slice(0, 200)).filter(Boolean).slice(0, 5).join('|'), days: Math.min(3650, Math.max(1, Math.round(Number(c.days) || 30))) }; }
     await kv.put('quiz', JSON.stringify(out));
     return json({ ok: true, quiz: out }, 200, H);
   }
@@ -9699,6 +10312,7 @@ export default {
     let body; try { body = await req.json(); } catch (e) { return json({ error: 'JSON tidak valid' }, 400, H); }
     if (body && body.action === 'news') return news(env, who, token, body, H);
     if (body && /^(quiz_info|quiz_answer|myplan)$/.test(body.action)) return quiz(env, who, body, H);
+    if (body && /^tts(_info)?$/.test(body.action)) return tts(env, who, token, body, H);
     if (body && body.action) return admin(env, body, who, H);
 
     let msgs = Array.isArray(body.messages) ? body.messages.filter(m => m && m.role && m.content).slice(-40) : [];
@@ -9725,7 +10339,10 @@ export default {
     if (kv && used >= limit) return json({ error: 'Batas token harian paket ' + name + ' sudah habis. Kuota kembali besok, atau upgrade paket.', tier: name, limit, used }, 429, H);
     if (kv && kind === 'chat') max = Math.min(max, Math.max(300, limit - used));
 
-    const engines = (await getEngines(env))[tier].map((e, i) => Object.assign({ n: i + 1 }, e)).filter(usable);
+    const allEng = await getEngines(env);
+    /* mesin paket ini dulu; bila semuanya gagal (atau paket ini belum diisi) mesin paket di bawahnya jadi cadangan */
+    const lower = tier === 'pro' ? ['plus', 'free'] : tier === 'plus' ? ['free'] : [];
+    const engines = [tier].concat(lower).reduce((a, t) => a.concat(allEng[t] || []), []).map((e, i) => Object.assign({}, e, { n: i + 1 })).filter(usable);
     let list;
     const fast = kind === 'chat' && body.fast !== false;
     if (engines.length) list = engines.map(e => ({ alias: 'Mesin ' + e.n, run: sig => callEngine(Object.assign({}, e, { fast }), msgs, max, sig), stream: (sig, alive) => streamEngine(Object.assign({}, e, { fast }), msgs, max, sig, alive) }));
@@ -9734,7 +10351,7 @@ export default {
 
     const attempts = [], t0 = Date.now();
     for (let i = 0; i < list.length && Date.now() - t0 < TOTAL_MS; i++) {
-      const c = list[i], ac = new AbortController(), flow = body.stream === true && kind === 'chat' && !!c.stream;
+      const c = list[i], ac = new AbortController(), flow = body.stream === true && !!c.stream;
       // streaming: bila mesin belum memberi tanda hidup dalam FIRST_MS dan masih ada cadangan, pindah mesin
       let tm = setTimeout(() => ac.abort(), flow && i < list.length - 1 ? FIRST_MS : ATTEMPT_MS), woke = false;
       const alive = () => { if (woke) return; woke = true; clearTimeout(tm); tm = setTimeout(() => ac.abort(), ATTEMPT_MS); };
