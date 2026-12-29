@@ -7032,8 +7032,9 @@ service cloud.firestore {
     }
 
     // ── Pengaturan website & berita (Dashboard) ───────────
+    // BARU: dibaca semua orang (termasuk yang belum login) supaya Patur AI & Pusat Tugas bisa dipakai tanpa login.
     match /config/shared {
-      allow read: if isSignedIn();
+      allow read: if true;
       allow create: if isAdmin()
         || (isSignedIn() && request.resource.data.ownerUid == request.auth.uid);
       allow update: if isAdmin()
@@ -7103,13 +7104,13 @@ service cloud.firestore {
     }
 
     // ── Langganan Patur AI ─────────────────────────────────
-    // Harga, diskon, metode bayar, daftar model: dibaca semua yang login, ditulis admin.
+    // Harga, diskon, metode bayar, daftar model: BARU — dibaca siapa saja (termasuk tanpa login), ditulis admin.
     match /config/patur_pricing {
-      allow read: if isSignedIn();
+      allow read: if true;
       allow write: if isAdmin();
     }
     match /config/patur_models {
-      allow read: if isSignedIn();
+      allow read: if true;
       allow write: if isAdmin();
     }
     // Permintaan upgrade + bukti bayar: pengguna membuat miliknya (status wajib pending), admin memproses.
