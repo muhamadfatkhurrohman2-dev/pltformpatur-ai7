@@ -7032,9 +7032,8 @@ service cloud.firestore {
     }
 
     // ── Pengaturan website & berita (Dashboard) ───────────
-    // BARU: dibaca semua orang (termasuk yang belum login) supaya Patur AI & Pusat Tugas bisa dipakai tanpa login.
     match /config/shared {
-      allow read: if true;
+      allow read: if isSignedIn();
       allow create: if isAdmin()
         || (isSignedIn() && request.resource.data.ownerUid == request.auth.uid);
       allow update: if isAdmin()
@@ -7104,13 +7103,13 @@ service cloud.firestore {
     }
 
     // ── Langganan Patur AI ─────────────────────────────────
-    // Harga, diskon, metode bayar, daftar model: BARU — dibaca siapa saja (termasuk tanpa login), ditulis admin.
+    // Harga, diskon, metode bayar, daftar model: dibaca semua yang login, ditulis admin.
     match /config/patur_pricing {
-      allow read: if true;
+      allow read: if isSignedIn();
       allow write: if isAdmin();
     }
     match /config/patur_models {
-      allow read: if true;
+      allow read: if isSignedIn();
       allow write: if isAdmin();
     }
     // Permintaan upgrade + bukti bayar: pengguna membuat miliknya (status wajib pending), admin memproses.
@@ -7819,7 +7818,7 @@ window.addEventListener('unhandledrejection',e=>{try{console.warn('Promise gagal
 </script>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
-import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendPasswordResetEmail,onAuthStateChanged,signOut,signInAnonymously} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
+import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendPasswordResetEmail,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
 import * as AUTHX from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
 window.__tgAuthReady=true;
 const BASE="https://www.gstatic.com/firebasejs/13.5.0/";
@@ -7884,11 +7883,6 @@ window.TG_CLOUD={
 window.dispatchEvent(new Event('tg-cloud-ready'));
 /* ───────── Sinkronisasi pengaturan (Firestore) ───────── */
 const auth=getAuth(app);auth.languageCode='id';
-/* v25: tanpa login wajib — setiap pengunjung otomatis mendapat sesi anonim diam-diam,
-   jadi Patur AI, Pusat Tugas, dan fitur lain yang butuh "login" langsung bisa dipakai. */
-let __tgAnonTried=false;
-onAuthStateChanged(auth,u=>{if(!u&&!__tgAnonTried){__tgAnonTried=true;signInAnonymously(auth).catch(e=>console.warn('Login otomatis (anonim) gagal:',e&&e.message))}});
-window.tgWaitUser=()=>new Promise(res=>{if(auth.currentUser)return res(auth.currentUser);let done=false;const un=onAuthStateChanged(auth,u=>{if(u&&!done){done=true;un();res(u)}});setTimeout(()=>{if(!done){done=true;try{un()}catch(e){}res(auth.currentUser||null)}},8000)});
 const sync=window.TG_SYNC={status:'init',error:'',owner:false,updatedAt:0,
  async push(payload){const f=await fsP;if(!f)throw new Error('Firestore tidak termuat (periksa koneksi atau pemblokir iklan)');const u=auth.currentUser;if(!u)throw new Error('Belum login');
   await f.m.setDoc(f.m.doc(f.db,'config','shared'),JSON.parse(JSON.stringify({ownerUid:u.uid,ownerEmail:u.email||'',updatedAt:Date.now(),data:payload})))}};
@@ -7900,17 +7894,17 @@ const MARKET_API="https://pltformpatur-ai7.testdoang.workers.dev";
 window.marketProxy=async text=>{try{if(!MARKET_API||!auth||!auth.currentUser)return null;const t=await auth.currentUser.getIdToken();const r=await fetch(MARKET_API,{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+t},body:JSON.stringify({text})});if(!r.ok)return null;const d=await r.json();return d&&Array.isArray(d.rows)&&d.rows.length?d:null}catch(e){return null}};
 /* v23: AI lewat worker (key Anthropic tidak pernah sampai ke browser) */
 window.AI_API=MARKET_API?MARKET_API+"/ai":"";
-window.aiWorker=async(body,signal)=>{const u=await window.tgWaitUser();if(!u)throw new Error("Login dulu untuk memakai AI.");
+window.aiWorker=async(body,signal)=>{const u=auth&&auth.currentUser;if(!u)throw new Error("Login dulu untuk memakai AI.");
  const tok=await u.getIdToken();const r=await fetch(window.AI_API,{method:"POST",signal,headers:{"content-type":"application/json",authorization:"Bearer "+tok},body:JSON.stringify(body)});
  const d=await r.json().catch(()=>({}));if(!r.ok){const e=d.error;throw new Error(typeof e==="string"?e:(e&&e.message)||("Server AI error "+r.status))}return d};
 /* v24: suara lewat worker (key ElevenLabs tidak pernah sampai ke browser) */
 window.MARKET_API=MARKET_API;window.auth=auth;
-window.imageWorker=async(prompt,size)=>{const u=await window.tgWaitUser();if(!u)throw new Error('Login dulu untuk membuat gambar.');const tok=await u.getIdToken();const r=await fetch(MARKET_API+'/image',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+tok},body:JSON.stringify({prompt,size:size||'1024x1024'})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error((d.error&&d.error.message)||('HTTP '+r.status));return d};
+window.imageWorker=async(prompt,size)=>{const u=auth&&auth.currentUser;if(!u)throw new Error('Login dulu untuk membuat gambar.');const tok=await u.getIdToken();const r=await fetch(MARKET_API+'/image',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+tok},body:JSON.stringify({prompt,size:size||'1024x1024'})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error((d.error&&d.error.message)||('HTTP '+r.status));return d};
 window.TTS_API=MARKET_API?MARKET_API+"/tts":"";
 window.TTS_PROVIDER='browser';
-window.loadTtsCfg=async()=>{const u=await window.tgWaitUser();if(!u||!MARKET_API)return;try{const tok=await u.getIdToken();const r=await fetch(MARKET_API+'/status',{headers:{authorization:'Bearer '+tok}});const d=await r.json();if(r.ok&&d.cfg)window.TTS_PROVIDER='browser'}catch(e){}};
+window.loadTtsCfg=async()=>{const u=auth&&auth.currentUser;if(!u||!MARKET_API)return;try{const tok=await u.getIdToken();const r=await fetch(MARKET_API+'/status',{headers:{authorization:'Bearer '+tok}});const d=await r.json();if(r.ok&&d.cfg)window.TTS_PROVIDER='browser'}catch(e){}};
 onAuthStateChanged(auth,u=>{if(u){loadTtsCfg();if(document.getElementById('kpage')&&window.loadKeysPage)loadKeysPage()}else window.TTS_PROVIDER='browser'});
-window.ttsWorker=async(text,voice)=>{const u=await window.tgWaitUser();if(!u)throw new Error("Login dulu untuk memakai suara.");
+window.ttsWorker=async(text,voice)=>{const u=auth&&auth.currentUser;if(!u)throw new Error("Login dulu untuk memakai suara.");
  const tok=await u.getIdToken();const r=await fetch(window.TTS_API,{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+tok},body:JSON.stringify({text,voice})});
  if(!r.ok){let m="";try{const d=await r.json();m=(d.error&&d.error.message)||d.error||""}catch(e){}throw new Error("Suara server: "+(m||r.status))}
  return r.arrayBuffer()};
@@ -9550,10 +9544,8 @@ const savePrice=async patch=>{const f=await fsx();if(!me())throw new Error('Belu
 window.TG_SUB={price:()=>PR,models:()=>MD,final,tier,state:()=>U,loadCfg,savePrice};
 })();
 
-/* ═══ v25: Patur AI, Pusat Tugas, dan fitur AI lain tidak lagi mewajibkan login manual —
-   setiap pengunjung otomatis mendapat sesi diam-diam (lihat signInAnonymously di atas),
-   jadi gate ini tidak pernah memblokir siapa pun lagi. ═══ */
-(function(){const gate=()=>false;
+/* ═══ Login wajib untuk fitur yang memakai AI (melihat-lihat tetap bebas) ═══ */
+(function(){const gate=why=>{if(window.__tgUser)return false;if(!window.tgNeedLogin){try{(window.tt||window.toast)('Login belum siap','Layanan login belum dimuat. Periksa koneksi lalu muat ulang halaman.','warn')}catch(e){}return true}window.tgNeedLogin(why||'Masuk dulu untuk memakai fitur ini. Melihat-lihat tidak perlu login.');return true};
 window.tgGate=gate;
 const W={jbRun:'Masuk dulu untuk membuat tugas di Pusat Tugas.',jbRevise:'Masuk dulu untuk meminta AI memperbaiki hasil.',paSend:'Masuk dulu untuk mengobrol dengan Patur AI.',paCall:'Masuk dulu untuk menelepon Patur AI.',paAttach:'Masuk dulu untuk melampirkan file ke Patur AI.',tlRun:'Masuk dulu untuk memakai Parafrase dan Translate.'};
 const wrap=()=>{for(const n in W){const f=window[n];if(typeof f!=='function'||f.__g)continue;const g=function(){if(gate(W[n]))return;return f.apply(this,arguments)};g.__g=1;window[n]=g}};
