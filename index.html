@@ -10922,7 +10922,7 @@ async function media(env, who, token, body, H) {
     } catch (e) { last = e; if (c) chill(c, e); } finally { clearTimeout(tm); }
   }
   console.error('media', kind, last && last.message);
-  return json({ error: 'Model ' + MEDIA_NAME[kind] + ' sedang tidak bisa dipakai. ' + (last && last.name !== 'AbortError' ? '(' + String(last.message).slice(0, 140) + ')' : '(tidak merespons)') }, 502, H);
+  return json({ error: 'Model ' + MEDIA_NAME[kind] + ' sedang tidak bisa dipakai. ' + (last && last.name !== 'AbortError' ? '(' + String(last.message).slice(0, 140) + ')' : '(tidak merespons)') + (kind === 'image' && !env.AI ? ' Cadangan gambar belum aktif: tambahkan binding Workers AI bernama AI di Worker ini.' : '') }, 502, H);
 }
 async function tts(env, who, token, body, H) {
   const kv = kvOf(env); if (!kv) return json({ error: 'Penyimpanan (KV PATUR_KV) belum dipasang di Worker.' }, 500, H);
@@ -12197,7 +12197,7 @@ async function handle(req, env, ctx) {
     const origin = req.headers.get('Origin') || '', H = cors(env, origin);
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: H });
     // cek kesehatan: hanya ya/tidak, tanpa rahasia; boleh dibaca dari mana saja supaya salah setelan bisa dilihat
-    if (req.method === 'GET') return json({ service: 'patur-ai', version: WORKER_VERSION, firebase: !!env.FIREBASE_PROJECT_ID, admin: !!env.ADMIN_EMAIL, kv: !!kvOf(env), origin: allowedOrigin(env) }, 200, Object.assign({}, H, { 'Access-Control-Allow-Origin': '*' }));
+    if (req.method === 'GET') return json({ service: 'patur-ai', version: WORKER_VERSION, gambarCadangan: !!env.AI, firebase: !!env.FIREBASE_PROJECT_ID, admin: !!env.ADMIN_EMAIL, kv: !!kvOf(env), origin: allowedOrigin(env) }, 200, Object.assign({}, H, { 'Access-Control-Allow-Origin': '*' }));
     if (req.method !== 'POST') return json({ error: 'Gunakan POST' }, 405, H);
     if (origin && origin !== allowedOrigin(env)) return json({ error: 'Origin tidak diizinkan' }, 403, H);
     if (!env.FIREBASE_PROJECT_ID) return json({ error: 'Worker belum dikonfigurasi (FIREBASE_PROJECT_ID)' }, 500, H);
