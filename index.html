@@ -5111,7 +5111,8 @@ async function tlRun(kind){
    for(let a=0;a<3&&!r;a++){try{r=await tv().claude([{role:'user',content:c.trim()}],sys,Math.min(8000,Math.max(800,Math.round(c.length*(kind==='translate'?2.2:1.6)))),{timeout:120000});r=String(r||'').replace(/^\s*```(?:\w+)?\s*\n([\s\S]*?)\n```\s*$/,'$1').trim();if(!r)throw new Error('Balasan kosong')}catch(e){err=e;r='';if(tlStop)break;await new Promise(z=>setTimeout(z,900*(a+1)))}}
    if(!r){fail++;r=c.trim();res.push(tlLead(c)+r+tlTrail(c)+(i===ch.length-1?'':''));out.value=res.join('');if(err)tt('Sebagian gagal',String(err.message||err).slice(0,160),'warn');continue}
    res.push(tlLead(c)+r+tlTrail(c));out.value=res.join('');out.scrollTop=out.scrollHeight}
-  pg.textContent=tlStop?'Dihentikan.':(fail?'Selesai. '+fail+' bagian gagal dan dibiarkan seperti aslinya.':'Selesai: '+ch.length+' bagian, '+out.value.length.toLocaleString('id-ID')+' karakter.')}
+  if(res.length&&fail<res.length)window.tgAddHasil(kind,txt,res.join(''),tlStop?'Dihentikan, hasil sebagian':fail?fail+' bagian gagal':'');
+   pg.textContent=tlStop?'Dihentikan.':(fail?'Selesai. '+fail+' bagian gagal dan dibiarkan seperti aslinya.':'Selesai: '+ch.length+' bagian, '+out.value.length.toLocaleString('id-ID')+' karakter.')}
  finally{tlBusy=false;b.disabled=false;bs.style.display='none';if(pay.charge&&fail===ch.length)TG_JOB.refund(pay.charge,kind+' gagal')}}
 window.tlRun=tlRun;window.tlStopNow=()=>{tlStop=true};
 window.tlCopy=()=>{const o=tlEl('tl-out');if(!o||!o.value)return tt('Belum ada hasil','Jalankan dulu.','warn');navigator.clipboard.writeText(o.value).then(()=>tt('Tersalin','Hasil sudah disalin.','ok'),()=>{o.select();document.execCommand('copy');tt('Tersalin','Hasil sudah disalin.','ok')})};
@@ -5261,6 +5262,9 @@ function jobActs(j){const ks=fmtKeys(j),p=ks.includes(j.fmt)?j.fmt:ks[0];
   +`<button type="button" class="btn btn-sm btn-ghost" onclick="jbDel('${j.id}')" aria-label="Hapus hasil" title="Hapus">🗑</button></div>`}
 window.jbRevAt=id=>{jbView(id);setTimeout(()=>{const i=$('jb-rv');if(i){i.focus();i.scrollIntoView({block:'center'})}},60)};
 window.jbDel=id=>{const j=state.jobs.find(x=>x.id===id);if(!j||!confirm('Hapus "'+String(j.title).slice(0,60)+'"? Hasil yang dihapus tidak bisa dikembalikan.'))return;state.jobs=state.jobs.filter(x=>x.id!==id);save();paint()};
+window.tgAddHasil=(type,judul,teks,catatan)=>{teks=String(teks||'').trim();if(!teks||!ST[type])return;const t=String(judul||'').replace(/\s+/g,' ').trim();
+ state.jobs.unshift({id:'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),type,title:t.length>60?t.slice(0,60)+'…':(t||ST[type][0]),detail:'',status:'done',steps:ST[type][2].map(x=>({name:x[0]})),currentStep:ST[type][2].length,fmt:'txt',result:teks,createdAt:Date.now(),note:catatan||'',rating:0,mode:'flash'});
+ save();paint()};
 function paint(){const l=$('jb-list');if(!l)return;state.jobs=(state.jobs||[]).filter(j=>ST[j.type]);tools();
  const L=jShown();
  l.innerHTML=L.length?L.map(j=>{const T0=ST[j.type]||ST.tanya,run=j.status==='running',dn=j.status==='done',p=Math.min(97,Math.round(j.currentStep/j.steps.length*100)),F=FMT[j.fmt||'txt'];
@@ -9420,7 +9424,8 @@ async function start(box,kind,sysOf,file){const msg=box.querySelector('#dk-st'),
   const r=await run(m.segs,sys,p=>{const i=msg.querySelector('.dk-bar i'),c=msg.querySelector('#dk-pc');if(i)i.style.width=Math.round(p*100)+'%';if(c)c.textContent=Math.round(p*100)+'%'},ac.signal);
   const blob=await m.build(r.out);if(!box.isConnected)return;
   msg.innerHTML=(r.fail?'⚠️ Selesai, tetapi '+r.fail+' bagian gagal dan tetap seperti aslinya.':'✅ Selesai: <b>'+E(file.name)+'</b>');
-  show(res,file,m,r.out,blob,kind)}
+  if(r.fail<m.segs.length)window.tgAddHasil(kind,file.name,mdOf(m.blocks,r.out),r.fail?r.fail+' bagian gagal':'');
+   show(res,file,m,r.out,blob,kind)}
  catch(e){msg.innerHTML=e.name==='AbortError'?'Dihentikan.':'❌ '+E(e.message)}
  finally{me.busy=false}}
 function show(res,file,m,out,blob,kind){const same=m.same==='pdf'?'docx':m.same,opts=[...new Set([same,...(m.same==='pdf'?['pdf']:[]),'docx','pdf','txt','xlsx','pptx','html','md'])];
