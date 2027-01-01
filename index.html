@@ -10874,6 +10874,12 @@ async function liveToken(e, signal, prefer) {
   }
   throw last;
 }
+/* cadangan gambar: Cloudflare Workers AI (perlu binding bernama AI) */
+async function cfImage(env, prompt) {
+  const d = await env.AI.run('@cf/black-forest-labs/flux-1-schnell', { prompt: prompt.slice(0, 2000) });
+  if (!d || !d.image) throw fail('Model tidak mengirim gambar.', 502);
+  return dataUrl(d.image, 'image/jpeg');
+}
 export const MEDIA_LIMIT = { image: { free: 3, plus: 25, pro: 80 }, stt: { free: 60, plus: 400, pro: 1500 }, live: { free: 3, plus: 20, pro: 60 } };
 const MEDIA_NAME = { image: 'gambar', stt: 'transkripsi suara', live: 'percakapan live' };
 async function media(env, who, token, body, H) {
@@ -10885,12 +10891,13 @@ async function media(env, who, token, body, H) {
   if (rules && !rules.chat) return json({ error: 'Patur AI tidak tersedia di paket Anda.' }, 403, H);
   if (kind === 'caps') {
     const tts = await ttsCfg(kv || { get: async () => null });
-    return json({ ok: true, image: mediaCands(all, tier, 'image').length > 0, stt: sttCands(all, tier).length > 0, live: mediaCands(all, tier, 'live', isGoogle).length > 0,
+    return json({ ok: true, image: !!env.AI || mediaCands(all, tier, 'image').length > 0, stt: sttCands(all, tier).length > 0, live: mediaCands(all, tier, 'live', isGoogle).length > 0,
       tts: !!(tts.on && tts.key) || mediaCands(all, tier, 'tts').length > 0, embed: mediaCands(all, tier, 'embed').length > 0 }, 200, H);
   }
   if (!MEDIA_LIMIT[kind]) return json({ error: 'Jenis media tidak dikenal.' }, 400, H);
   const cands = (kind === 'stt' ? sttCands(all, tier) : mediaCands(all, tier, kind, kind === 'live' ? isGoogle : null)).slice(0, 3);
-  if (!cands.length) return json({ error: 'Belum ada model ' + MEDIA_NAME[kind] + ' di Mesin AI. Admin bisa memasangnya di Mesin AI per Paket.', missing: true }, 503, H);
+  const backup = kind === 'image' && !!env.AI;
+  if (!cands.length && !backup) return json({ error: 'Belum ada model ' + MEDIA_NAME[kind] + ' di Mesin AI. Admin bisa memasangnya di Mesin AI per Paket.', missing: true }, 503, H);
   const limit = plan.open || admin ? Infinity : MEDIA_LIMIT[kind][tier] || 0;
   const key = 'md:' + kind + ':' + who.sub + ':' + new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
   const used = kv && limit !== Infinity ? Number(await kv.get(key)) || 0 : 0;
@@ -10902,16 +10909,17 @@ async function media(env, who, token, body, H) {
     if (!audio || audio.length > 6e6 || !/^audio\/[\w.+;=-]+$/i.test(mime) || /[^A-Za-z0-9+/=]/.test(audio)) return json({ error: 'Rekaman kosong atau terlalu panjang.' }, 400, H);
   }
   let last;
-  for (const c of cands) {
+  /* null = pakai cadangan Cloudflare setelah semua mesin gagal */
+  for (const c of backup ? cands.concat(null) : cands) {
     const ac = new AbortController(), tm = setTimeout(() => ac.abort(), kind === 'image' ? 90000 : 30000);
     try {
       let out;
-      if (kind === 'image') out = { image: await makeImage(c, prompt, ac.signal) };
+      if (kind === 'image') out = { image: c ? await makeImage(c, prompt, ac.signal) : await cfImage(env, prompt) };
       else if (kind === 'stt') out = { text: await transcribe(c, audio, mime, ac.signal) };
       else out = Object.assign({ model: c.model }, await liveToken(c, ac.signal, body.api));
       if (kv && limit !== Infinity) await kv.put(key, String(used + 1), { expirationTtl: 172800 });
       return json(Object.assign({ ok: true, left: limit === Infinity ? null : Math.max(0, limit - used - 1) }, out), 200, H);
-    } catch (e) { last = e; chill(c, e); } finally { clearTimeout(tm); }
+    } catch (e) { last = e; if (c) chill(c, e); } finally { clearTimeout(tm); }
   }
   console.error('media', kind, last && last.message);
   return json({ error: 'Model ' + MEDIA_NAME[kind] + ' sedang tidak bisa dipakai. ' + (last && last.name !== 'AbortError' ? '(' + String(last.message).slice(0, 140) + ')' : '(tidak merespons)') }, 502, H);
