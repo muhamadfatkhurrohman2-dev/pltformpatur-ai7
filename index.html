@@ -9574,7 +9574,7 @@ if(ADMIN_PAGE)[400,1800].forEach(ms=>setTimeout(()=>[['ad-quiz','tgQuizAdmin'],[
    if(r.ok||r.status===206){const t=await head(r),m=t.match(/<meta name="tg-build" content="([^"]+)"/);return {build:m?m[1]:'',sig:sigOf(r)}}}catch(e){}
   try{const r=await fetch(location.pathname,{method:'HEAD',cache:'no-store'});if(r.ok)return {build:'',sig:sigOf(r)}}catch(e){}
   return null}
- const safe=()=>{try{if(window.tgBusy&&tgBusy())return false;if(window.RUN&&RUN())return false;const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&String(a.value||'').trim().length>0&&a.type!=='file')return false;if(document.querySelector('.rec-on,.recording,[data-recording="1"]'))return false}catch(e){}return true};
+ const safe=()=>{try{if(window.tgBusy&&tgBusy())return false;if(window.RUN&&RUN())return false;const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&String(a.value||'').trim().length>0&&a.type!=='file')return false;if(document.querySelector('.rec-on,.recording,[data-recording="1"]'))return false;if([...document.querySelectorAll('#tl-in,#tl-out,#jb-n,#jb-d')].some(e=>String(e.value||'').trim()))return false}catch(e){}return true};
  function ui(html){if(!bar){bar=document.createElement('div');bar.id='tg-upd';bar.setAttribute('role','status');bar.style.cssText='position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:100000;max-width:92vw;background:#101728;color:#eaf0ff;border:1px solid #3d5280;border-radius:14px;padding:10px 14px;box-shadow:0 12px 40px rgba(0,0,0,.6);font:13.5px/1.4 system-ui,sans-serif;display:flex;gap:10px;align-items:center;flex-wrap:wrap';document.body.appendChild(bar)}bar.innerHTML=html}
  function hide(){clearInterval(cd);cd=0;if(bar){bar.remove();bar=null}}
  const btn='style="background:#4f8cff;color:#fff;border:0;border-radius:9px;padding:6px 12px;cursor:pointer;font:inherit"',ghost='style="background:transparent;color:#c5d1e8;border:1px solid #3d5280;border-radius:9px;padding:6px 12px;cursor:pointer;font:inherit"';
@@ -13818,6 +13818,32 @@ function live(h){
 const css=document.createElement('style');css.textContent='.pa-img{margin:8px 0 0}.pa-img img{display:block;max-width:min(100%,420px);width:100%;height:auto;border-radius:12px;border:1px solid var(--border2)}.pa-img img:not([src]){min-height:160px;background:var(--panel2)}.pa-img figcaption{margin-top:6px;font-size:12px;opacity:.85}.pa-img button{background:var(--panel2);color:var(--text);border:1px solid var(--border2);border-radius:9px;padding:6px 12px;font:inherit;cursor:pointer}.en-caps{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.en-caps span{border:1px solid var(--border2);border-radius:999px;padding:2px 9px;font-size:11.5px;opacity:.55}.en-caps span.on{opacity:1}';
 document.head.appendChild(css);
 window.TG_MEDIA={api,caps,imagePrompt,image,save,imgHtml,hydrate,dl,forTask,canRecord,dictate,live,liveOn,setLive,preferRecorder:false,_wav:wav};
+})();
+</script>
+<script>
+/* Pusat Tugas tetap hidup saat pindah menu, dan isiannya dipulihkan bila halaman dimuat ulang */
+(()=>{
+const $=id=>document.getElementById(id),SS='tg_jobs_draf';
+const keep=document.createElement('div');keep.id='jobs-keep';keep.hidden=true;document.body.appendChild(keep);
+const IDS=['tl-mode','tl-lvl','tl-from','tl-to','tl-in','tl-out','jb-n','jb-d','jb-mode'];
+let owner='';
+const uid=()=>(window.auth&&window.auth.currentUser&&window.auth.currentUser.uid)||'';
+const read=()=>{try{return JSON.parse(sessionStorage.getItem(SS))}catch(e){return null}};
+function save(){const t=$('jb-t');if(!t)return;const u=uid();if(u)owner=u;const d={u:owner,t:t.value,v:{}};IDS.forEach(i=>{const e=$(i);if(e)d.v[i]=e.value});try{sessionStorage.setItem(SS,JSON.stringify(d))}catch(e){}}
+function restore(){const d=read(),t=$('jb-t');if(!d||!t||(d.u&&uid()&&d.u!==uid()))return;t.value=d.t;window.jbType();IDS.forEach(i=>{const e=$(i);if(e&&d.v[i]!=null)e.value=d.v[i]});if(window.tlCount)try{window.tlCount()}catch(e){}}
+const prev=window.render;
+window.render=function(){
+ const c=$('content'),jobs=state.activeView==='jobs',u=uid();
+ if(owner&&u&&u!==owner){keep.textContent='';if($('jb-list'))c.textContent='';try{sessionStorage.removeItem(SS)}catch(e){}owner=u}
+ let fresh=false;
+ if(jobs){if(!$('jb-list'))fresh=true;else if(keep.firstChild){c.textContent='';c.append(...keep.childNodes)}}
+ else if(c.querySelector('#jb-list')){save();keep.textContent='';keep.append(...c.childNodes)}
+ const r=prev.apply(this,arguments);
+ if(fresh)restore();
+ return r;
+};
+document.addEventListener('input',save);document.addEventListener('change',save);
+setInterval(save,2000);window.addEventListener('pagehide',save);
 })();
 </script>
 </body>
