@@ -6898,7 +6898,7 @@ const chatThink=()=>paLevel()==='think';
 /* judul pembuka "Jawaban Patur AI" tidak dipakai, juga bila model tetap menulisnya */
 const noHead=t=>String(t==null?'':t).replace(/^\s*(?:#{1,4}\s*)?\*{0,2}\s*Jawaban[ \t]+(?:Patur[ \t]*AI|inti)[ \t]*:?\*{0,2}[ \t]*[:\-–—]?\s*/i,'');
 const sysChat=(think)=>{const d=new Date().toLocaleString('id-ID',{dateStyle:'full',timeStyle:'short'});
- return `Kamu adalah ${cfg.ai}, asisten AI di ${cfg.studio}. Waktu sekarang: ${d} (WIB). Jawab dalam bahasa pengguna.
+ return `Kamu adalah ${cfg.ai}, asisten AI di ${cfg.studio}. Waktu sekarang: ${d} (WIB). Jawab dalam bahasa pengguna. Kamu tidak bisa membuat gambar. Bila pengguna meminta dibuatkan gambar, foto, ilustrasi, logo, atau poster, jawab persis: "Maaf, saya tidak bisa membuat gambar." 
 MODE = ${think?'think':paLevel()==='normal'?'normal':'fast'}
 - fast (Jawab Cepat): jawab langsung di kalimat pertama tanpa basa-basi, maksimal 1-4 kalimat atau poin ringkas; koreksi singkat bila ada premis keliru; sebutkan batasan data/lampiran dalam 1 kalimat bila kurang. Pengecualian: bila diminta kode, dokumen, daftar, atau penjelasan rinci, berikan lengkap tetapi tetap padat.
 - normal: jawab jelas dan cukup lengkap, inti dulu lalu penjelasan singkat atau contoh bila membantu.
@@ -6999,12 +6999,7 @@ window.paAttDel=i=>{atts.splice(i,1);attPaint()};
 document.addEventListener('paste',e=>{const i=g('pa-in');if(!i||document.activeElement!==i)return;const fs=[...(e.clipboardData&&e.clipboardData.files||[])];if(fs.length){e.preventDefault();atts=atts.concat(fs).slice(0,attMax());attPaint()}});
 document.addEventListener('dragover',e=>{if(g('pa-root')&&e.dataTransfer&&[...e.dataTransfer.types].includes('Files'))e.preventDefault()});
 document.addEventListener('drop',e=>{const r=g('pa-root');if(!r||!r.contains(e.target))return;const fs=[...(e.dataTransfer&&e.dataTransfer.files||[])];if(fs.length){e.preventDefault();atts=atts.concat(fs).slice(0,attMax());attPaint()}});
-async function drawImage(msg,ip){busy=true;mark();
- if(!ip.explicit){const c=await TG_MEDIA.caps();if(!(c&&c.image)){busy=false;chat.push(msg);return run()}}
- chat.push(msg);const me={role:'assistant',content:'',pending:true,t0:Date.now(),imgPrompt:ip.prompt};chat.push(me);ctl=new AbortController();const sg=ctl.signal;paint();
- try{const d=await TG_MEDIA.image(ip.prompt,sg);me.img=await TG_MEDIA.save(d.image);me.content='🖼️ Gambar: '+ip.prompt}
- catch(e){if((e&&e.name==='AbortError')||sg.aborted){const i=chat.indexOf(me);if(i>=0)chat.splice(i,1)}else{me.content='⚠️ '+e.message;me.error=1}}
- delete me.pending;me.dur=Date.now()-me.t0;busy=false;ctl=null;saveChat();paint()}
+async function drawImage(msg,ip){chat.push(msg,{role:'assistant',content:'Maaf, saya tidak bisa membuat gambar.',imgPrompt:ip.prompt});saveChat();paint()}
 window.paSend=async txt=>{if(busy){paStop();return}const i=g('pa-in');let t=String(typeof txt==='string'?txt:(i?i.value:'')).trim();if(!t&&!atts.length)return;if(!t)t='Analisis lampiran ini dan jelaskan isinya.';
  if(window.TG_PLAN&&!TG_PLAN.chatOk(atts.length))return;
  const msg={role:'user',content:t};
@@ -7113,7 +7108,7 @@ document.addEventListener('input',e=>{if(e.target&&e.target.id==='pa-in')autosiz
 /* ── Telepon AI: ngobrol langsung dengan suara, seperti Gemini Live ── */
 let callLive=null,callStarting=false,callOn=false,callMuted=false,callRec=null,callListening=false,callT0=0,callTick=0,callGen=0,callWL=null,callRingT=0,callUserTxt='',callCapMode='',callErrs=0,callTurnId=0,callMic=null,callVad=null,callAiTxt='',callAiEnd=0,callAiOn=false,callAiT0=0,callEchoPk=0,callVadN=0,callBargeAt=0,callMonT=0;
 const sysCall=()=>{const d=new Date().toLocaleString('id-ID',{dateStyle:'full',timeStyle:'short'});
- return `Jangan pernah menyebut simbol matematika atau kode; ucapkan angka dan rumus dengan kata sehari-hari. Kamu adalah ${cfg.ai}, teman ngobrol lewat TELEPON suara di ${cfg.studio}. Tanggal dan waktu sekarang: ${d} (WIB).
+ return `Jangan pernah menyebut simbol matematika atau kode; ucapkan angka dan rumus dengan kata sehari-hari. Kamu adalah ${cfg.ai}, teman ngobrol lewat TELEPON suara di ${cfg.studio}. Kamu tidak bisa membuat gambar. Bila pengguna meminta dibuatkan gambar, foto, ilustrasi, logo, atau poster, jawab persis: "Maaf, saya tidak bisa membuat gambar."  Tanggal dan waktu sekarang: ${d} (WIB).
 
 ATURAN PANGGILAN:
 - Bicara santai, hangat, dan natural seperti orang di telepon, dengan bahasa Indonesia sehari-hari.
@@ -10874,12 +10869,6 @@ async function liveToken(e, signal, prefer) {
   }
   throw last;
 }
-/* cadangan gambar: Cloudflare Workers AI (perlu binding bernama AI) */
-async function cfImage(env, prompt) {
-  const d = await env.AI.run('@cf/black-forest-labs/flux-1-schnell', { prompt: prompt.slice(0, 2000) });
-  if (!d || !d.image) throw fail('Model tidak mengirim gambar.', 502);
-  return dataUrl(d.image, 'image/jpeg');
-}
 export const MEDIA_LIMIT = { image: { free: 3, plus: 25, pro: 80 }, stt: { free: 60, plus: 400, pro: 1500 }, live: { free: 3, plus: 20, pro: 60 } };
 const MEDIA_NAME = { image: 'gambar', stt: 'transkripsi suara', live: 'percakapan live' };
 async function media(env, who, token, body, H) {
@@ -10891,13 +10880,13 @@ async function media(env, who, token, body, H) {
   if (rules && !rules.chat) return json({ error: 'Patur AI tidak tersedia di paket Anda.' }, 403, H);
   if (kind === 'caps') {
     const tts = await ttsCfg(kv || { get: async () => null });
-    return json({ ok: true, image: !!env.AI || mediaCands(all, tier, 'image').length > 0, stt: sttCands(all, tier).length > 0, live: mediaCands(all, tier, 'live', isGoogle).length > 0,
+    return json({ ok: true, image: false, stt: sttCands(all, tier).length > 0, live: mediaCands(all, tier, 'live', isGoogle).length > 0,
       tts: !!(tts.on && tts.key) || mediaCands(all, tier, 'tts').length > 0, embed: mediaCands(all, tier, 'embed').length > 0 }, 200, H);
   }
+  if (kind === 'image') return json({ error: 'Maaf, saya tidak bisa membuat gambar.' }, 403, H);
   if (!MEDIA_LIMIT[kind]) return json({ error: 'Jenis media tidak dikenal.' }, 400, H);
   const cands = (kind === 'stt' ? sttCands(all, tier) : mediaCands(all, tier, kind, kind === 'live' ? isGoogle : null)).slice(0, 3);
-  const backup = kind === 'image' && !!env.AI;
-  if (!cands.length && !backup) return json({ error: 'Belum ada model ' + MEDIA_NAME[kind] + ' di Mesin AI. Admin bisa memasangnya di Mesin AI per Paket.', missing: true }, 503, H);
+  if (!cands.length) return json({ error: 'Belum ada model ' + MEDIA_NAME[kind] + ' di Mesin AI. Admin bisa memasangnya di Mesin AI per Paket.', missing: true }, 503, H);
   const limit = plan.open || admin ? Infinity : MEDIA_LIMIT[kind][tier] || 0;
   const key = 'md:' + kind + ':' + who.sub + ':' + new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
   const used = kv && limit !== Infinity ? Number(await kv.get(key)) || 0 : 0;
@@ -10909,20 +10898,19 @@ async function media(env, who, token, body, H) {
     if (!audio || audio.length > 6e6 || !/^audio\/[\w.+;=-]+$/i.test(mime) || /[^A-Za-z0-9+/=]/.test(audio)) return json({ error: 'Rekaman kosong atau terlalu panjang.' }, 400, H);
   }
   let last;
-  /* null = pakai cadangan Cloudflare setelah semua mesin gagal */
-  for (const c of backup ? cands.concat(null) : cands) {
+  for (const c of cands) {
     const ac = new AbortController(), tm = setTimeout(() => ac.abort(), kind === 'image' ? 90000 : 30000);
     try {
       let out;
-      if (kind === 'image') out = { image: c ? await makeImage(c, prompt, ac.signal) : await cfImage(env, prompt) };
+      if (kind === 'image') out = { image: await makeImage(c, prompt, ac.signal) };
       else if (kind === 'stt') out = { text: await transcribe(c, audio, mime, ac.signal) };
       else out = Object.assign({ model: c.model }, await liveToken(c, ac.signal, body.api));
       if (kv && limit !== Infinity) await kv.put(key, String(used + 1), { expirationTtl: 172800 });
       return json(Object.assign({ ok: true, left: limit === Infinity ? null : Math.max(0, limit - used - 1) }, out), 200, H);
-    } catch (e) { last = e; if (c) chill(c, e); } finally { clearTimeout(tm); }
+    } catch (e) { last = e; chill(c, e); } finally { clearTimeout(tm); }
   }
   console.error('media', kind, last && last.message);
-  return json({ error: 'Model ' + MEDIA_NAME[kind] + ' sedang tidak bisa dipakai. ' + (last && last.name !== 'AbortError' ? '(' + String(last.message).slice(0, 140) + ')' : '(tidak merespons)') + (kind === 'image' && !env.AI ? ' Cadangan gambar belum aktif: tambahkan binding Workers AI bernama AI di Worker ini.' : '') }, 502, H);
+  return json({ error: 'Model ' + MEDIA_NAME[kind] + ' sedang tidak bisa dipakai. ' + (last && last.name !== 'AbortError' ? '(' + String(last.message).slice(0, 140) + ')' : '(tidak merespons)') }, 502, H);
 }
 async function tts(env, who, token, body, H) {
   const kv = kvOf(env); if (!kv) return json({ error: 'Penyimpanan (KV PATUR_KV) belum dipasang di Worker.' }, 500, H);
@@ -12197,7 +12185,7 @@ async function handle(req, env, ctx) {
     const origin = req.headers.get('Origin') || '', H = cors(env, origin);
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: H });
     // cek kesehatan: hanya ya/tidak, tanpa rahasia; boleh dibaca dari mana saja supaya salah setelan bisa dilihat
-    if (req.method === 'GET') return json({ service: 'patur-ai', version: WORKER_VERSION, gambarCadangan: !!env.AI, firebase: !!env.FIREBASE_PROJECT_ID, admin: !!env.ADMIN_EMAIL, kv: !!kvOf(env), origin: allowedOrigin(env) }, 200, Object.assign({}, H, { 'Access-Control-Allow-Origin': '*' }));
+    if (req.method === 'GET') return json({ service: 'patur-ai', version: WORKER_VERSION, firebase: !!env.FIREBASE_PROJECT_ID, admin: !!env.ADMIN_EMAIL, kv: !!kvOf(env), origin: allowedOrigin(env) }, 200, Object.assign({}, H, { 'Access-Control-Allow-Origin': '*' }));
     if (req.method !== 'POST') return json({ error: 'Gunakan POST' }, 405, H);
     if (origin && origin !== allowedOrigin(env)) return json({ error: 'Origin tidak diizinkan' }, 403, H);
     if (!env.FIREBASE_PROJECT_ID) return json({ error: 'Worker belum dikonfigurasi (FIREBASE_PROJECT_ID)' }, 500, H);
@@ -13734,9 +13722,7 @@ function dl(id){const src=mem[id];if(!src)return say('Gambar tidak ada','Buat ul
  if(!/^blob:/.test(src))return void window.open(src,'_blank','noopener');
  const a=document.createElement('a');a.href=src;a.download='gambar-patur-ai.'+(ext[id]||'png');document.body.appendChild(a);a.click();a.remove()}
 /* tugas "gambar" di Pusat Tugas: Mesin AI dulu, layanan gambar lama sebagai cadangan */
-async function forTask(prompt){const c=await caps();
- if(c&&c.image){try{const d=await image(prompt);return{url:d.image,provider:'Mesin AI',prompt}}catch(e){if(e.status===429||!window.imageWorker)throw e}}
- return window.imageWorker(prompt,'1024x1024')}
+async function forTask(){throw new Error('Maaf, saya tidak bisa membuat gambar.')}
 
 /* ── rekam mikrofon: potongan PCM 16 kHz ── */
 const AC=()=>window.AudioContext||window.webkitAudioContext;
