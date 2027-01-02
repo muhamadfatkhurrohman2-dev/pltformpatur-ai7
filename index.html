@@ -9657,7 +9657,7 @@ const me=()=>window.auth&&window.auth.currentUser||null;
 const fsx=async()=>{const p=window.TG_FS;if(!p)throw new Error('Layanan cloud belum dimuat. Muat ulang halaman.');const f=await p;if(!f)throw new Error('Firestore tidak termuat.');return f};
 const gTier=()=>{const g=window.__tgGrant,u=me();return g&&u&&g.uid===u.uid&&g.until>Date.now()&&!U.hold&&!(U.reset&&(g.at||0)<U.reset)?g.tier:'free'};
 const fileTier=()=>{if(U.plan==='patur-free'||U.status!=='active')return 'free';if(U.exp&&U.exp<Date.now())return 'free';return TK[U.plan]||'free'};
-const tier=()=>{if(window.TG_OPEN&&TG_OPEN())return 'pro';const a=fileTier(),b=gTier(),R={free:0,plus:1,pro:2};return R[b]>R[a]?b:a};
+const tier=()=>gTier()==='pro'?'pro':'free';
 const modelsRight=()=>window.TG_PAKET&&window.TG_PLAN&&TG_PLAN.allow?TG_PLAN.allow('models'):null;
 const aliases=()=>{const t=['free','plus','pro'],r=modelsRight();if(r===false&&tier()==='pro')return [];const i=r?2:t.indexOf(tier()),o=[];for(let k=i;k>=0;k--)Object.keys(MD[t[k]].models).forEach(a=>o.push(a));return [...new Set(o)]};
 const defAlias=()=>MD[tier()].defaultAlias;
@@ -10626,9 +10626,8 @@ const fsVal = v => !v ? undefined : v.stringValue !== undefined ? v.stringValue 
 const RANK = { free: 0, plus: 1, pro: 2 };
 /** Paket yang dipakai = yang tertinggi antara data Firestore dan paket hasil pertanyaan (disimpan di KV). */
 export async function getPlan(env, uid, token) {
-  const [sw, base, g] = await Promise.all([uid ? upSwitch(env, token) : null, filePlan(env, uid, token), grantOf(env, uid)]);
-  if (sw && upOpen(sw)) return { tier: 'pro', plan: 'patur-pro', open: true };
-  return grantValid(g, base) && RANK[g.tier] > RANK[base.tier] ? { tier: g.tier, plan: 'patur-' + g.tier, until: g.until, grant: true } : base;
+  const g = await grantOf(env, uid);
+  return g ? { tier: 'pro', plan: 'patur-pro', until: g.until, grant: true } : { tier: 'free', plan: 'patur-free' };
 }
 /* paket hasil pertanyaan tidak berlaku saat akun dijeda, atau bila diberikan sebelum admin menghapus upgrade */
 const grantValid = (g, a) => !!g && !(a && (a.hold || (a.reset && (g.at || 0) < a.reset)));
@@ -10957,21 +10956,19 @@ async function quizCfg(kv) { try { return JSON.parse((await kv.get('quiz')) || '
 async function quiz(env, who, body, H, token) {
   const kv = kvOf(env); if (!kv) return json({ error: 'Penyimpanan (KV PATUR_KV) belum dipasang di Worker.' }, 500, H);
   const uid = who.sub;
-  if (body.action === 'myplan') { const g = await grantOf(env, uid); return json(g ? { tier: g.tier, until: g.until, at: g.at || 0 } : { tier: 'free', until: 0 }, 200, H); }
-  const cfg = await quizCfg(kv), live = t => { const c = cfg[t]; return c && c.on && c.q && c.a ? c : null; };
-  if (body.action === 'quiz_info') return json({ quiz: ['plus', 'pro'].filter(live).map(t => ({ tier: t, q: cfg[t].q, days: cfg[t].days })) }, 200, H);
-  const t = body.tier === 'pro' ? 'pro' : 'plus', c = live(t);
-  if (!c) return json({ error: 'Cara ini sedang tidak aktif.' }, 403, H);
-  const acct = await filePlan(env, uid, token);
-  if (acct.hold) return json({ error: 'Paket Anda dinonaktifkan sementara oleh admin.' }, 403, H);
-  const day = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10), key = 'qz:' + uid + ':' + t + ':' + day, n = Number(await kv.get(key)) || 0;
+  if (body.action === 'myplan') { const g = await grantOf(env, uid); return json(g ? { tier: 'pro', until: g.until, at: g.at || 0 } : { tier: 'free', until: 0 }, 200, H); }
+  const c = await quizCfg(kv), items = c.on && Array.isArray(c.items) ? c.items : [];
+  if (body.action === 'quiz_info') return json({ quiz: items.map(x => x.q) }, 200, H);
+  if (!items.length) return json({ error: 'Patur Ultimate belum dibuka oleh admin.' }, 403, H);
+  const day = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10), key = 'qz:' + uid + ':' + day, n = Number(await kv.get(key)) || 0;
   if (n >= 5) return json({ error: 'Kesempatan menjawab hari ini sudah habis. Coba lagi besok.' }, 429, H);
   await kv.put(key, String(n + 1), { expirationTtl: 172800 });
-  const given = ansKey(body.answer).replace(/\|/g, ' ');
-  if (!given || !ansMatch(given, ansKey(c.a).split('|'))) return json({ ok: false, left: 4 - n }, 200, H);
-  const days = c.days, until = Date.now() + days * 86400e3, old = await grantOf(env, uid);
-  if (!grantValid(old, acct) || RANK[t] >= RANK[old.tier]) await kv.put('grant:' + uid, JSON.stringify({ tier: t, until, at: Date.now() }), { expirationTtl: Math.max(60, days * 86400) });
-  return json({ ok: true, tier: t, until, at: Date.now() }, 200, H);
+  const ans = Array.isArray(body.answers) ? body.answers : [];
+  const ok = items.every((x, i) => { const g = ansKey(ans[i]).replace(/\|/g, ' '); return !!g && ansMatch(g, ansKey(x.a).split('|')); });
+  if (!ok) return json({ ok: false, left: 4 - n }, 200, H);
+  const days = c.days || 30, until = Date.now() + days * 86400e3;
+  await kv.put('grant:' + uid, JSON.stringify({ tier: 'pro', until, at: Date.now() }), { expirationTtl: days * 86400 });
+  return json({ ok: true, tier: 'pro', until, at: Date.now() }, 200, H);
 }
 const PLAN_MEM = new Map(), PLAN_TTL = 10e3;
 async function filePlan(env, uid, token) {
@@ -11564,8 +11561,8 @@ async function admin(env, body, who, H) {
   }
   if (body.action === 'admin_quiz_get') return json({ quiz: await quizCfg(kv) }, 200, H);
   if (body.action === 'admin_quiz_save') {
-    const out = {};
-    for (const t of ['plus', 'pro']) { const c = (body.quiz || {})[t] || {}; out[t] = { on: !!c.on, q: String(c.q || '').trim().slice(0, 500), a: String(c.a || '').split('|').map(x => x.trim().slice(0, 200)).filter(Boolean).slice(0, 5).join('|'), days: Math.min(3650, Math.max(1, Math.round(Number(c.days) || 30))) }; }
+    const z = body.quiz || {}, out = { on: !!z.on, days: Math.min(3650, Math.max(1, Math.round(+z.days || 30))),
+      items: (Array.isArray(z.items) ? z.items : []).slice(0, 3).map(x => ({ q: String(x.q || '').trim().slice(0, 500), a: String(x.a || '').trim().slice(0, 300) })).filter(x => x.q && x.a) };
     await kv.put('quiz', JSON.stringify(out));
     return json({ ok: true, quiz: out }, 200, H);
   }
@@ -12231,7 +12228,7 @@ async function handle(req, env, ctx) {
     let body; try { body = await req.json(); } catch (e) { return json({ error: 'JSON tidak valid' }, 400, H); }
     if (!body || typeof body !== 'object') return json({ error: 'JSON tidak valid' }, 400, H);
     if (body && body.action === 'news') return news(env, who, token, body, H);
-    if (body && /^pts_/.test(body.action)) return points(env, who, body, H, token);
+    if (body && /^pts_/.test(body.action)) return /^pts_admin/.test(body.action) ? json({ error: 'Sistem poin sudah dihapus.' }, 410, H) : json({ ok: true, ready: false, on: false, via: 'plan' }, 200, H);
     if (body && /^(quiz_info|quiz_answer|myplan)$/.test(body.action)) return quiz(env, who, body, H, token);
     if (body && /^tts(_info)?$/.test(body.action)) return tts(env, who, token, body, H);
     if (body && body.action === 'media') return media(env, who, token, body, H);
@@ -12274,7 +12271,7 @@ async function handle(req, env, ctx) {
 
     /* mesin paket ini dulu; bila semuanya gagal (atau paket ini belum diisi) mesin paket di bawahnya jadi cadangan */
     const lower = tier === 'pro' ? ['plus', 'free'] : tier === 'plus' ? ['free'] : [];
-    const engines = [tier].concat(lower).reduce((a, t) => a.concat((allEng[t] || []).map(e => Object.assign({}, e, { own: t === tier }))), []).map((e, i) => Object.assign({}, e, { n: i + 1 })).filter(usable);
+    const engines = [tier].concat(lower).reduce((a, t) => a.concat((allEng[t] || []).map(e => Object.assign({}, e, { own: t === tier || (tier === 'pro' && t === 'plus') }))), []).map((e, i) => Object.assign({}, e, { n: i + 1 })).filter(usable);
     let list;
     const fast = body.fast !== false; // kurangi waktu "berpikir" kecuali diminta teliti / mode Berpikir
     /* paling banyak 16 percobaan per permintaan: Cloudflare gratis membatasi 50 panggilan keluar */
@@ -12842,7 +12839,7 @@ const jobName=t=>NAMES[t]||t||'';
 /* ── saklar (config/site → up) ── */
 const up=()=>{const s=window.TG_SITE&&TG_SITE.get(),u=(s&&s.up)||{};return {monthly:u.monthly!==false,points:u.points!==false}};
 const open=()=>{const u=up();return !u.monthly&&!u.points};
-window.TG_UP=up;window.TG_OPEN=open;
+window.TG_UP=up;window.TG_OPEN=()=>false;
 
 /* ── saldo (selalu dari server) ── */
 let D=null,DAT=0,DUID='',loading=null,promo='';
@@ -13870,6 +13867,41 @@ window.render=function(){
 };
 document.addEventListener('input',save);document.addEventListener('change',save);
 setInterval(save,2000);window.addEventListener('pagehide',save);
+})();
+</script>
+<script>
+/* Patur Ultimate: hanya dua paket (free & ultimate), dibuka dengan menjawab pertanyaan */
+(()=>{
+const $=i=>document.getElementById(i),E=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const note=m=>window.tt?tt('Patur Ultimate',m):alert(m);
+async function api(b){const u=window.auth&&auth.currentUser,url=window.TG_PATUR&&TG_PATUR.url&&TG_PATUR.url();if(!u)throw new Error('Masuk dulu.');if(!url)throw new Error('Alamat Worker belum diisi.');
+ const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+await u.getIdToken()},body:JSON.stringify(b)});const d=await r.json().catch(()=>({}));if(!r.ok||d.error)throw new Error(d.error||'HTTP '+r.status);return d}
+const close=()=>{const o=$('ult');if(o)o.remove()};
+async function open_(){close();const o=document.createElement('div');o.id='ult';o.className='tk-ov';o.onclick=e=>{if(e.target===o)close()};
+ o.innerHTML='<div class="modal tk-modal"><div class="tk-mh"><h3>⭐ patur-ultimate</h3><button class="btn btn-sm btn-ghost" id="ult-x">✕</button></div><div id="ult-b">Memuat…</div></div>';document.body.appendChild(o);$('ult-x').onclick=close;
+ const b=$('ult-b');try{const q=(await api({action:'quiz_info'})).quiz;if(!q.length){b.textContent='Patur Ultimate belum dibuka oleh admin.';return}
+  b.innerHTML='<p class="card-desc">Jawab semua pertanyaan dengan benar.</p>'+q.map((t,i)=>'<div class="field"><label class="label">'+(i+1)+'. '+E(t)+'</label><input class="up-in ult-a" maxlength="300"></div>').join('')+'<button class="btn btn-primary" id="ult-go">Kirim jawaban</button><p id="ult-m"></p>';
+  $('ult-go').onclick=async()=>{const go=$('ult-go'),m=$('ult-m');go.disabled=true;m.textContent='Memeriksa…';try{const d=await api({action:'quiz_answer',answers:[...b.querySelectorAll('.ult-a')].map(x=>x.value)});
+    if(d.ok){await window.tgMyPlan();m.textContent='✅ Benar. Patur Ultimate aktif.';note('Aktif.');return}m.textContent='❌ Belum tepat. Sisa kesempatan hari ini: '+d.left}catch(e){m.textContent='❌ '+e.message}go.disabled=false}}
+ catch(e){b.textContent='❌ '+e.message}}
+window.tgUpgrade=open_;window.tgQuizBox=()=>{};
+window.tgQuizAdmin=async()=>{const o=$('ad-quiz');if(!o)return;o.dataset.ult=1;o.innerHTML='Memuat…';
+ try{const c=(await api({action:'admin_quiz_get'})).quiz||{},it=c.items||[];
+  o.innerHTML='<div class="card-title">⭐ Pertanyaan Patur Ultimate</div><label><input type="checkbox" id="uq-on"'+(c.on?' checked':'')+'> Aktifkan</label><div class="field"><label class="label">Jumlah pertanyaan</label><select class="up-in" id="uq-n">'+[1,2,3].map(n=>'<option'+(n===(it.length||1)?' selected':'')+'>'+n+'</option>').join('')+'</select></div>'
+  +[0,1,2].map(i=>'<div class="field uq-r"><label class="label">Pertanyaan '+(i+1)+'</label><input class="up-in" id="uq-q'+i+'" value="'+E(it[i]&&it[i].q)+'"><label class="label">Jawaban (pisahkan pilihan dengan |)</label><input class="up-in" id="uq-a'+i+'" value="'+E(it[i]&&it[i].a)+'"></div>').join('')
+  +'<div class="field"><label class="label">Aktif berapa hari</label><input class="up-in" type="number" min="1" id="uq-d" value="'+(c.days||30)+'"></div><button class="btn btn-primary" id="uq-s">Simpan</button>';
+  const show=()=>o.querySelectorAll('.uq-r').forEach((r,i)=>r.hidden=i>=+$('uq-n').value);$('uq-n').onchange=show;show();
+  $('uq-s').onclick=async()=>{const items=[...Array(+$('uq-n').value).keys()].map(i=>({q:$('uq-q'+i).value.trim(),a:$('uq-a'+i).value.trim()}));if(items.some(x=>!x.q||!x.a))return note('Isi semua pertanyaan dan jawaban.');
+   try{await api({action:'admin_quiz_save',quiz:{on:$('uq-on').checked,days:$('uq-d').value,items}});note('Tersimpan.')}catch(e){note(e.message)}}}
+ catch(e){o.textContent=e.message}};
+/* sembunyikan sisa pembayaran/poin dan samakan nama paket */
+const HIDE=/Sistem upgrade|Paket poin|Antrean pembayaran|Metode pembayaran|Riwayat pembayaran|Paket (&|dan) (Tagihan|Upgrade)|Tabel Upgrade|Diskon|Kode promo|Kirim poin/i;
+const css=document.createElement('style');css.textContent='[onclick*="billing"],[data-view="billing"]{display:none!important}';document.head.appendChild(css);
+let t=0;const tidy=()=>{t=0;
+ document.querySelectorAll('.card-title').forEach(h=>{if(HIDE.test(h.textContent)){const c=h.closest('.card');if(c&&c.style.display!=='none')c.style.display='none'}});
+ const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while((n=w.nextNode())){if(/^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentNode.nodeName)||n.parentNode.closest('.msg,.bubble,#tl-out,.dk'))continue;const v=n.nodeValue.replace(/patur-(plus|pro)\b/gi,'patur-ultimate');if(v!==n.nodeValue)n.nodeValue=v}
+ const q=$('ad-quiz');if(q&&!q.dataset.ult)window.tgQuizAdmin()};
+new MutationObserver(()=>{if(!t)t=setTimeout(tidy,200)}).observe(document.body,{childList:true,subtree:true});tidy();
 })();
 </script>
 </body>
