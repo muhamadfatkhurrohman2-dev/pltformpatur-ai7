@@ -865,6 +865,7 @@ body{overscroll-behavior:none}
 .en-go{flex:1 1 220px}.en-add{margin-top:6px}
 @media(max-width:420px){#ad-root .up-row>.btn{padding-left:8px;padding-right:8px;font-size:12.5px;white-space:normal;line-height:1.35}}
 </style>
+<style>#ad-sub,#ad-poin{display:none!important}</style>
 </head>
 <body>
 <style>
@@ -9825,7 +9826,7 @@ window.tgQOk=async id=>{const r=Q.find(x=>x.id===id);if(!r)return;
   T('Disetujui',(r.email||r.uid)+' sekarang '+(cp?cp.name:plan)+' selama '+days+' hari.')}catch(e){T('Gagal menyetujui',e.message,'warn')}};
 window.tgQNo=async id=>{const note=prompt('Alasan penolakan (opsional):')||'';if(note===null)return;try{const f=await fsx();await f.m.updateDoc(f.m.doc(f.db,'subscription_requests',id),{status:'rejected',note:note.slice(0,120),rejectedAt:Date.now()});T('Ditolak','Pengguna akan melihat statusnya.')}catch(e){T('Gagal menolak',e.message,'warn')}};
 let draft=null;
-function adRender(){const a=$('ad-sub');if(!a)return;draft=draft||merge(PR,{});const D=draft,m=D.methods;
+function adRender(){const a=$('ad-sub');if(a)a.remove();engPaint();return;draft=draft||merge(PR,{});const D=draft,m=D.methods;
   const wrow=k=>'<div class="up-m">'+logo(k)+'<label style="flex:0 0 auto"><input type="checkbox" id="am-'+k+'-on" '+(m[k].on?'checked':'')+'> aktif</label><input class="up-in" id="am-'+k+'-num" placeholder="Nomor" value="'+E(m[k].num)+'" style="flex:1"><input class="up-in" id="am-'+k+'-name" placeholder="Nama penerima" value="'+E(m[k].name)+'" style="flex:1"></div>';
  a.innerHTML='<div class="card-title">💳 Pembayaran</div>'
   +'<div class="field"><label class="label">Format file tambahan (teks), satu baris: <code>ekstensi = Nama</code></label><textarea class="up-in" id="as-fmts" rows="3" placeholder="rtx = Catatan Kuliah&#10;log = Log" spellcheck="false">'+E(D.formats||'')+'</textarea></div>'
@@ -11562,7 +11563,7 @@ async function admin(env, body, who, H) {
   if (body.action === 'admin_quiz_get') return json({ quiz: await quizCfg(kv) }, 200, H);
   if (body.action === 'admin_quiz_save') {
     const z = body.quiz || {}, out = { on: !!z.on, days: Math.min(3650, Math.max(1, Math.round(+z.days || 30))),
-      items: (Array.isArray(z.items) ? z.items : []).slice(0, 3).map(x => ({ q: String(x.q || '').trim().slice(0, 500), a: String(x.a || '').trim().slice(0, 300) })).filter(x => x.q && x.a) };
+      items: (Array.isArray(z.items) ? z.items : []).slice(0, 3).map(x => ({ q: String(x.q || '').trim().slice(0, 500), a: String(x.a || '').split('|').map(v => v.trim().slice(0, 150)).filter(Boolean).slice(0, 7).join('|') })).filter(x => x.q && x.a) };
     await kv.put('quiz', JSON.stringify(out));
     return json({ ok: true, quiz: out }, 200, H);
   }
@@ -13024,7 +13025,7 @@ function ptRead(){if(!AC||!$('pk-n0'))return;const v=i=>($(i)||{}).value,ck=i=>!
  for(const k of ['patur-free','patur-plus','patur-pro'])AC.plans[k]={points:+v('pl-'+k)};
  AC.flags={unlockAllTasksOnPoints:ck('pf-unlock'),enableDiscounts:ck('pf-disc')};
  AC.discounts=AC.discounts.map((d,i)=>({id:d.id,code:v('dc-c'+i),type:v('dc-t'+i),value:+v('dc-v'+i),targets:[v('dc-g'+i)],start:day(v('dc-s'+i)),end:day(v('dc-e'+i),1),on:ck('dc-o'+i)}))}
-function ptPaint(){const c=$('ad-poin');if(!c)return;const openIdx=[...c.querySelectorAll('details')].map(d=>d.open);c.innerHTML=ptHTML();c.querySelectorAll('details').forEach((d,i)=>{if(openIdx[i]!==undefined)d.open=openIdx[i]})}
+function ptPaint(){const c=$('ad-poin');if(c)c.remove();return;const openIdx=[...c.querySelectorAll('details')].map(d=>d.open);c.innerHTML=ptHTML();c.querySelectorAll('details').forEach((d,i)=>{if(openIdx[i]!==undefined)d.open=openIdx[i]})}
 async function ptDo(fn){if(ABUSY)return;ABUSY=true;ptRead();AMSG='';ptPaint();try{await fn()}catch(e){AMSG=e.message}ABUSY=false;ptPaint()}
 const ptLoad=()=>ptDo(async()=>{const r=await api({action:'pts_admin_get'});AC=r.config;AHOOK=!!r.webhook;ASA=r.sa!==false});
 async function send(uids){const n=Math.round(+$('sd-n').value),mode=$('sd-m').value,note=$('sd-t').value.trim();
@@ -13888,10 +13889,10 @@ window.tgUpgrade=open_;window.tgQuizBox=()=>{};
 window.tgQuizAdmin=async()=>{const o=$('ad-quiz');if(!o)return;o.dataset.ult=1;o.innerHTML='Memuat…';
  try{const c=(await api({action:'admin_quiz_get'})).quiz||{},it=c.items||[];
   o.innerHTML='<div class="card-title">⭐ Pertanyaan Patur Ultimate</div><label><input type="checkbox" id="uq-on"'+(c.on?' checked':'')+'> Aktifkan</label><div class="field"><label class="label">Jumlah pertanyaan</label><select class="up-in" id="uq-n">'+[1,2,3].map(n=>'<option'+(n===(it.length||1)?' selected':'')+'>'+n+'</option>').join('')+'</select></div>'
-  +[0,1,2].map(i=>'<div class="field uq-r"><label class="label">Pertanyaan '+(i+1)+'</label><input class="up-in" id="uq-q'+i+'" value="'+E(it[i]&&it[i].q)+'"><label class="label">Jawaban (pisahkan pilihan dengan |)</label><input class="up-in" id="uq-a'+i+'" value="'+E(it[i]&&it[i].a)+'"></div>').join('')
+  +[0,1,2].map(i=>'<div class="field uq-r"><label class="label">Pertanyaan '+(i+1)+'</label><input class="up-in" id="uq-q'+i+'" value="'+E(it[i]&&it[i].q)+'"><label class="label">Jawaban yang diterima (isi 1 sampai 7)</label>'+[0,1,2,3,4,5,6].map(k=>'<input class="up-in uq-a'+i+'" maxlength="150" placeholder="Opsi jawaban '+(k+1)+'" value="'+E(((it[i]&&it[i].a)||'').split('|')[k]||'')+'">').join('')+'</div>').join('')
   +'<div class="field"><label class="label">Aktif berapa hari</label><input class="up-in" type="number" min="1" id="uq-d" value="'+(c.days||30)+'"></div><button class="btn btn-primary" id="uq-s">Simpan</button>';
   const show=()=>o.querySelectorAll('.uq-r').forEach((r,i)=>r.hidden=i>=+$('uq-n').value);$('uq-n').onchange=show;show();
-  $('uq-s').onclick=async()=>{const items=[...Array(+$('uq-n').value).keys()].map(i=>({q:$('uq-q'+i).value.trim(),a:$('uq-a'+i).value.trim()}));if(items.some(x=>!x.q||!x.a))return note('Isi semua pertanyaan dan jawaban.');
+  $('uq-s').onclick=async()=>{const items=[...Array(+$('uq-n').value).keys()].map(i=>({q:$('uq-q'+i).value.trim(),a:[...o.querySelectorAll('.uq-a'+i)].map(x=>x.value.replace(/\|/g,' ').trim()).filter(Boolean).join('|')}));if(items.some(x=>!x.q||!x.a))return note('Isi semua pertanyaan dan jawaban.');
    try{await api({action:'admin_quiz_save',quiz:{on:$('uq-on').checked,days:$('uq-d').value,items}});note('Tersimpan.')}catch(e){note(e.message)}}}
  catch(e){o.textContent=e.message}};
 /* sembunyikan sisa pembayaran/poin dan samakan nama paket */
